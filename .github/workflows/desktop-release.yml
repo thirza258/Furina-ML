@@ -48,7 +48,7 @@ jobs:
             label: macOS x86_64
             artifact: Furina-ML-macos-x86_64
             arch: x86_64
-          - os: macos-14
+          - os: macos-15
             label: macOS arm64
             artifact: Furina-ML-macos-arm64
             arch: arm64
@@ -163,6 +163,25 @@ jobs:
           export FURINA_DESKTOP_VERSION="${VERSION:-1.0.0}"
           pyinstaller --clean --noconfirm furina_desktop.spec
 
+      - name: Patch macOS OpenMP linkage
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="desktop/build/dist/Furina-ML.app"
+          LIBOMP="$(brew --prefix libomp)/lib/libomp.dylib"
+          test -f "$LIBOMP"
+          while IFS= read -r -d '' lib; do
+            chmod u+w "$lib"
+            cp -f "$LIBOMP" "$(dirname "$lib")/libomp.dylib"
+            old="$(otool -L "$lib" | awk '/libomp\.dylib/ {print $1; exit}')"
+            if [ -n "$old" ]; then
+              install_name_tool -change "$old" "@loader_path/libomp.dylib" "$lib"
+            fi
+            codesign --force --sign - "$(dirname "$lib")/libomp.dylib" "$lib"
+          done < <(find "$APP" \( -name 'libxgboost.dylib' -o -name 'lib_lightgbm.dylib' \) -print0)
+          codesign --force --deep --sign - "$APP"
+
       - name: Smoke-test the packaged application
         shell: bash
         env:
@@ -231,18 +250,24 @@ jobs:
 
       - name: Package Windows artifacts
         if: runner.os == 'Windows'
-        shell: bash
+        shell: pwsh
         run: |
-          set -euo pipefail
-          mkdir -p desktop/build/release
-          powershell -NoProfile -Command "Compress-Archive -Path 'desktop/build/dist/Furina-ML/*' -DestinationPath 'desktop/build/release/${{ matrix.artifact }}.zip' -Force"
-          choco install innosetup --no-progress -y --limit-output || \
-            echo "::warning::choco install failed; trying a preinstalled Inno Setup"
-          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
-            "/DAppVersion=$VERSION" \
-            "desktop/build/windows/furina.iss"
-          cp desktop/build/dist/Furina-ML-Setup-*.exe desktop/build/release/
-          ls -lh desktop/build/release
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "desktop/build/release" | Out-Null
+          Compress-Archive -Path "desktop/build/dist/Furina-ML/*" `
+            -DestinationPath "desktop/build/release/${{ matrix.artifact }}.zip" -Force
+          choco install innosetup --no-progress -y --limit-output
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning "choco install failed; trying a preinstalled Inno Setup"
+          }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" `
+            "/DAppVersion=$env:VERSION" `
+            "desktop\build\windows\furina.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup failed with exit code $LASTEXITCODE"
+          }
+          Copy-Item "desktop/build/dist/Furina-ML-Setup-*.exe" "desktop/build/release/"
+          Get-ChildItem "desktop/build/release"
 
       - name: Package macOS artifacts
         if: runner.os == 'macOS'
