@@ -17,3 +17,11 @@ backend/media/
 backend/staticfiles/
 *.joblib
 .claude/
+
+# Desktop build artifacts
+desktop/build/build/
+desktop/build/dist/
+desktop/build/release/
+desktop/resources/icons/*.ico
+desktop/resources/icons/*.icns
+desktop/resources/icons/*.iconset/

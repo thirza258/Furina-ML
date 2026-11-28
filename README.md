@@ -4,10 +4,10 @@
 
 # Furina ML
 
-A web application for training real scikit-learn models on your own CSV files.
-Upload a dataset, see what is actually in it, clean it, pick a model, tune its
-hyperparameters, train it, read the evaluation, and make live predictions —
-without writing any code.
+A web application and native desktop workstation for training real
+scikit-learn models on your own CSV files. Upload a dataset, see what is
+actually in it, clean it, pick a model, tune its hyperparameters, train it,
+read the evaluation, and make live predictions — without writing any code.
 
 Workbench evaluation uses real training results: every number on its evaluation
 page comes from a model that was fitted on the data you uploaded.
@@ -175,6 +175,26 @@ The same pipeline is what gets pickled, so a downloaded model already knows how
 to preprocess raw input rows.
 
 ## Getting Started
+
+### Desktop application (PyQt6)
+
+The native desktop platform runs the same Django-free `core.ml` engine locally —
+no Docker, Django server or browser required — and can also connect to a remote
+Furina-ML deployment in hybrid mode.
+
+```bash
+python -m venv .venv-desktop
+. .venv-desktop/bin/activate
+pip install -r desktop/requirements.txt
+python desktop/run.py
+```
+
+It provides projects, dataset import/profiling/splits, hardware-aware training
+configuration, live logs and metrics, experiment comparison, evaluation,
+inference, an artifact manager, resource monitoring, diagnostics, Academy
+notebook launch, and Windows/Linux/macOS installers built by
+`.github/workflows/desktop-release.yml`. See [desktop/README.md](desktop/README.md)
+and [docs/desktop.md](docs/desktop.md).
 
 ### Docker (the whole app in one command)
 

@@ -9,6 +9,10 @@ Educational ML Platform (Django REST Framework + React TypeScript Vite + Docker 
 - **Backend migrations**: `python backend/manage.py makemigrations && python backend/manage.py migrate`
 - **Frontend dev**: `npm run dev --prefix frontend` (Vite dev server)
 - **Frontend build & lint**: `npm run build --prefix frontend` / `npm run lint --prefix frontend`
+- **Desktop dev**: `pip install -r desktop/requirements.txt` && `python desktop/run.py`
+- **Desktop tests**: `cd desktop && python -m unittest discover -s tests -t . -v`
+- **Desktop smoke test**: `QT_QPA_PLATFORM=offscreen python desktop/run.py --smoke-test --skip-onboarding --workspace /tmp/furina-smoke`
+- **Desktop release**: push git tag `v<version>` (or `desktop-v<version>`); the workflow stamps the tag version and attaches Setup.exe/tar.gz/dmg to a GitHub release
 
 ## Project Structure
 - `backend/`: Django 5.2 backend, DRF, PostgreSQL, auth, APIs.
@@ -18,6 +22,10 @@ Educational ML Platform (Django REST Framework + React TypeScript Vite + Docker 
   - `lifecycle/`: The ML lifecycle platform — dataset versions, experiments, runs,
     jobs, model registry, deployments, monitoring. See `docs/lifecycle.md`.
   - `furinaml_settings/`: Django settings, ASGI/WSGI configuration.
+- `desktop/`: Native PyQt6 desktop platform. `app/execution/` holds the local and
+  remote execution providers; `app/local/` wraps shared `core.ml`; `app/ui/`
+  contains pages/widgets. `build/` has the PyInstaller spec and Inno Setup
+  script. It must import the shared `backend/core/ml` engine, never duplicate it.
 - `frontend/`: React 18, TypeScript, Tailwind CSS, Vite frontend.
   - `src/interface/`: API shape mirrors (`MlTypes.ts`, `LifecycleTypes.ts`) — the single
     source of truth for API types. Never declare a local copy of an API shape.
@@ -28,6 +36,10 @@ Educational ML Platform (Django REST Framework + React TypeScript Vite + Docker 
 **Django orchestrates ML; it does not execute it.** Views validate and enqueue a
 `lifecycle.Job`; `lifecycle/worker.py` runs it via `lifecycle.services`. Fitting logic
 lives only in `core/ml/`. Adding an endpoint must not add a fit to a request handler.
+
+**The desktop reuses `core/ml/` and never fits on the Qt thread.** Pages submit a
+`TrainingRequest` to an `ExecutionProvider`; background workers fit, poll and
+persist. Do not create desktop copies of the trainer, dataset reader or registry.
 
 `/api/lifecycle/` is additive. The legacy `/api/datasets/`, `/api/train/`, `/api/runs/`
 response shapes are frozen contracts asserted by `core/tests.py` and consumed by the
