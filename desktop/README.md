@@ -173,11 +173,12 @@ git tag v1.0.0              # desktop-v1.0.0 also works
 git push origin v1.0.0
 ```
 
-A pushed tag is the release trigger and the version source: the tag's `v` (or
-`desktop-v`) prefix is stripped, the version is stamped into the app and
-installers, and the GitHub release is attached to that exact tag. It builds on
-Windows, Linux and macOS (Intel + Apple Silicon), runs the unit tests and an
-offscreen launch test on each runner, then publishes:
+A pushed tag is the only release trigger and the version source: the tag's `v`
+(or `desktop-v`) prefix is stripped, the version is stamped into the app and
+installers, and the GitHub release is attached to that exact tag. There is no
+branch-triggered or manual publishing path. It builds on Windows, Linux and
+macOS (Intel + Apple Silicon), runs the unit tests and offscreen launch tests on
+each runner, then publishes:
 
 - Windows — `Furina-ML-Setup-<version>.exe` (Inno Setup) and a portable `.zip`
 - Linux — portable `.tar.gz` (guaranteed) and an `.AppImage` when available

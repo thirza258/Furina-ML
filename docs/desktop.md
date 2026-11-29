@@ -118,8 +118,8 @@ available RAM and reports its reason in the readiness panel.
 See `.github/workflows/desktop-release.yml`. Push a git tag (`v<version>` or
 `desktop-v<version>`) to build Windows Setup + portable zip, Linux tar.gz
 (+ AppImage when available), and macOS Intel/arm64 DMGs, with SHA-256 checksums
-on a GitHub release attached to that tag. Manual runs produce only workflow
-artifacts.
+on a GitHub release attached to that tag. The workflow has no branch or manual
+publishing path; only a pushed tag starts a release build.
 
 ## Current scope
 

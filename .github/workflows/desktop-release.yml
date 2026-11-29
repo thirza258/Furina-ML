@@ -1,20 +1,15 @@
 name: Build Furina-ML Desktop
 
-# The release is driven by a git tag:  git tag v1.0.0 && git push origin v1.0.0
-# (desktop-v1.0.0 is accepted as well.) The tag's version is stamped into the
-# application and installers, and the GitHub release is attached to that tag.
-# Manual runs build installers as workflow artifacts without publishing a release.
+# Releases are built from git tags only:
+#   git tag v1.0.0 && git push origin v1.0.0
+#   (desktop-v1.0.0 is accepted as well.)
+# The tag's version is stamped into the application and installers, and the
+# GitHub release is attached to that exact tag. Invalid tag names fail early.
 on:
   push:
     tags:
       - "v*"
       - "desktop-v*"
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Version for artifact names (leave blank for 0.0.<run number>)"
-        required: false
-        default: ""
 
 permissions:
   contents: write
@@ -30,6 +25,7 @@ env:
 jobs:
   build:
     name: ${{ matrix.label }}
+    if: github.ref_type == 'tag'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     strategy:
@@ -91,24 +87,18 @@ jobs:
           python -m pip install --retries 10 --timeout 180 \
             -r desktop/requirements.txt -r desktop/requirements-build.txt
 
-      - name: Resolve version
+      - name: Resolve version from the git tag
         shell: bash
         run: |
-          input_version="${{ github.event.inputs.version }}"
-          if [ "${{ github.ref_type }}" = "tag" ]; then
-            version="${{ github.ref_name }}"
-            version="${version#desktop-v}"
-            version="${version#v}"
-          elif [ -n "$input_version" ]; then
-            version="$input_version"
-            version="${version#desktop-v}"
-            version="${version#v}"
-          else
-            version="0.0.${{ github.run_number }}"
+          if [ "${{ github.ref_type }}" != "tag" ]; then
+            echo "::error::Furina-ML Desktop releases are built only from git tags."
+            exit 1
           fi
+          version="${GITHUB_REF_NAME#desktop-v}"
+          version="${version#v}"
           python desktop/build/set_version.py "$version"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "Building Furina-ML Desktop $version"
+          echo "Building Furina-ML Desktop $version from $GITHUB_REF_NAME"
 
       - name: Run desktop unit tests
         working-directory: desktop
