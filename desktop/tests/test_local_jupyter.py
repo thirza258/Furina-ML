@@ -34,7 +34,32 @@ class TemporaryHome(unittest.TestCase):
 
     def tearDown(self) -> None:
         self._env.stop()
+        _release_log_files(self.root)
         self._directory.cleanup()
+
+
+def _release_log_files(root: Path) -> None:
+    """Close the app's log files if they were opened under root.
+
+    ``setup_logging`` (run by ``AppContext.build``) configures file handlers once
+    per process; Windows cannot delete a temporary home while they hold its logs
+    open. Dropping them lets the next ``setup_logging`` configure afresh.
+    """
+    import logging
+
+    from app.core import logging as app_logging
+
+    logger = logging.getLogger("furina")
+    base = root.resolve()
+    if not any(
+        Path(getattr(handler, "baseFilename", "") or "/").resolve().is_relative_to(base)
+        for handler in logger.handlers
+    ):
+        return
+    for handler in list(logger.handlers):
+        logger.removeHandler(handler)
+        handler.close()
+    app_logging._CONFIGURED = False
 
 
 class TemplateCopyTests(TemporaryHome):
