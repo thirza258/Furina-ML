@@ -79,7 +79,11 @@ NotebookView ──http──► Notebook 7 UI ──► kernel "Python 3 (Furin
 - **Network.** The server binds `127.0.0.1` with `port=0`, no port retries,
   remote access off and terminals off. The token travels in the environment;
   `custom_display_url` keeps it out of `jupyter.log`. Port and token are read
-  back from the server's `jpserver-<pid>.json`.
+  back from the server's `jpserver-<pid>.json`. URLs never carry the token: a
+  `QWebEngineUrlRequestInterceptor` adds `Authorization: token …` to requests
+  for the server's origin only, and the system browser opens
+  `<runtime>/furina-open.html` (0600), a redirect page like Jupyter's own
+  `use_redirect_file`, removed when the server stops.
 - **Lifecycle.** The Academy polls readiness on a timer (no blocking on the Qt
   thread, 180 s limit). **Stop Jupyter**, page shutdown and app shutdown call
   `/api/shutdown`, then terminate, then kill. Each server's owner PID is recorded

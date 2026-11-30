@@ -269,10 +269,10 @@ class AcademyPage(BasePage):
     def _show(self, info: ServerInfo, target: Path | None) -> None:
         self._last_target = target
         url = self._url(info, target)
-        if self.view.open(url):
+        if self.view.open(url, info.token):
             self.status(f"Opened {target.name if target else 'Jupyter home'} on this computer")
             return
-        QDesktopServices.openUrl(QUrl(url))
+        self._open_system_browser(info, url)
         self.view.show_message(
             "Opened in your web browser: the embedded notebook view needs Qt WebEngine, "
             "which is not installed. The notebook still runs on this computer."
@@ -283,7 +283,17 @@ class AcademyPage(BasePage):
         if info is None:
             self._request(self._last_target)
             return
-        QDesktopServices.openUrl(QUrl(self._url(info, self._last_target)))
+        self._open_system_browser(info, self._url(info, self._last_target))
+
+    def _open_system_browser(self, info: ServerInfo, url: str) -> None:
+        # The browser gets a private redirect file, not a tokenized URL, so the
+        # token never appears in its command line or a link the user copies.
+        try:
+            launcher = self.context.jupyter().browser_launcher(info, url)
+        except (JupyterError, OSError) as exc:
+            QMessageBox.warning(self, "Could not open the browser", str(exc))
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(launcher)))
 
     def _stop(self) -> None:
         self._timer.stop()

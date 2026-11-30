@@ -121,10 +121,26 @@ class ServerSetupTests(TemporaryHome):
         lesson = self.jupyter.root_dir / "course one" / "01 lesson.ipynb"
         self.assertEqual(
             self.jupyter.notebook_url(info, lesson),
-            "http://127.0.0.1:8123/notebooks/course%20one/01%20lesson.ipynb?token=a%20b",
+            "http://127.0.0.1:8123/notebooks/course%20one/01%20lesson.ipynb",
         )
+        self.assertEqual(self.jupyter.tree_url(info), "http://127.0.0.1:8123/tree")
         with self.assertRaises(JupyterError):
             self.jupyter.notebook_url(info, self.root / "elsewhere.ipynb")
+
+    def test_the_browser_gets_the_token_from_a_private_file_not_a_url(self) -> None:
+        self.jupyter.prepare()
+        info = ServerInfo(port=8123, base_url="/", token="s3cr3t-t0ken", root_dir=self.jupyter.root_dir, pid=1)
+        lesson = self.jupyter.root_dir / "course" / "01.ipynb"
+        url = self.jupyter.notebook_url(info, lesson)
+        self.assertNotIn(info.token, url)
+        launcher = self.jupyter.browser_launcher(info, url)
+        self.assertEqual(launcher.parent, self.jupyter.runtime_dir)
+        page = launcher.read_text(encoding="utf-8")
+        self.assertIn(f"{url}?token={info.token}", page)
+        if os.name == "posix":
+            self.assertEqual(launcher.stat().st_mode & 0o777, 0o600)
+        with self.assertRaises(JupyterError):
+            self.jupyter.browser_launcher(info, "https://example.test/notebooks/x.ipynb")
 
     def test_stale_server_files_are_removed(self) -> None:
         self.jupyter.runtime_dir.mkdir(parents=True)

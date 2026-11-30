@@ -6,9 +6,10 @@ Chromium process. Without WebEngine the view says so and the Academy opens
 notebooks in the system browser instead.
 
 The view only navigates within the local server's origin. Any other link (a
-reference in a lesson, documentation) opens in the system browser, and the
-browser profile is off the record, so the server token never lands in a
-cookie jar on disk.
+reference in a lesson, documentation) opens in the system browser. The server
+token never appears in a URL: a request interceptor adds it as an
+``Authorization`` header to requests for that origin only. The browser profile
+is off the record, so the login cookie Jupyter sets never lands on disk.
 """
 
 from __future__ import annotations
@@ -47,7 +48,9 @@ class NotebookView(QWidget):
         super().__init__(parent)
         self._downloads = downloads
         self._origin = QUrl()
+        self._token = b""
         self._view = None
+        self._interceptor = None
         self._page = None
         self._profile = None
         self.last_load_ok: bool | None = None
@@ -78,10 +81,21 @@ class NotebookView(QWidget):
             return True
         if not webengine_available():
             return False
-        from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile
+        from PyQt6.QtWebEngineCore import (
+            QWebEnginePage,
+            QWebEngineProfile,
+            QWebEngineUrlRequestInterceptor,
+        )
         from PyQt6.QtWebEngineWidgets import QWebEngineView
 
         view_owner = self
+
+        class TokenInterceptor(QWebEngineUrlRequestInterceptor):
+            """Authenticates requests to the local server, and only those."""
+
+            def interceptRequest(self, info):  # noqa: N802
+                if view_owner._token and _same_origin(info.requestUrl(), view_owner._origin):
+                    info.setHttpHeader(b"Authorization", b"token " + view_owner._token)
 
         class LocalOnlyPage(QWebEnginePage):
             def acceptNavigationRequest(self, url, navigation_type, is_main_frame):  # noqa: N802
@@ -105,6 +119,8 @@ class NotebookView(QWidget):
                 return popup
 
         self._profile = QWebEngineProfile(self)  # no storage name: off the record
+        self._interceptor = TokenInterceptor(self._profile)
+        self._profile.setUrlRequestInterceptor(self._interceptor)
         self._profile.downloadRequested.connect(self._download)
         self._view = QWebEngineView(self)
         self._page = LocalOnlyPage(self._profile, self._view)
@@ -131,10 +147,14 @@ class NotebookView(QWidget):
         if hasattr(window, "statusBar"):
             window.statusBar().showMessage(f"Downloading to {self._downloads}", 6000)
 
-    def open(self, url: str) -> bool:
-        """Show url in the embedded view; False when WebEngine is unavailable."""
+    def open(self, url: str, token: str = "") -> bool:
+        """Show url in the embedded view; False when WebEngine is unavailable.
+
+        token authenticates requests to url's origin as a header, never in the URL.
+        """
         target = QUrl(url)
         self._origin = QUrl(f"{target.scheme()}://{target.host()}:{target.port()}")
+        self._token = token.encode("ascii")
         if not self._ensure_view():
             return False
         self.last_load_ok = None
@@ -160,5 +180,8 @@ class NotebookView(QWidget):
             self._view = None
             self._page = None
         if self._profile is not None:
+            self._profile.setUrlRequestInterceptor(None)
             sip.delete(self._profile)
             self._profile = None
+            self._interceptor = None
+        self._token = b""

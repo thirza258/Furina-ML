@@ -140,6 +140,10 @@ def _smoke_notebook_view(window: MainWindow) -> None:
     poll.stop()
     if not page.view.last_load_ok:
         raise RuntimeError("The embedded notebook view did not load the lesson.")
+    loaded = page.view.current_url()
+    # The token travels as a header; a missing header lands on Jupyter's login page.
+    if "/notebooks/" not in loaded or "token=" in loaded:
+        raise RuntimeError(f"The embedded notebook view ended on {loaded!r}, not the lesson.")
     shot = os.environ.get("FURINA_SMOKE_SCREENSHOT", "")
     if shot:
         loop2 = QEventLoop()

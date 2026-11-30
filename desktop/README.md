@@ -155,7 +155,8 @@ The **Academy** page lists every course. Double-click a lesson to open it:
    edits survive updates; the bundled originals never change.
 2. The desktop starts a private Jupyter Notebook 7 server as a child process
    (`app/local/jupyter.py`). It listens on `127.0.0.1` only, on a random port,
-   with a random token passed through the environment, never the command line.
+   with a random token passed through the environment, never the command line
+   or a URL.
 3. The notebook opens in an embedded Qt WebEngine view. Links to other sites
    open in your system browser. Without WebEngine, the notebook opens in the
    system browser instead and still runs locally.
@@ -265,8 +266,11 @@ macOS arm64 `Furina-ML.app` built this way is about 0.9 GB.
   server), never through a shell built from user input.
 - The local Jupyter server binds `127.0.0.1`, rejects remote access, has
   terminals disabled, and gets its token through the environment. The token is
-  kept out of `jupyter.log`. The embedded view uses an off-the-record profile,
-  so the token never reaches a cookie file on disk.
+  kept out of `jupyter.log` and out of every URL. The embedded view sends it as
+  an `Authorization` header to the server's origin only, in an off-the-record
+  profile, so Jupyter's login cookie never reaches disk. The system browser
+  opens a 0600 redirect file in the private runtime directory, so the token
+  never appears in the browser's command line.
 - Destructive actions are confined to the active project and require
   confirmation; datasets referenced by experiments cannot be deleted.
 - Plain HTTP is rejected for non-local hosts unless the server entry explicitly

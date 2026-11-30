@@ -4,7 +4,9 @@ The desktop app ships its own Jupyter Notebook server, so notebooks run on this
 computer without JupyterHub, Docker or a separately installed Jupyter:
 
 * the server is a child process bound to ``127.0.0.1`` on a free port, protected
-  by a random token that travels in the environment, never on the command line;
+  by a random token that travels in the environment, never on the command line
+  or in a URL: the embedded view sends it as an ``Authorization`` header, and the
+  system browser opens a private redirect file (:meth:`LocalJupyter.browser_launcher`);
 * its config, data, runtime and settings directories live under the desktop's
   own data directory, so a global Jupyter install or its extensions cannot
   change what the app runs, and the app never changes theirs;
@@ -19,6 +21,7 @@ Nothing here imports Qt. The Academy page drives it with a timer, and
 
 from __future__ import annotations
 
+import html
 import json
 import logging
 import os
@@ -43,6 +46,8 @@ SERVER_FLAG = "--furina-jupyter-server"
 LOOPBACK = "127.0.0.1"
 # <runtime dir>/furina-owner-<server pid> holds the PID of the desktop that started it.
 OWNER_PREFIX = "furina-owner-"
+# The 0600 page the system browser opens; it forwards to the tokenized URL.
+LAUNCHER_NAME = "furina-open.html"
 # Template folders that are tooling, not course material (the student image skips them too).
 SKIPPED_TEMPLATE_PARTS = {"tools", "__pycache__", ".ipynb_checkpoints"}
 SKIPPED_TEMPLATE_FILES = {"README.md", ".dockerignore"}
@@ -391,6 +396,10 @@ class LocalJupyter:
                 process.wait(timeout=5)
         self._close_log()
         self.cleanup_stale()
+        try:
+            (self.runtime_dir / LAUNCHER_NAME).unlink()
+        except OSError:
+            pass
 
     def _owner_file(self, server_pid: int) -> Path:
         return self.runtime_dir / f"{OWNER_PREFIX}{server_pid}"
@@ -562,10 +571,41 @@ class LocalJupyter:
         return path.resolve().relative_to(self.root_dir.resolve()).as_posix()
 
     def notebook_url(self, info: ServerInfo, notebook: Path) -> str:
-        return f"{info.root_url}notebooks/{quote(self.relative_path(notebook))}?token={quote(info.token)}"
+        """The notebook's URL without credentials; see :meth:`browser_launcher`."""
+        return f"{info.root_url}notebooks/{quote(self.relative_path(notebook))}"
 
     def tree_url(self, info: ServerInfo) -> str:
-        return f"{info.root_url}tree?token={quote(info.token)}"
+        return f"{info.root_url}tree"
+
+    def browser_launcher(self, info: ServerInfo, url: str) -> Path:
+        """A private page that forwards the system browser to ``url`` with the token.
+
+        A tokenized URL handed to the browser would show up in its command line,
+        which other users of the computer can list. Like Jupyter's own
+        ``use_redirect_file``, the browser opens this 0600 file in the 0700 runtime
+        directory instead, and the file carries the token.
+        """
+        if not url.startswith(info.root_url):
+            raise JupyterError(f"{url} is not on the local Jupyter server.")
+        target = f"{url}{'&' if '?' in url else '?'}token={quote(info.token)}"
+        script_target = json.dumps(target).replace("<", "\\u003c")
+        page = (
+            "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\">\n"
+            f'<meta http-equiv="refresh" content="0;url={html.escape(target, quote=True)}">\n'
+            "<title>Opening Jupyter</title></head>\n"
+            f"<body><script>window.location.replace({script_target});</script>\n"
+            f'<p><a href="{html.escape(target, quote=True)}">Open the notebook</a></p></body></html>\n'
+        )
+        ensure_dir(self.runtime_dir)
+        path = self.runtime_dir / LAUNCHER_NAME
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            if hasattr(os, "fchmod"):
+                os.fchmod(descriptor, 0o600)
+            os.write(descriptor, page.encode("utf-8"))
+        finally:
+            os.close(descriptor)
+        return path
 
     def workspace_copy(self, template: Path) -> Path:
         """The learner's own copy of a bundled notebook, copied on first use."""
