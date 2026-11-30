@@ -402,14 +402,12 @@ class MainWindow(QMainWindow):
     def _update_platform_badge(self) -> None:
         mode = self.context.config.platform()
         server = self.context.config.active_server()
-        text = {"local": "Local only", "remote": "Remote", "hybrid": "Hybrid"}.get(
-            mode, mode.title()
-        )
-        if mode in ("remote", "hybrid") and server is not None:
+        text = "Local" if mode == "local" else "Local + remote"
+        if mode == "hybrid" and server is not None:
             text += f" · {server.name}"
         self.platform_badge.setText(text)
         theme = active_theme()
-        color = theme.info if mode == "remote" else theme.accent
+        color = theme.accent
         self.platform_badge.setStyleSheet(self._badge_style(color))
         self.header.setStyleSheet(
             f"QFrame#mainHeader {{ background: {theme.surface}; "
@@ -437,11 +435,7 @@ class MainWindow(QMainWindow):
         self.gpu_badge.setStyleSheet(self._badge_style(color))
 
     def _update_status_bar(self) -> None:
-        provider = (
-            "Local + remote"
-            if self.context.config.platform() == "hybrid"
-            else self.context.config.platform().title()
-        )
+        provider = "Local + remote" if self.context.config.platform() == "hybrid" else "Local"
         page = self._current.title() if self._current else "Dashboard"
         self.statusBar().showMessage(f"{page} · {provider}")
 
@@ -606,6 +600,9 @@ class MainWindow(QMainWindow):
                 return
         self._settings.setValue("window/geometry", self.saveGeometry())
         self._hardware_timer.stop()
+        for page in self._pages.values():
+            if hasattr(page, "shutdown"):
+                page.shutdown()
         self.notifier.dispose()
         self.context.shutdown()
         event.accept()

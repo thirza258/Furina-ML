@@ -98,6 +98,21 @@ def package_check(
     return RuntimeCheck(module, label, STATUS_WARN, "Installed, version unknown", "")
 
 
+def webengine_check() -> RuntimeCheck:
+    if has_module("PyQt6.QtWebEngineWidgets"):
+        found = package_version("PyQt6-WebEngine")
+        return RuntimeCheck(
+            "webengine", "Embedded notebook view", STATUS_OK, f"Qt WebEngine {found}" if found else "Qt WebEngine"
+        )
+    return RuntimeCheck(
+        "webengine",
+        "Embedded notebook view",
+        STATUS_WARN,
+        "Qt WebEngine is not installed; notebooks open in the system browser instead.",
+        "pip install -r desktop/requirements.txt",
+    )
+
+
 def core_check() -> RuntimeCheck:
     root = shared.ensure_shared_core_on_path()
     if shared.shared_core_available():
@@ -266,6 +281,25 @@ def run_checks(
             required=False,
             install="pip install keyring — otherwise credentials use a 0600 local file.",
         ),
+        package_check(
+            "notebook",
+            "Local Jupyter server (Academy)",
+            required=False,
+            install="pip install -r desktop/requirements.txt",
+        ),
+        package_check(
+            "ipykernel",
+            "IPython kernel (Academy)",
+            required=False,
+            install="pip install -r desktop/requirements.txt",
+        ),
+        package_check(
+            "matplotlib",
+            "Matplotlib (course notebooks)",
+            required=False,
+            install="pip install -r desktop/requirements.txt",
+        ),
+        webengine_check(),
     ]
     checks.extend(gpu_checks(full=full))
     checks.append(storage_check([workspace, workspace / "projects"]))

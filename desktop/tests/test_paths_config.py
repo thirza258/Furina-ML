@@ -81,10 +81,21 @@ class ConfigTests(unittest.TestCase):
             }
         )
         self.assertEqual(config.theme, "system")
-        self.assertEqual(config.platform_mode, "hybrid")
+        # An unknown mode falls back to local: training stays on this computer.
+        self.assertEqual(config.platform_mode, "local")
         self.assertGreaterEqual(config.poll_interval_ms, 250)
         self.assertLessEqual(config.monitor_interval_ms, 30000)
         self.assertEqual(len(config.servers), 1)
+
+    def test_training_defaults_to_local_in_every_mode(self) -> None:
+        self.assertEqual(AppConfig().platform(), "local")
+        self.assertEqual(AppConfig().providers_allowed(), (True, False))
+        hybrid = AppConfig.from_dict({"platform_mode": "hybrid"})
+        self.assertEqual(hybrid.providers_allowed(), (True, True))
+        # The retired remote-only mode keeps servers available without replacing local.
+        legacy = AppConfig.from_dict({"platform_mode": "remote"})
+        self.assertEqual(legacy.platform(), "hybrid")
+        self.assertEqual(legacy.providers_allowed(), (True, True))
 
     def test_corrupt_file_is_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

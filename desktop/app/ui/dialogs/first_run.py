@@ -57,9 +57,17 @@ class PlatformPage(QWizardPage):
         self.group = QButtonGroup(self)
         self.buttons: dict[str, QRadioButton] = {}
         options = (
-            ("hybrid", "Hybrid (recommended)", "Run local jobs and connect to remote Furina-ML servers."),
-            ("local", "Local machine", "Train on this computer. No server or internet required."),
-            ("remote", "Remote server", "Use an existing Furina-ML deployment as the workbench."),
+            (
+                "local",
+                "This computer (recommended)",
+                "Training and Jupyter notebooks run on this computer. No server or internet required.",
+            ),
+            (
+                "hybrid",
+                "This computer + remote servers",
+                "Everything still runs locally by default; a Furina-ML server is an extra "
+                "choice when you start a training run.",
+            ),
         )
         for value, title, description in options:
             radio = QRadioButton(f"{title}\n{description}")
@@ -69,14 +77,14 @@ class PlatformPage(QWizardPage):
             layout.addWidget(radio)
             self.group.addButton(radio)
             self.buttons[value] = radio
-        self.buttons["hybrid"].setChecked(True)
+        self.buttons["local"].setChecked(True)
         layout.addStretch(1)
 
     def mode(self) -> str:
         for value, button in self.buttons.items():
             if button.isChecked():
                 return value
-        return "hybrid"
+        return "local"
 
 
 class WorkspacePage(QWizardPage):
@@ -260,6 +268,8 @@ class FirstRunWizard(QWizard):
         if server is not None:
             config.servers = [server]
             config.active_server_id = server.id
+            # A server added here is offered in Run on; training still defaults to local.
+            config.platform_mode = "hybrid"
         config.onboarding_complete = True
         config.ensure_directories()
         return config, self.server_page.token_value()

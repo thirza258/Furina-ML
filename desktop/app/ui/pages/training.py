@@ -240,8 +240,8 @@ class TrainingPage(BasePage):
         start_row.addWidget(self.start_button, 1)
         form_layout.addLayout(start_row)
         self.form_note = QLabel(
-            "The built-in engine is scikit-learn for tabular data. It trains on CPU; "
-            "deep-learning and LLM workloads belong on a remote Furina-ML deployment."
+            "Training runs on this computer with the built-in scikit-learn engine for "
+            "tabular data. Deep-learning experiments run locally in the Academy's notebooks."
         )
         self.form_note.setObjectName("faint")
         self.form_note.setWordWrap(True)
@@ -675,13 +675,11 @@ class TrainingPage(BasePage):
         current = self.provider_combo.currentData()
         self.provider_combo.blockSignals(True)
         self.provider_combo.clear()
-        local_allowed = self.context.local_allowed()
-        servers = self.context.servers()
-        if self.context.config.platform() == "hybrid" and local_allowed and servers:
-            self.provider_combo.addItem("Automatic (recommended)", ("auto", ""))
-        if local_allowed:
-            self.provider_combo.addItem("Local machine", ("local", ""))
-        for server in servers:
+        # This computer is always first and the default; a remote server runs a
+        # job only when the learner picks it here.
+        if self.context.local_allowed():
+            self.provider_combo.addItem("This computer (local)", ("local", ""))
+        for server in self.context.servers():
             self.provider_combo.addItem(f"Remote · {server.name}", ("remote", server.id))
         if not self.provider_combo.count():
             self.provider_combo.addItem("No execution provider is enabled", ("none", ""))
@@ -704,33 +702,28 @@ class TrainingPage(BasePage):
         if not isinstance(data, tuple):
             return "none", "", ""
         kind, server_id = data
-        if kind == "auto":
-            record = self._record()
-            features = len(self._features())
-            cv = self.cv_spin.value()
-            try:
-                info = self._hardware()
-                estimate = estimate_training(
-                    record.rows if record else 0,
-                    features,
-                    algorithm=str(self.algorithm_combo.currentData() or ""),
-                    cv_folds=cv,
-                    available_ram_mb=info.memory.available_mb,
-                    cpu_cores=info.cpu_cores,
-                )
-            except Exception:  # noqa: BLE001
-                return "local", "", ""
-            recommendation = recommend_provider(
-                estimate,
-                remote_servers=[server.name for server in self.context.servers()],
-                available_ram_mb=info.memory.available_mb,
-                platform_mode=self.context.config.platform(),
-            )
-            if recommendation.provider == "remote":
-                server = self.context.config.active_server() or self.context.servers()[0]
-                return "remote", server.id, recommendation.reason
-            return "local", "", recommendation.reason
+        if kind == "auto":  # saved by older versions: automatic now means local
+            return "local", "", ""
         return str(kind), str(server_id), ""
+
+    def _remote_advice(self, estimate, available_ram_mb: int) -> str:
+        """A suggestion, never a switch: name a remote server when memory is tight."""
+        servers = self.context.servers()
+        if not servers:
+            return ""
+        recommendation = recommend_provider(
+            estimate,
+            remote_servers=[server.name for server in servers],
+            available_ram_mb=available_ram_mb,
+            platform_mode=self.context.config.platform(),
+        )
+        if recommendation.provider != "remote":
+            return ""
+        server = self.context.config.active_server() or servers[0]
+        return (
+            f"{recommendation.reason} Training still runs on this computer unless you "
+            f"choose “Remote · {server.name}” in Run on."
+        )
 
     def _update_readiness(self) -> None:
         try:
@@ -774,7 +767,10 @@ class TrainingPage(BasePage):
                 available_ram_mb=info.memory.available_mb,
                 cpu_cores=info.cpu_cores,
             )
-            kind, server_id, reason = self._provider_choice()
+            kind, server_id, _reason = self._provider_choice()
+            reason = (
+                self._remote_advice(estimate, info.memory.available_mb) if kind == "local" else ""
+            )
             location = (
                 "remote server"
                 if kind == "remote"
@@ -787,7 +783,7 @@ class TrainingPage(BasePage):
                 f"estimated time {human_duration(estimate.estimated_seconds)} · {location}."
             ]
             if reason:
-                lines.append(f"Automatic selection: {reason}")
+                lines.append(reason)
             lines.extend(estimate.notes)
             if estimate.suggestions:
                 lines.append("Suggested fixes: " + " ".join(estimate.suggestions))

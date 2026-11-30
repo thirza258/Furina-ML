@@ -139,7 +139,7 @@ class TrainingDefaults:
 class AppConfig:
     schema_version: int = 1
     onboarding_complete: bool = False
-    platform_mode: str = "hybrid"
+    platform_mode: str = "local"
     theme: str = "system"
     language: str = "en"
     workspace: str = field(default_factory=lambda: str(default_workspace()))
@@ -201,11 +201,18 @@ class AppConfig:
         )
 
     def platform(self) -> str:
-        return self.platform_mode if self.platform_mode in PLATFORM_MODES else "hybrid"
+        """``local`` (no servers offered) or ``hybrid`` (remote servers offered too).
+
+        Training always defaults to this computer. The legacy ``remote`` mode
+        reads as ``hybrid``: remote servers stay available as an explicit choice,
+        but they no longer replace local training.
+        """
+        if self.platform_mode == "remote":
+            return "hybrid"
+        return self.platform_mode if self.platform_mode in PLATFORM_MODES else "local"
 
     def providers_allowed(self) -> tuple[bool, bool]:
-        mode = self.platform()
-        return mode in ("local", "hybrid"), mode in ("remote", "hybrid")
+        return True, self.platform() == "hybrid"
 
     def to_dict(self) -> dict[str, Any]:
         data = dataclasses.asdict(self)
@@ -244,7 +251,7 @@ class AppConfig:
         if config.theme not in THEMES:
             config.theme = "system"
         if config.platform_mode not in PLATFORM_MODES:
-            config.platform_mode = "hybrid"
+            config.platform_mode = "local"
         if config.log_level not in LOG_LEVELS:
             config.log_level = "INFO"
         config.poll_interval_ms = max(250, min(10000, config.poll_interval_ms))

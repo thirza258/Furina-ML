@@ -1,57 +1,56 @@
-"""F25 — Academy: course notebooks bundled with the repository."""
+"""F25 — Academy: course notebooks, run locally inside the app.
+
+Lessons open in an embedded view of the desktop's private Jupyter server
+(app.local.jupyter): the server, the kernels and the notebooks all live on this
+computer, and nothing needs JupyterHub, Docker, a separate Jupyter install or a
+network connection. Each lesson is the learner's own copy in the workspace.
+"""
 
 from __future__ import annotations
 
-import shutil
-import subprocess
+import time
 from pathlib import Path
-from typing import Any
 
-from PyQt6.QtCore import QUrl, Qt
+from PyQt6.QtCore import QTimer, QUrl, Qt
 from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMessageBox,
     QPushButton,
+    QSplitter,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
-from app.context import AppContext
 from app.core.jsonutil import read_json, write_json
-from app.core.paths import bundled_root, ensure_dir
+from app.core.paths import ensure_dir
+from app.local.jupyter import JupyterError, ServerInfo, jupyter_available, templates_root
 from app.ui.pages.base import BasePage, content_layout
 from app.ui.widgets.common import InfoBanner, PageHeader
+from app.ui.widgets.notebook_view import NotebookView
 
 COURSES = (
     ("math-foundations", "Math Foundations"),
     ("neural-networks", "Neural Networks"),
+    ("autograd", "Autograd"),
     ("base-models", "Base Models"),
+    ("cuda-base-models", "Base Models in C, C++ and CUDA"),
     ("intermediate-models", "Intermediate Models"),
     ("transformers", "Transformers"),
     ("llms", "LLMs"),
     ("vision-language", "Vision-Language"),
     ("voice", "Voice"),
     ("workbench", "Furina Workbench"),
-    ("autograd", "Autograd"),
-    ("cuda-base-models", "CUDA Base Models"),
-    ("tools", "Tools"),
 )
+START_TIMEOUT_SECONDS = 180
 
 
 def notebooks_root() -> Path | None:
-    frozen = bundled_root()
-    candidates = []
-    if frozen is not None:
-        candidates.extend([frozen / "notebooks", Path(__file__).resolve().parents[4] / "notebooks"])
-    candidates.append(Path(__file__).resolve().parents[4] / "notebooks")
-    for candidate in candidates:
-        if candidate.is_dir():
-            return candidate
-    return None
+    """The bundled course notebooks (templates)."""
+    return templates_root()
 
 
 class AcademyPage(BasePage):
@@ -62,34 +61,69 @@ class AcademyPage(BasePage):
         header_layout.setContentsMargins(0, 0, 0, 0)
         self.page_header = PageHeader(
             "Academy",
-            "Course notebooks from the Furina-ML learning path. Progress is tracked locally.",
+            "Course notebooks that run on this computer. Progress is tracked locally.",
         )
         header_layout.addWidget(self.page_header, 1)
-        self.jupyter_button = QPushButton("Launch local Jupyter")
-        self.jupyter_button.clicked.connect(self._launch_jupyter)
-        header_layout.addWidget(self.jupyter_button)
-        self.folder_button = QPushButton("Open notebooks folder")
+        self.home_button = QPushButton("Jupyter home")
+        self.home_button.setToolTip("Browse your notebooks folder in the local Jupyter server.")
+        self.home_button.clicked.connect(lambda: self._request(None))
+        header_layout.addWidget(self.home_button)
+        self.browser_button = QPushButton("Open in browser")
+        self.browser_button.setToolTip("Open the current notebook in your web browser instead.")
+        self.browser_button.clicked.connect(self._open_in_browser)
+        header_layout.addWidget(self.browser_button)
+        self.stop_button = QPushButton("Stop Jupyter")
+        self.stop_button.setToolTip("Stop the local Jupyter server and its kernels. Notebooks are saved.")
+        self.stop_button.clicked.connect(self._stop)
+        header_layout.addWidget(self.stop_button)
+        self.folder_button = QPushButton("Notebooks folder")
+        self.folder_button.setToolTip("Show your notebook copies in the file manager.")
         self.folder_button.clicked.connect(self._open_folder)
         header_layout.addWidget(self.folder_button)
         layout.addWidget(header)
 
         self.banner = InfoBanner(
-            "Notebooks are optional",
-            "The native desktop workflow does not depend on Jupyter. Use a notebook when "
-            "the course or a deep-learning experiment needs it.",
+            "Notebooks run locally",
+            "Double-click a lesson to open it. A private Jupyter server and its Python kernel "
+            "run on this computer; your copy of each notebook is saved in the workspace and "
+            "the bundled originals never change.",
             severity="info",
         )
         layout.addWidget(self.banner)
 
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        left = QWidget()
+        left_layout = QVBoxLayout(left)
+        left_layout.setContentsMargins(0, 0, 0, 0)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Course / lesson", "Notebook"])
         self.tree.setAlternatingRowColors(True)
         self.tree.itemChanged.connect(self._item_changed)
         self.tree.itemDoubleClicked.connect(self._open_item)
-        layout.addWidget(self.tree, 1)
+        left_layout.addWidget(self.tree, 1)
         self.progress_label = QLabel("")
         self.progress_label.setObjectName("muted")
-        layout.addWidget(self.progress_label)
+        left_layout.addWidget(self.progress_label)
+        self.server_label = QLabel("")
+        self.server_label.setObjectName("faint")
+        self.server_label.setWordWrap(True)
+        left_layout.addWidget(self.server_label)
+        splitter.addWidget(left)
+        self.view = NotebookView(self.context.config.workspace_path / "downloads")
+        self.view.title_changed.connect(lambda title: self.status(f"Notebook · {title}", 4000))
+        splitter.addWidget(self.view)
+        splitter.setStretchFactor(0, 1)
+        splitter.setStretchFactor(1, 3)
+        splitter.setSizes([320, 960])
+        layout.addWidget(splitter, 1)
+
+        self._timer = QTimer(self)
+        self._timer.setInterval(300)
+        self._timer.timeout.connect(self._poll)
+        self._pending: Path | None = None
+        self._pending_home = False
+        self._started_at = 0.0
+        self._last_target: Path | None = None
         self._root = notebooks_root()
         self._progress_path = ensure_dir(self.context.config.workspace_path / "academy") / "progress.json"
         self._progress: dict[str, bool] = {
@@ -97,7 +131,14 @@ class AcademyPage(BasePage):
             for key, value in (read_json(self._progress_path, {}) or {}).items()
         }
         self._loading = False
+        if not jupyter_available():
+            self.banner.message.setText(
+                "The bundled Jupyter server is missing from this installation, so lessons "
+                "open in your default notebook editor instead. Reinstall Furina-ML Desktop, or "
+                "install desktop/requirements.txt in a source checkout."
+            )
         self._populate()
+        self._update_server_label()
 
     def refresh(self) -> None:
         self._progress = {
@@ -105,6 +146,7 @@ class AcademyPage(BasePage):
             for key, value in (read_json(self._progress_path, {}) or {}).items()
         }
         self._populate()
+        self._update_server_label()
 
     def _populate(self) -> None:
         self._loading = True
@@ -112,10 +154,10 @@ class AcademyPage(BasePage):
         if self._root is None:
             self.banner.message.setText(
                 "The bundled notebooks folder was not found in this installation. "
-                "Open the repository's notebooks/ directory or use a source checkout."
+                "Reinstall Furina-ML Desktop or use a source checkout."
             )
-            self.jupyter_button.setEnabled(False)
-            self.folder_button.setEnabled(False)
+            for button in (self.home_button, self.browser_button, self.folder_button):
+                button.setEnabled(False)
             self._loading = False
             return
         total = 0
@@ -126,9 +168,7 @@ class AcademyPage(BasePage):
             if not notebooks:
                 continue
             course_item = QTreeWidgetItem([title, f"{len(notebooks)} notebooks"])
-            course_item.setFlags(
-                course_item.flags() & ~Qt.ItemFlag.ItemIsUserCheckable
-            )
+            course_item.setFlags(course_item.flags() & ~Qt.ItemFlag.ItemIsUserCheckable)
             self.tree.addTopLevelItem(course_item)
             course_item.setExpanded(True)
             for notebook in notebooks:
@@ -168,32 +208,112 @@ class AcademyPage(BasePage):
         done = sum(1 for value in self._progress.values() if value)
         self.progress_label.setText(f"{done} notebook(s) marked complete")
 
+    # -- opening notebooks ---------------------------------------------------
     def _open_item(self, item: QTreeWidgetItem, _column: int) -> None:
         path = item.data(0, Qt.ItemDataRole.UserRole)
         if path:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+            self._request(Path(str(path)))
 
-    def _open_folder(self) -> None:
-        if self._root is not None:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self._root)))
-
-    def _launch_jupyter(self) -> None:
-        jupyter = shutil.which("jupyter")
-        if not jupyter:
-            QMessageBox.information(
-                self,
-                "Jupyter is not installed",
-                "No 'jupyter' command was found. Install JupyterLab inside the isolated "
-                "Furina runtime environment, or open the notebooks in your own editor.",
-            )
+    def _request(self, template: Path | None) -> None:
+        """Open a lesson (or the Jupyter home page when template is None)."""
+        jupyter = self.context.jupyter()
+        target = jupyter.workspace_copy(template) if template is not None else None
+        if not jupyter_available():
+            if target is not None:
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
             return
-        if self._root is None:
+        info = jupyter.info
+        if info is not None:
+            self._show(info, target)
             return
         try:
-            subprocess.Popen(
-                [jupyter, "lab", "--notebook-dir", str(self._root)],
-                cwd=str(self._root),
-            )
-            self.status("JupyterLab is starting…")
+            jupyter.start()
+        except JupyterError as exc:
+            QMessageBox.warning(self, "Jupyter could not start", str(exc))
+            return
+        self._pending, self._pending_home = target, target is None
+        self._started_at = time.monotonic()
+        self.view.show_message("Starting the local Jupyter server…\n\nThe first start can take a few seconds.")
+        self._update_server_label("Starting the local Jupyter server…")
+        self._timer.start()
+
+    def _poll(self) -> None:
+        jupyter = self.context.jupyter()
+        try:
+            info = jupyter.poll_ready()
+        except JupyterError as exc:
+            self._timer.stop()
+            self.view.show_message(str(exc))
+            self._update_server_label()
+            return
+        if info is None:
+            if time.monotonic() - self._started_at > START_TIMEOUT_SECONDS:
+                self._timer.stop()
+                jupyter.stop()
+                self.view.show_message(
+                    f"The local Jupyter server did not start within {START_TIMEOUT_SECONDS} "
+                    f"seconds. Details are in {jupyter.log_path}."
+                )
+                self._update_server_label()
+            return
+        self._timer.stop()
+        self._update_server_label()
+        if self._pending is not None or self._pending_home:
+            self._show(info, self._pending)
+        self._pending, self._pending_home = None, False
+
+    def _url(self, info: ServerInfo, target: Path | None) -> str:
+        jupyter = self.context.jupyter()
+        return jupyter.notebook_url(info, target) if target is not None else jupyter.tree_url(info)
+
+    def _show(self, info: ServerInfo, target: Path | None) -> None:
+        self._last_target = target
+        url = self._url(info, target)
+        if self.view.open(url):
+            self.status(f"Opened {target.name if target else 'Jupyter home'} on this computer")
+            return
+        QDesktopServices.openUrl(QUrl(url))
+        self.view.show_message(
+            "Opened in your web browser: the embedded notebook view needs Qt WebEngine, "
+            "which is not installed. The notebook still runs on this computer."
+        )
+
+    def _open_in_browser(self) -> None:
+        info = self.context.jupyter().info
+        if info is None:
+            self._request(self._last_target)
+            return
+        QDesktopServices.openUrl(QUrl(self._url(info, self._last_target)))
+
+    def _stop(self) -> None:
+        self._timer.stop()
+        self.context.jupyter().stop()
+        self.view.clear("The local Jupyter server is stopped. Double-click a lesson to start it again.")
+        self._update_server_label()
+        self.status("Jupyter stopped; notebooks are saved in your workspace")
+
+    def _open_folder(self) -> None:
+        jupyter = self.context.jupyter()
+        try:
+            jupyter.prepare()
         except OSError as exc:
-            QMessageBox.warning(self, "Could not launch Jupyter", str(exc))
+            QMessageBox.warning(self, "Could not prepare the notebooks folder", str(exc))
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(jupyter.root_dir)))
+
+    def _update_server_label(self, text: str = "") -> None:
+        jupyter = self.context.jupyter()
+        info = jupyter.info
+        if not text:
+            text = (
+                f"Jupyter is running on this computer (127.0.0.1:{info.port}) · "
+                f"notebooks in {jupyter.root_dir}"
+                if info is not None
+                else f"Jupyter starts when you open a lesson · notebooks in {jupyter.root_dir}"
+            )
+        self.server_label.setText(text)
+        self.stop_button.setEnabled(jupyter.is_running())
+
+    def shutdown(self) -> None:
+        self._timer.stop()
+        self.view.shutdown()

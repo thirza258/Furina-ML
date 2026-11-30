@@ -9,8 +9,11 @@ drive an existing Furina-ML server through its API.
 ## What it does
 
 - **Local-first ML lifecycle** — project → dataset → training → evaluation →
-  comparison → registered model → inference, all without Django, Docker,
-  JupyterHub or a browser.
+  comparison → registered model → inference, all on this computer, without
+  Django, Docker or a server.
+- **Local Jupyter Academy** — every course notebook opens inside the app and
+  runs on a private Jupyter server and kernel bundled with the desktop. No
+  JupyterHub, Docker or separate Python install is needed.
 - **Hardware-aware configuration** — CPU, RAM, disk, NVIDIA GPU/VRAM/utilization
   detection, resource estimates and actionable warnings before a fit starts.
 - **Non-blocking training** — a FIFO background worker fits models, persists
@@ -18,9 +21,10 @@ drive an existing Furina-ML server through its API.
 - **Crash-safe records** — a job interrupted by an application crash is marked
   interrupted on the next launch; a saved checkpoint (when one exists) remains
   usable. Logs never contain tokens or passwords.
-- **Remote and hybrid execution** — the same workflow can run on a configured
-  Furina-ML deployment. Local and remote providers coexist in hybrid mode, with
-  an automatic provider recommendation based on estimated local memory.
+- **Local by default, remote on request** — training always runs on this
+  computer unless you pick a server for one run. In the *This computer + remote
+  servers* mode, a configured Furina-ML deployment appears as an extra choice;
+  the memory estimate only suggests it, it never moves a run off this computer.
 - **Native workstation UX** — collapsible sidebar, dense dark/light themes,
   schema-driven inference forms, experiment comparison, artifact manager,
   throttled resource charts, diagnostics and a first-run wizard.
@@ -41,19 +45,28 @@ On Linux, Qt needs a few system libraries. Debian/Ubuntu:
 ```bash
 sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 \
   libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
-  libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
+  libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 \
+  libnss3 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2 \
+  libxkbfile1 libxshmfence1 libgbm1 libdrm2
 ```
 
+The second group is for Qt WebEngine, which shows notebooks inside the app.
+Without it the Academy still runs notebooks locally and opens them in your
+system browser.
+
 The first launch opens a wizard for platform mode, workspace, hardware
-detection, runtime checks and an optional server connection. Everything is
-editable later in **Settings**.
+detection, runtime checks and an optional server connection. The default mode,
+*This computer*, keeps training and notebooks local. Everything is editable
+later in **Settings**.
 
 ## Where files live
 
 | What | Default |
 | --- | --- |
 | Config | Linux `~/.config/furina-ml/config.json`, Windows `%APPDATA%\Furina-ML\config.json`, macOS `~/Library/Application Support/Furina-ML/config.json` |
-| Logs | `<config dir>/logs/{application,training,runtime,api,gpu}.log` |
+| Logs | `<config dir>/logs/{application,training,runtime,api,gpu,jupyter}.log` |
+| Jupyter state | `<config dir>/jupyter/` — private config, kernelspecs and runtime files; never `~/.jupyter` |
+| Notebooks | `<workspace>/notebooks/` — your editable copies of the course notebooks |
 | Credentials | OS keychain (Windows Credential Manager / macOS Keychain / Secret Service); 0600 `secrets.json` fallback if no keychain exists |
 | Workspace | `~/Furina-ML` (configurable) |
 
@@ -124,8 +137,8 @@ workbench uses (including XGBoost/LightGBM). That means:
   no per-epoch loss stream. Charts in Monitoring show real hardware samples.
 - Cancellation stops at a safe stage. If the fit already finished, the artifact
   is saved before the job is marked cancelled.
-- Deep-learning, LLM, image, audio and video workflows remain in the notebook
-  workbench or a remote Furina-ML deployment.
+- Deep-learning, LLM, image, audio and video workflows live in the Academy's
+  local notebooks (or a remote Furina-ML deployment).
 - Remote training uses the existing synchronous `/api/train/` endpoint. It
   cannot be interrupted mid-fit from the desktop; the UI says so instead of
   pretending. The returned run and artifact are downloaded into the experiment.
@@ -133,8 +146,35 @@ workbench uses (including XGBoost/LightGBM). That means:
 Dependency installation is never automatic. Diagnostics shows fixes; the user
 decides what to install and where.
 
+## Local Jupyter (Academy)
+
+The **Academy** page lists every course. Double-click a lesson to open it:
+
+1. The first time, the course notebooks are copied into
+   `<workspace>/notebooks/`. Existing copies are never overwritten, so your
+   edits survive updates; the bundled originals never change.
+2. The desktop starts a private Jupyter Notebook 7 server as a child process
+   (`app/local/jupyter.py`). It listens on `127.0.0.1` only, on a random port,
+   with a random token passed through the environment, never the command line.
+3. The notebook opens in an embedded Qt WebEngine view. Links to other sites
+   open in your system browser. Without WebEngine, the notebook opens in the
+   system browser instead and still runs locally.
+
+The kernel is the desktop's own Python (`Python 3 (Furina-ML)`), so lessons
+import the same numpy, pandas, scikit-learn and matplotlib the app ships.
+Jupyter's config, kernelspecs and runtime files live in a private directory;
+the server ignores `~/.jupyter`, user kernelspecs and update checks, and
+terminals are disabled. **Stop Jupyter** shuts it down; closing the app does too.
+If the app crashes, the next launch shuts down the server it left running.
+
+In an installer build, the server and kernels run from the same executable:
+`run.py` dispatches `--furina-jupyter-server` and `-m ipykernel_launcher`
+(`app/jupyter_entry.py`) before Qt is imported.
+
 ## Remote servers
 
+Remote servers are optional. They appear in **Training → Run on** only in the
+*This computer + remote servers* mode, and a run uses one only when you pick it.
 Open **Settings → Servers → Add server**:
 
 - URL must be `https://…` for a remote host. `http://localhost` is allowed.
@@ -154,10 +194,18 @@ username/password against the stock backend.
 # Unit tests (no display needed; PyQt tests skip if Qt is absent)
 cd desktop && python -m unittest discover -s tests -t . -v
 
-# Headless startup test of every page
+# Headless startup test: every page, a local fit, and a cell executed in the
+# local Jupyter server's kernel
 QT_QPA_PLATFORM=offscreen python desktop/run.py --smoke-test --skip-onboarding \
   --workspace /tmp/furina-workspace
+
+# Also open a lesson in the embedded notebook view (needs Qt WebEngine)
+FURINA_SMOKE_WEBVIEW=1 QT_QPA_PLATFORM=offscreen python desktop/run.py \
+  --smoke-test --skip-onboarding --workspace /tmp/furina-workspace
 ```
+
+Under `QT_QPA_PLATFORM=offscreen` the app adds `--disable-gpu` to
+`QTWEBENGINE_CHROMIUM_FLAGS`, because headless Chromium has no GPU context.
 
 Keyboard shortcuts: `Ctrl+N` new project, `Ctrl+I` import dataset, `Ctrl+T`
 training, `Ctrl+1…9` pages, `Ctrl+,` settings, `Ctrl+B` collapse sidebar,
@@ -201,14 +249,24 @@ FURINA_DESKTOP_VERSION=1.0.0 pyinstaller --clean --noconfirm furina_desktop.spec
 Generated binaries, icons and release staging are gitignored; the 512 px source
 icon `desktop/resources/icons/app.png` is committed.
 
+The spec bundles the local Jupyter server with `desktop/build/jupyter_bundle.py`.
+It collects every package in the runtime dependency closure of `notebook`,
+`jupyterlab`, `ipykernel` and `matplotlib` (following requested extras), the
+standard library, and Jupyter's `share/jupyter` and `etc/jupyter` trees. A
+macOS arm64 `Furina-ML.app` built this way is about 0.9 GB.
+
 ## Security notes
 
 - Credentials are stored in the OS keychain when available; the fallback file is
   chmod 0600. They are never written to `config.json`, project files or logs.
 - The log formatter redacts token/password/secret/authorization/cookie keys,
   URL userinfo and Bearer tokens before writing.
-- Subprocesses are invoked with argument lists (`nvidia-smi`, `jupyter`), never
-  through a shell built from user input.
+- Subprocesses are invoked with argument lists (`nvidia-smi`, the local Jupyter
+  server), never through a shell built from user input.
+- The local Jupyter server binds `127.0.0.1`, rejects remote access, has
+  terminals disabled, and gets its token through the environment. The token is
+  kept out of `jupyter.log`. The embedded view uses an off-the-record profile,
+  so the token never reaches a cookie file on disk.
 - Destructive actions are confined to the active project and require
   confirmation; datasets referenced by experiments cannot be deleted.
 - Plain HTTP is rejected for non-local hosts unless the server entry explicitly

@@ -116,9 +116,12 @@ class SettingsPage(BasePage):
         self.language_combo.setToolTip("More languages are planned; the interface is English for now.")
         form.addRow("Language", self.language_combo)
         self.platform_combo = QComboBox()
-        self.platform_combo.addItem("Local machine only", "local")
-        self.platform_combo.addItem("Remote servers only", "remote")
-        self.platform_combo.addItem("Hybrid · local + remote", "hybrid")
+        self.platform_combo.addItem("This computer only", "local")
+        self.platform_combo.addItem("This computer + remote servers", "hybrid")
+        self.platform_combo.setToolTip(
+            "Training and notebooks always run on this computer by default. With remote "
+            "servers enabled, a configured server is an extra choice in Training → Run on."
+        )
         form.addRow("Platform mode", self.platform_combo)
         self.restore_check = QCheckBox("Reopen the last project on startup")
         form.addRow("", self.restore_check)

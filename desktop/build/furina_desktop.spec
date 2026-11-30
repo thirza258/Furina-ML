@@ -7,6 +7,11 @@ Run from ``desktop/build``:
 The shared Django-free engine is collected from ``backend/core/ml``; nothing
 from Django is imported by the desktop entry point, so PyInstaller's analysis
 only pulls in the ML modules the desktop actually uses.
+
+The Academy's local Jupyter server and kernels run from this same executable
+(see ``app/jupyter_entry.py``). Their packages are collected by
+``jupyter_bundle.py`` from the dependency closure of notebook, jupyterlab,
+ipykernel and matplotlib, together with Jupyter's share/ and etc/ trees.
 """
 
 import os
@@ -20,6 +25,9 @@ from PyInstaller.utils.hooks import (
 )
 
 SPEC_DIR = Path(SPECPATH)
+if str(SPEC_DIR) not in sys.path:
+    sys.path.insert(0, str(SPEC_DIR))
+import jupyter_bundle  # noqa: E402
 DESKTOP = SPEC_DIR.parent
 REPO = DESKTOP.parent
 BACKEND = REPO / "backend"
@@ -47,7 +55,14 @@ if NOTEBOOKS.is_dir():
 native_binaries = collect_dynamic_libs("xgboost") + collect_dynamic_libs("lightgbm")
 datas += collect_data_files("xgboost") + collect_data_files("lightgbm")
 
-hiddenimports = collect_submodules("core.ml")
+# The local Jupyter server, its kernels and the course notebooks' libraries.
+jupyter_datas, jupyter_binaries, jupyter_hiddenimports = jupyter_bundle.collect()
+datas += jupyter_datas
+native_binaries += jupyter_binaries
+
+hiddenimports = collect_submodules("core.ml") + jupyter_hiddenimports
+# The embedded notebook view (Qt WebEngine) is imported lazily by the Academy.
+hiddenimports += ["PyQt6.QtWebEngineWidgets", "PyQt6.QtWebEngineCore"]
 # scipy's vendored array_api_compat loads these modules dynamically; without
 # them a frozen sklearn import fails with ModuleNotFoundError.
 hiddenimports += collect_submodules("scipy._external.array_api_compat")
@@ -88,12 +103,7 @@ a = Analysis(
     runtime_hooks=[],
     excludes=[
         "tkinter",
-        "matplotlib",
-        "IPython",
-        "jupyter",
-        "notebook",
         "pytest",
-        "tests",
         "PyQt5",
         "PySide6",
         "django",

@@ -18,6 +18,7 @@ same Django-free ML engine as the backend.
                           │
               ┌───────────┴───────────┐
         LocalExecutionProvider   RemoteExecutionProvider
+         (default, always on)     (opt-in, per run)
               │                       │
         scikit-learn fit          /api/train/
 ```
@@ -44,6 +45,60 @@ same Django-free ML engine as the backend.
 6. **Credentials are not config.** Secrets go to the OS keychain (0600 fallback
    file) and are redacted from logs. Plain HTTP is only allowed for localhost or
    an explicit per-server opt-in.
+7. **Local by default.** The local provider is always constructed and is the
+   default in **Training → Run on**. The platform modes are `local` (*This
+   computer*, the default) and `hybrid` (*This computer + remote servers*). A
+   legacy `remote` config value reads as `hybrid`, so it still trains locally
+   unless a server is picked. Nothing selects a remote provider automatically,
+   and in `local` mode `AppContext.provider()` refuses remote jobs, including a
+   **Retry** of a job that once ran remotely.
+8. **Notebooks run in the app.** The Academy starts a private Jupyter server
+   (`app/local/jupyter.py`) as a child process and shows it in an embedded Qt
+   WebEngine view (`app/ui/widgets/notebook_view.py`). Installer builds run the
+   server and kernels from the app's own executable (`app/jupyter_entry.py`).
+
+## Local Jupyter
+
+```
+Academy page ──start()──► python -m notebook   (frozen: Furina-ML --furina-jupyter-server)
+     │                      127.0.0.1, random port, token from JUPYTER_TOKEN
+     │ poll_ready()           │
+     │ ◄── jpserver-<pid>.json in the private runtime dir
+     ▼                        ▼
+NotebookView ──http──► Notebook 7 UI ──► kernel "Python 3 (Furina-ML)"
+(off the record,                         python -m ipykernel_launcher
+ same-origin only)                       (frozen: Furina-ML -m ipykernel_launcher)
+```
+
+- **Isolation.** `JUPYTER_CONFIG_DIR`, `JUPYTER_DATA_DIR`, `JUPYTER_RUNTIME_DIR`
+  and the JupyterLab settings/workspaces dirs point into
+  `<config dir>/jupyter/` (0700). Inherited `JUPYTER_PATH`,
+  `JUPYTER_CONFIG_PATH` and `PYTHONSTARTUP` are removed. The `python` and
+  `python3` kernelspecs are written there with the desktop's own interpreter,
+  and `ensure_native_kernel` is off.
+- **Network.** The server binds `127.0.0.1` with `port=0`, no port retries,
+  remote access off and terminals off. The token travels in the environment;
+  `custom_display_url` keeps it out of `jupyter.log`. Port and token are read
+  back from the server's `jpserver-<pid>.json`.
+- **Lifecycle.** The Academy polls readiness on a timer (no blocking on the Qt
+  thread, 180 s limit). **Stop Jupyter**, page shutdown and app shutdown call
+  `/api/shutdown`, then terminate, then kill. Each server's owner PID is recorded
+  in `furina-owner-<server pid>`. At startup and before each start, a live server
+  whose owner process is gone (a crash or force-quit) is shut down through its
+  token-authenticated `/api/shutdown`, never by signalling a PID. A second
+  running instance keeps its server. Stale server files are then removed.
+- **Notebooks.** Course templates are copied once into `<workspace>/notebooks/`
+  and never overwritten. `tools/`, checkpoints and the top-level README stay out.
+- **Embedded view.** Qt WebEngine is imported lazily, so CI and installs without
+  it never start Chromium. `AA_ShareOpenGLContexts` is set before
+  `QApplication`. Main-frame navigation off the server's origin opens in the
+  system browser; downloads go to `<workspace>/downloads/`. The view is deleted
+  before its profile, as WebEngine requires. Without WebEngine the Academy
+  opens notebooks in the system browser, still served locally.
+- **Packaging.** `desktop/build/jupyter_bundle.py` collects the runtime
+  dependency closure of `notebook`, `jupyterlab`, `ipykernel` and `matplotlib`,
+  the standard library and Jupyter's `share/` and `etc/` trees, so frozen
+  dynamic imports and data files resolve.
 
 ## Job state machine
 
@@ -85,14 +140,17 @@ and report names. It is what makes an experiment comparable and reproducible.
 RAM and wall-clock time from dataset shape, algorithm family and CPU count. It
 never claims exactness. GPU data comes from `nvidia-smi` as an argument list
 with a timeout; the monitor samples on a timer (default 2 s) and only while
-visible. Automatic provider selection uses the estimate plus currently
-available RAM and reports its reason in the readiness panel.
+visible. The readiness panel combines the estimate with currently available
+RAM and may suggest a remote server. That is advice only: the run stays on this
+computer unless the user picks a server in **Run on**.
 
 ## Failure handling
 
 | Failure | Behaviour |
 | --- | --- |
 | Missing pandas/scikit-learn | Training disabled; Diagnostics gives the exact install instruction; remote provider remains usable |
+| Jupyter missing or slow to start | Academy explains it and points to `jupyter.log`; the native workflow is unaffected |
+| Qt WebEngine missing | Notebooks open in the system browser from the same local server |
 | CUDA unavailable | Warning, not fatal — the local tabular engine is CPU |
 | CUDA out of memory | Error translated to concrete actions (reduce features/folds, close apps, use remote) |
 | Dataset unreadable / schema drift | Actionable error before fit; evaluation explains missing columns |
@@ -107,8 +165,14 @@ available RAM and reports its reason in the readiness panel.
 - `desktop/tests/` — config/paths/secrets/redaction, project and dataset stores,
   hardware parsing and estimates, local provider state machine/cancellation/
   recovery, API client URL/TLS/error mapping and remote provider round-trip.
-- CI runs the suite and an offscreen startup of every page on Windows, Linux
-  and macOS before packaging.
+- `desktop/tests/test_local_jupyter.py` — template copying, server argv/env
+  (no token on the command line, private dirs), frozen dispatch, kernelspecs,
+  stale-file cleanup, a real start → execute → stop round trip, and the local
+  provider existing in every platform mode.
+- CI runs the suite and an offscreen startup on Windows, Linux and macOS before
+  packaging. The startup visits every page, trains a miniature model and runs a
+  cell importing numpy/pandas/scikit-learn/matplotlib in the local Jupyter
+  kernel. `FURINA_SMOKE_WEBVIEW=1` also loads a lesson in the embedded view.
 - Failure cases covered incl. malformed config, path traversal, unsupported
   media, referenced dataset deletion, unreachable server, non-JSON error,
   training failure, cancellation and interrupted-job recovery.
@@ -125,6 +189,6 @@ publishing path; only a pushed tag starts a release build.
 
 The engine is tabular scikit-learn (plus XGBoost/LightGBM). Deep-learning
 configuration fields (epochs, batch, precision), arbitrary pip installation,
-driver changes and unattended updates are intentionally out of scope. The
-notebook/Academy integration launches local Jupyter when installed and never
-requires it for the native workflow.
+driver changes and unattended updates are intentionally out of scope. Those
+workflows belong in the Academy's local notebooks. The native workflow never
+requires Jupyter to be running.

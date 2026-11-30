@@ -7,6 +7,17 @@
 
 # --- native UI ---
 PyQt6==6.9.1
+# The embedded notebook view in the Academy (optional at run time: without it,
+# notebooks open in the system browser). Its version follows PyQt6's.
+PyQt6-WebEngine==6.9.0
+
+# --- the local Jupyter server and kernel the Academy runs ---
+# Same versions as the student notebook image (jupyter/singleuser/requirements.txt),
+# so a course notebook behaves the same on the desktop as on JupyterHub.
+notebook==7.6.3
+jupyterlab==4.6.4
+ipykernel==7.4.0
+matplotlib==3.11.2
 
 # --- configuration / system integration ---
 PyYAML==6.0.3

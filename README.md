@@ -179,8 +179,10 @@ to preprocess raw input rows.
 ### Desktop application (PyQt6)
 
 The native desktop platform runs the same Django-free `core.ml` engine locally —
-no Docker, Django server or browser required — and can also connect to a remote
-Furina-ML deployment in hybrid mode.
+no Docker, Django server or browser required. Training always runs on your
+computer unless you pick a remote Furina-ML deployment for a run, and the
+Academy's course notebooks run on a private Jupyter server and kernel bundled
+inside the app.
 
 ```bash
 python -m venv .venv-desktop
@@ -191,8 +193,8 @@ python desktop/run.py
 
 It provides projects, dataset import/profiling/splits, hardware-aware training
 configuration, live logs and metrics, experiment comparison, evaluation,
-inference, an artifact manager, resource monitoring, diagnostics, Academy
-notebook launch, and Windows/Linux/macOS installers built by
+inference, an artifact manager, resource monitoring, diagnostics, local Academy
+notebooks shown inside the app, and Windows/Linux/macOS installers built by
 `.github/workflows/desktop-release.yml`. See [desktop/README.md](desktop/README.md)
 and [docs/desktop.md](docs/desktop.md).
 

@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PyQt6.QtCore import QTimer, Qt
+from PyQt6.QtCore import QCoreApplication, QTimer, Qt
 from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from app.bootstrap import boot
@@ -112,9 +112,54 @@ def _first_run(config: AppConfig, parent=None) -> AppConfig | None:
     return config
 
 
+def _smoke_notebook_view(window: MainWindow) -> None:
+    """Opt-in smoke step: open a lesson in the embedded notebook view (needs Qt WebEngine)."""
+    from PyQt6.QtCore import QEventLoop
+
+    from app.local.jupyter import templates_root
+
+    root = templates_root()
+    lessons = sorted((root / "math-foundations").glob("*.ipynb")) if root is not None else []
+    if not lessons:
+        raise RuntimeError("No bundled lesson notebook was found for the notebook-view check.")
+    window.navigate("academy")
+    page = window._pages["academy"]
+    page._request(lessons[0])
+    loop = QEventLoop()
+    poll = QTimer()
+    poll.setInterval(200)
+    started = __import__("time").monotonic()
+
+    def check() -> None:
+        if page.view.last_load_ok is not None or __import__("time").monotonic() - started > 180:
+            loop.quit()
+
+    poll.timeout.connect(check)
+    poll.start()
+    loop.exec()
+    poll.stop()
+    if not page.view.last_load_ok:
+        raise RuntimeError("The embedded notebook view did not load the lesson.")
+    shot = os.environ.get("FURINA_SMOKE_SCREENSHOT", "")
+    if shot:
+        loop2 = QEventLoop()
+        QTimer.singleShot(6000, loop2.quit)  # let JupyterLab render before the capture
+        loop2.exec()
+        window.grab().save(shot)
+    log_event("application", "smoke_notebook_view", f"Embedded notebook view loaded {lessons[0].name}.")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(list(sys.argv[1:] if argv is None else argv))
     _set_windows_app_id()
+    # Qt WebEngine (the embedded notebook view) is imported lazily, after the
+    # application exists; it needs shared OpenGL contexts set before that.
+    QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
+    if os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+        # Headless Chromium has no GPU context and crashes without this flag.
+        flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
+        if "--disable-gpu" not in flags:
+            os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = f"{flags} --disable-gpu".strip()
     app = QApplication(sys.argv[:1])
     app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
     _install_excepthook()
@@ -215,6 +260,26 @@ def main(argv: list[str] | None = None) -> int:
                 "Smoke test trained a miniature model and read Parquet: "
                 f"accuracy={result['metrics'].get('accuracy')}",
             )
+            # The bundled Jupyter server must start, launch a kernel from its own
+            # kernelspec and execute a cell that imports the course stack.
+            jupyter = context.jupyter()
+            jupyter.start()
+            info = jupyter.wait_ready(timeout=240)
+            output = jupyter.execute(
+                info,
+                "import numpy, pandas, sklearn, matplotlib.pyplot as plt\nprint(6 * 7)",
+                timeout=240,
+            )
+            if "42" not in output:
+                raise RuntimeError(f"The local Jupyter kernel returned {output!r} instead of 42.")
+            log_event(
+                "application",
+                "smoke_jupyter",
+                f"Smoke test ran a cell in the local Jupyter server on port {info.port}.",
+            )
+            jupyter.stop()
+            if os.environ.get("FURINA_SMOKE_WEBVIEW") == "1":
+                _smoke_notebook_view(window)
             for page in (
                 "projects",
                 "datasets",

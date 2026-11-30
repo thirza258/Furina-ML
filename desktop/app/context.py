@@ -20,6 +20,7 @@ from app.core.secrets import SecureStore
 from app.core.shared import ensure_shared_core_on_path
 from app.execution.local import LocalExecutionProvider
 from app.execution.remote import RemoteExecutionProvider, recover_remote_jobs
+from app.local.jupyter import LocalJupyter
 from app.services.artifacts import ArtifactService
 from app.services.datasets import DatasetService
 from app.services.experiments import ExperimentStore
@@ -38,6 +39,7 @@ class AppContext:
     active_project: Project | None = None
     recovery_notices: list[dict[str, Any]] = field(default_factory=list)
     _remote_providers: dict[str, RemoteExecutionProvider] = field(default_factory=dict)
+    _jupyter: LocalJupyter | None = None
 
     # -- construction --------------------------------------------------------
     @classmethod
@@ -49,10 +51,10 @@ class AppContext:
         events = EventBus()
         secrets = SecureStore(app_data_dir())
         projects = ProjectStore(loaded.workspace_path)
-        local_provider = (
-            LocalExecutionProvider(loaded.workspace_path, project_store=projects, events=events)
-            if loaded.platform() in ("local", "hybrid")
-            else None
+        # Training always runs on this computer by default; the platform mode only
+        # decides whether remote servers are offered as an extra choice.
+        local_provider = LocalExecutionProvider(
+            loaded.workspace_path, project_store=projects, events=events
         )
         context = cls(
             config=loaded,
@@ -121,10 +123,10 @@ class AppContext:
 
     # -- providers -----------------------------------------------------------
     def local_allowed(self) -> bool:
-        return self.config.platform() in ("local", "hybrid") and self.local_provider is not None
+        return self.local_provider is not None
 
     def remote_allowed(self) -> bool:
-        return self.config.platform() in ("remote", "hybrid") and bool(self.config.servers)
+        return self.config.platform() == "hybrid" and bool(self.config.servers)
 
     def servers(self) -> list[ServerConfig]:
         return list(self.config.servers) if self.remote_allowed() else []
@@ -150,13 +152,31 @@ class AppContext:
         return provider
 
     def provider(self, kind: str, server_id: str = ""):
+        """The provider that runs a training job. Remote only when the mode allows it."""
         if kind == "remote":
+            if not self.remote_allowed():
+                # A retried or replayed remote job must not leave this computer once
+                # the user has switched to local-only training.
+                raise ProjectError(
+                    "Remote training is off: Settings → Platform is set to “This computer "
+                    "only”. Choose “This computer” in Run on, or switch the platform to "
+                    "“This computer + remote servers”."
+                )
             return self.remote_provider(server_id)
         if self.local_provider is None:
-            raise ProjectError(
-                "Local execution is disabled in this platform mode. Change it in Settings."
-            )
+            raise ProjectError("The local training engine is not running.")
         return self.local_provider
+
+    # -- notebooks -----------------------------------------------------------
+    def jupyter(self) -> LocalJupyter:
+        """The private local Jupyter server for this workspace (started on demand)."""
+        workspace = self.config.workspace_path
+        if self._jupyter is not None and self._jupyter.workspace != workspace:
+            self._jupyter.stop()
+            self._jupyter = None
+        if self._jupyter is None:
+            self._jupyter = LocalJupyter(workspace)
+        return self._jupyter
 
     # -- config --------------------------------------------------------------
     def save_config(self) -> None:
@@ -168,6 +188,13 @@ class AppContext:
         self.events.publish("server.changed", {})
 
     def shutdown(self) -> None:
+        if self._jupyter is not None:
+            try:
+                self._jupyter.stop()
+            except Exception:  # noqa: BLE001 - quitting must not fail on a stuck server
+                logging.getLogger("furina.application").exception(
+                    "The local Jupyter server did not stop cleanly."
+                )
         if self.local_provider is not None:
             self.local_provider.shutdown()
         for provider in self._remote_providers.values():

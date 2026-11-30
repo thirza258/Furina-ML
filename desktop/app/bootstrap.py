@@ -6,6 +6,7 @@ a future ``furina`` CLI.
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 from pathlib import Path
@@ -45,6 +46,15 @@ def boot(config: AppConfig | None = None) -> AppContext:
     check_python()
     prepare_environment()
     context = build_context() if config is None else AppContext.build(config)
+    # A crash or force-quit of an earlier session leaves its Jupyter server and
+    # kernels running; shut those down now rather than when the Academy opens.
+    try:
+        reaped = context.jupyter().reap_orphans()
+    except Exception:  # noqa: BLE001 - a stuck old server must not block startup
+        logging.getLogger("furina.application").exception("Could not check for orphaned Jupyter servers.")
+    else:
+        if reaped:
+            log_event("application", "jupyter_reaped", f"Shut down {reaped} orphaned Jupyter server(s).")
     log_event(
         "application",
         "context_ready",
