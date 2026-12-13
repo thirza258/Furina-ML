@@ -155,6 +155,24 @@ presence. If the probe fails, execution is refused unless the operator sets
 reports which sandbox ran. The JupyterHub/notebook path remains the stronger
 isolation option for public deployments.
 
+### Enabling Python Lab in Docker
+
+Docker's default seccomp/AppArmor profiles prevent the backend container from
+creating the user and mount namespaces bubblewrap needs. The default compose
+stack therefore reports the Lab as unavailable and refuses to run code. To
+enable it explicitly, use the opt-in override:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.pythonlab.yml up -d --build
+```
+
+The override relaxes seccomp and AppArmor for the backend container only; it
+does not add capabilities or change the unprivileged user. The Lab still
+restricts imports, disables network sockets, limits resources and runs code in
+bubblewrap namespaces. Review this trade-off before enabling it on a shared or
+public host. For public multi-tenant use, a dedicated runner container or the
+existing JupyterHub notebook path is preferable.
+
 ## Assistant data policy
 
 The optional assistant is off unless `OPENROUTER_API_KEY` is configured. The

@@ -1,0 +1,23 @@
+# Opt-in Docker override: enable the Python Lab sandbox.
+#
+# The default stack keeps Docker's seccomp and AppArmor profiles. Inside those
+# profiles the backend container cannot create the user/mount namespaces
+# bubblewrap needs, so the Python Lab reports itself as unavailable and refuses
+# to execute code. This override relaxes those two profiles for the backend
+# container only; it does not grant extra capabilities and the process still
+# runs as the unprivileged `furina` user. The Python Lab remains protected by
+# its static import filter, bubblewrap namespaces, no-network socket stubs and
+# resource limits.
+#
+# Use it explicitly:
+#
+#     docker compose -f docker-compose.yml -f docker-compose.pythonlab.yml up -d --build
+#
+# Review this trade-off before enabling it on a shared or public host. For a
+# public multi-tenant deployment, run the laboratory in a dedicated runner
+# container or leave execution to JupyterHub instead.
+services:
+  backend:
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined

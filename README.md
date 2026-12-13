@@ -184,6 +184,8 @@ page comes from a model that was fitted on the data you uploaded.
   summary results, never dataset rows. It must not invent results or present
   correlation as causation.
 - The Studio has a new `datascience` Django app and `/api/datascience/` API.
+  The Python Lab is enabled by default outside Docker; to enable it in the
+  Compose stack, add the opt-in `docker-compose.pythonlab.yml` override.
   See [docs/datascience.md](docs/datascience.md).
 
 ### 7. Accounts and Jupyter notebooks

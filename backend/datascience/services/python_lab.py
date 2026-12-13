@@ -270,7 +270,6 @@ def _build_bwrap(command: list[str], workdir: str) -> list[str] | None:
         "--new-session",
         "--tmpfs", "/tmp",
         "--dev", "/dev",
-        "--proc", "/proc",
         "--ro-bind", "/usr", "/usr",
         "--ro-bind", "/bin", "/bin",
         "--bind", workdir, "/work",
@@ -280,6 +279,10 @@ def _build_bwrap(command: list[str], workdir: str) -> list[str] | None:
         "--setenv", "HOME", "/work",
         "--setenv", "MPLBACKEND", "Agg",
         "--setenv", "MPLCONFIGDIR", "/work/.matplotlib",
+        # The official Python image finds libpython through a relative RPATH.
+        # Inside the sandbox's bind-mounted /usr that RPATH is not enough, so
+        # point the loader at the interpreter prefix's own lib directory.
+        "--setenv", "LD_LIBRARY_PATH", f"{real_prefix}/lib:{real_prefix}/lib64",
         "--setenv", "DATASET_PATH", "/work/dataset.csv",
     ]
     for path in ("/lib", "/lib64", "/etc/ld.so.cache", "/etc/fonts", "/usr/share/fonts"):
