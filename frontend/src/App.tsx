@@ -11,7 +11,7 @@
  * a navigation, so going back returns you to the previous tool instead of
  * dropping you out of the app entirely.
  */
-import { lazy, Suspense, useCallback } from 'react';
+import { lazy, Suspense, useCallback, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import AboutPage from './pages/AboutPage';
@@ -98,6 +98,18 @@ function Workbench() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { courseId, lessonId } = useParams();
+
+  // The workbench is a fixed viewport shell with its own scroll areas. Body-
+  // level siblings (notably third-party ad wrappers injected after #root)
+  // would otherwise add document height below the shell and let the whole app
+  // scroll into blank paper. The flag also lets the landing page keep normal
+  // document scrolling.
+  useEffect(() => {
+    document.body.dataset.workbench = 'true';
+    return () => {
+      delete document.body.dataset.workbench;
+    };
+  }, []);
 
   // Trailing slashes are the one variation worth absorbing: /app/training/
   // and /app/training have to mean the same thing.

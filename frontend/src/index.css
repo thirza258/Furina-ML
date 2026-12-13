@@ -150,3 +150,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The workbench is a viewport-sized shell; `main` and the sidebar scroll
+   internally. Third-party ad wrappers are injected as <body> siblings after
+   #root, outside the shell. On app routes they must not add document height,
+   or the page can be scrolled below the shell into blank background. The
+   public landing page does not set this flag and keeps normal scrolling. */
+body[data-workbench="true"] {
+  overflow: hidden;
+}
+body[data-workbench="true"] > :not(#root):not(script):not(style):not(link) {
+  display: none !important;
+}

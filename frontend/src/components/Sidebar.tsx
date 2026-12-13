@@ -198,7 +198,7 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
   };
 
   return (
-    <div className="w-full md:w-64 lg:w-72 bg-paper md:h-full max-h-[45dvh] md:max-h-none border-b md:border-b-0 md:border-r border-rule z-10 flex-shrink-0 flex flex-col overflow-y-auto">
+    <div className="relative w-full md:w-64 lg:w-72 bg-paper md:h-full max-h-[45dvh] md:max-h-none border-b md:border-b-0 md:border-r border-rule z-10 flex-shrink-0 flex flex-col overflow-y-auto">
       <button
         type="button" aria-expanded={mobileOpen} aria-controls="workbench-tools"
         onClick={() => setMobileOpen((open) => !open)}
