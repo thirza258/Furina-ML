@@ -12,6 +12,11 @@ Every lesson notebook in Furina ML lives here, one folder per course
 A lesson points at its notebook with `notebook: { path, title }` in
 `frontend/src/data/courses/*.ts`; the path is relative to this folder.
 
+Data Science Academy notebooks are generated from the backend catalogue by
+`python manage.py generate_datascience_notebooks` (from `backend/`). They keep
+the same one-folder-per-course layout as the ML courses, so the checker,
+JupyterLite, JupyterHub and the desktop Academy all open them unchanged.
+
 ## Rules every notebook follows
 
 `tools/check_notebooks.py` enforces the first four.

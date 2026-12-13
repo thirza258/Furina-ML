@@ -61,6 +61,54 @@ import type {
   TrainJobRequest,
 } from "../interface/LifecycleTypes";
 
+import type {
+  DsAcademyCatalogue,
+  DsAnalysisSession,
+  DsAssumptionCheck,
+  DsCertification,
+  DsCertificationStatus,
+  DsChartOutput,
+  DsCorrelationOutput,
+  DsCourseDetail,
+  DsCourseProgress,
+  DsCourseSummary,
+  DsDashboard,
+  DsDataset,
+  DsDistributionInfo,
+  DsDistributionOutput,
+  DsEdaOutput,
+  DsEnrollment,
+  DsExamResult,
+  DsExperiment,
+  DsExperimentComparison,
+  DsJob,
+  DsLab,
+  DsLearningPath,
+  DsLesson,
+  DsNotebook,
+  DsNotebookArtifact,
+  DsOperation,
+  DsPipeline,
+  DsPipelineStep,
+  DsPowerOutput,
+  DsPreview,
+  DsProfile,
+  DsProject,
+  DsProjectDetail,
+  DsPythonLabResult,
+  DsPythonLabStatus,
+  DsReport,
+  DsSpecialization,
+  DsSubmission,
+  DsTemplate,
+  DsTestCatalogueEntry,
+  DsTestOutput,
+  DsTransformationOutput,
+  DsVersion,
+  DsVersionSummary,
+  DsVisualization,
+} from "../interface/DataScienceTypes";
+
 declare global {
   interface Window {
     /** Set by the container's generated `/config.js`; absent in `npm run dev`. */
@@ -614,6 +662,557 @@ const services = {
     return request(() =>
       client.post<DriftReport>(`/lifecycle/deployments/${slug}/drift-check/`, { rows })
     );
+  },
+};
+
+/**
+ * Data Science Studio and Academy. Every call goes through the same client and
+ * error normaliser as the rest of the app; pages never build a request.
+ */
+function dataScienceQuery(
+  params: Record<string, string | number | boolean | undefined>
+): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+export const dataScience = {
+  /* ---------------- dashboard, projects, templates ---------------- */
+  dashboard(): Promise<DsDashboard> {
+    return request(() => client.get<DsDashboard>("/datascience/dashboard/"));
+  },
+
+  listTemplates(): Promise<{ results: DsTemplate[]; count: number }> {
+    return request(() => client.get("/datascience/templates/"));
+  },
+
+  listProjects(): Promise<{ results: DsProject[]; count: number }> {
+    return request(() => client.get("/datascience/projects/"));
+  },
+
+  createProject(payload: {
+    name: string;
+    description?: string;
+    research_question?: string;
+    template_slug?: string;
+  }): Promise<{ project: DsProject; template: DsTemplate | null }> {
+    return request(() => client.post("/datascience/projects/", payload));
+  },
+
+  getProject(id: string): Promise<DsProjectDetail> {
+    return request(() => client.get<DsProjectDetail>(`/datascience/projects/${id}/`));
+  },
+
+  updateProject(id: string, payload: Partial<Pick<DsProject, "name" | "description" | "research_question" | "archived">>): Promise<DsProject> {
+    return request(() => client.patch<DsProject>(`/datascience/projects/${id}/`, payload));
+  },
+
+  deleteProject(id: string): Promise<void> {
+    return request(() => client.delete<void>(`/datascience/projects/${id}/`));
+  },
+
+  /* ---------------- datasets and versions ---------------- */
+  listDatasets(project?: string): Promise<{ results: DsDataset[]; count: number }> {
+    return request(() =>
+      client.get(`/datascience/datasets/${dataScienceQuery({ project })}`)
+    );
+  },
+
+  uploadDataset(
+    projectId: string,
+    file: File,
+    options: { name?: string; description?: string; table?: string } = {}
+  ): Promise<{ dataset: DsDataset; version: DsVersion }> {
+    const form = new FormData();
+    form.append("project", projectId);
+    form.append("file", file);
+    if (options.name) form.append("name", options.name);
+    if (options.description) form.append("description", options.description);
+    if (options.table) form.append("table", options.table);
+    return request(() => client.post("/datascience/datasets/upload/", form));
+  },
+
+  shareDataset(projectId: string, coreDatasetId: string, name?: string): Promise<{ dataset: DsDataset; version: DsVersion }> {
+    return request(() =>
+      client.post("/datascience/datasets/share/", {
+        project: projectId,
+        core_dataset: coreDatasetId,
+        name: name ?? "",
+      })
+    );
+  },
+
+  getDataset(id: string): Promise<{ dataset: DsDataset; versions: DsVersionSummary[] }> {
+    return request(() => client.get(`/datascience/datasets/${id}/`));
+  },
+
+  renameDataset(id: string, payload: { name: string; description?: string }): Promise<DsDataset> {
+    return request(() => client.patch<DsDataset>(`/datascience/datasets/${id}/`, payload));
+  },
+
+  deleteDataset(id: string): Promise<void> {
+    return request(() => client.delete<void>(`/datascience/datasets/${id}/`));
+  },
+
+  listVersions(datasetId: string): Promise<{ results: DsVersionSummary[]; count: number }> {
+    return request(() => client.get(`/datascience/datasets/${datasetId}/versions/`));
+  },
+
+  getVersion(versionId: string): Promise<DsVersion> {
+    return request(() => client.get<DsVersion>(`/datascience/versions/${versionId}/`));
+  },
+
+  previewDataset(datasetId: string, limit = 100): Promise<DsPreview> {
+    return request(() =>
+      client.get<DsPreview>(`/datascience/datasets/${datasetId}/preview/${dataScienceQuery({ limit })}`)
+    );
+  },
+
+  profileDataset(datasetId: string): Promise<DsProfile> {
+    return request(() => client.get<DsProfile>(`/datascience/datasets/${datasetId}/profile/`));
+  },
+
+  previewVersion(versionId: string, limit = 100): Promise<DsPreview> {
+    return request(() =>
+      client.get<DsPreview>(`/datascience/versions/${versionId}/preview/${dataScienceQuery({ limit })}`)
+    );
+  },
+
+  profileVersion(versionId: string): Promise<DsProfile> {
+    return request(() => client.get<DsProfile>(`/datascience/versions/${versionId}/profile/`));
+  },
+
+  versionDownloadUrl(versionId: string): string {
+    return `${API_BASE_URL}/datascience/versions/${versionId}/download/`;
+  },
+
+  compareVersions(a: string, b: string): Promise<Record<string, unknown>> {
+    return request(() =>
+      client.get(`/datascience/versions/compare/${dataScienceQuery({ a, b })}`)
+    );
+  },
+
+  toWorkbench(datasetId: string): Promise<{ dataset: Record<string, unknown>; note: string }> {
+    return request(() => client.post(`/datascience/datasets/${datasetId}/to-workbench/`, {}));
+  },
+
+  /* ---------------- EDA and statistics ---------------- */
+  runEda(versionId: string, columns?: string[], groupColumn?: string): Promise<{ session: DsAnalysisSession; output: DsEdaOutput }> {
+    return request(() =>
+      client.post("/datascience/eda/", {
+        version: versionId,
+        ...(columns && columns.length ? { columns } : {}),
+        ...(groupColumn ? { group_column: groupColumn } : {}),
+      })
+    );
+  },
+
+  descriptive(versionId: string, columns?: string[]): Promise<{ session: DsAnalysisSession; output: Record<string, unknown> }> {
+    return request(() =>
+      client.post("/datascience/statistics/", {
+        kind: "descriptive",
+        version: versionId,
+        ...(columns && columns.length ? { columns } : {}),
+      })
+    );
+  },
+
+  listDistributions(): Promise<{ results: DsDistributionInfo[] }> {
+    return request(() => client.get("/datascience/distributions/"));
+  },
+
+  evaluateDistribution(payload: {
+    distribution: string;
+    action: string;
+    parameters?: Record<string, number>;
+    points?: number[];
+    probability?: Record<string, number>;
+    sample_size?: number;
+    seed?: number | null;
+    data?: number[];
+    version?: string;
+  }): Promise<{ output: DsDistributionOutput }> {
+    return request(() => client.post("/datascience/distributions/", payload));
+  },
+
+  listTests(): Promise<{ results: DsTestCatalogueEntry[]; notes: string[] }> {
+    return request(() => client.get("/datascience/hypothesis-tests/catalogue/"));
+  },
+
+  runTest(versionId: string, testType: string, parameters: Record<string, unknown>): Promise<{ session: DsAnalysisSession; output: DsTestOutput }> {
+    return request(() =>
+      client.post("/datascience/hypothesis-tests/", {
+        version: versionId,
+        test_type: testType,
+        parameters,
+      })
+    );
+  },
+
+  correlations(
+    versionId: string,
+    options: { columns?: string[]; method?: string; correction?: string } = {}
+  ): Promise<{ session: DsAnalysisSession; output: DsCorrelationOutput }> {
+    return request(() =>
+      client.post("/datascience/correlations/", {
+        version: versionId,
+        ...options,
+      })
+    );
+  },
+
+  partialCorrelation(versionId: string, x: string, y: string, controls: string[]): Promise<{ output: Record<string, unknown> }> {
+    return request(() =>
+      client.post("/datascience/correlations/partial/", {
+        version: versionId,
+        x,
+        y,
+        controls,
+      })
+    );
+  },
+
+  power(payload: Record<string, unknown>): Promise<{ output: DsPowerOutput }> {
+    return request(() => client.post("/datascience/power/", payload));
+  },
+
+  assumptions(versionId: string, options: { column?: string; group_column?: string; value_column?: string }): Promise<{ output: { checks: DsAssumptionCheck[]; notes: string[] } }> {
+    return request(() =>
+      client.post("/datascience/assumptions/", { version: versionId, ...options })
+    );
+  },
+
+  multipleTesting(pValues: number[], method = "holm"): Promise<{ results: { p_value: number; adjusted: number; method: string; note: string }[] }> {
+    return request(() =>
+      client.post("/datascience/multiple-testing/", { p_values: pValues, method })
+    );
+  },
+
+  /* ---------------- transformations ---------------- */
+  listOperations(): Promise<{ results: DsOperation[] }> {
+    return request(() => client.get("/datascience/operations/"));
+  },
+
+  previewTransformation(versionId: string, steps: DsPipelineStep[], limit = 100): Promise<{ output: DsTransformationOutput }> {
+    return request(() =>
+      client.post("/datascience/transformations/preview/", { version: versionId, steps, limit })
+    );
+  },
+
+  executeTransformation(
+    versionId: string,
+    steps: DsPipelineStep[],
+    options: { pipeline?: string; notes?: string; save?: boolean } = {}
+  ): Promise<{ session: DsAnalysisSession; output_version: DsVersion; preview: DsTransformationOutput }> {
+    return request(() =>
+      client.post("/datascience/transformations/", {
+        version: versionId,
+        steps,
+        ...options,
+      })
+    );
+  },
+
+  listPipelines(project?: string): Promise<{ results: DsPipeline[]; count: number }> {
+    return request(() =>
+      client.get(`/datascience/pipelines/${dataScienceQuery({ project })}`)
+    );
+  },
+
+  createPipeline(payload: { project: string; name: string; description?: string; steps: DsPipelineStep[] }): Promise<DsPipeline> {
+    return request(() => client.post<DsPipeline>("/datascience/pipelines/", payload));
+  },
+
+  updatePipeline(id: string, payload: Partial<Pick<DsPipeline, "name" | "description" | "steps">>): Promise<DsPipeline> {
+    return request(() => client.patch<DsPipeline>(`/datascience/pipelines/${id}/`, payload));
+  },
+
+  deletePipeline(id: string): Promise<void> {
+    return request(() => client.delete<void>(`/datascience/pipelines/${id}/`));
+  },
+
+  /* ---------------- visualizations ---------------- */
+  listVisualizations(project?: string): Promise<{ results: DsVisualization[]; count: number }> {
+    return request(() =>
+      client.get(`/datascience/visualizations/${dataScienceQuery({ project })}`)
+    );
+  },
+
+  createVisualization(payload: {
+    project: string;
+    version: string;
+    chart_type: string;
+    title?: string;
+    configuration: Record<string, unknown>;
+    save?: boolean;
+  }): Promise<{ chart: DsChartOutput; artifact: DsVisualization | null }> {
+    return request(() => client.post("/datascience/visualizations/", payload));
+  },
+
+  getVisualization(id: string): Promise<DsVisualization> {
+    return request(() => client.get<DsVisualization>(`/datascience/visualizations/${id}/`));
+  },
+
+  deleteVisualization(id: string): Promise<void> {
+    return request(() => client.delete<void>(`/datascience/visualizations/${id}/`));
+  },
+
+  visualizationExportUrl(id: string, format: "svg" | "png" | "html"): string {
+    return `${API_BASE_URL}/datascience/visualizations/${id}/export/?format=${format}`;
+  },
+
+  /* ---------------- reports ---------------- */
+  listReports(project?: string): Promise<{ results: DsReport[]; count: number }> {
+    return request(() =>
+      client.get(`/datascience/reports/${dataScienceQuery({ project })}`)
+    );
+  },
+
+  createReport(payload: {
+    project: string;
+    title?: string;
+    version?: string;
+    analysis_ids?: string[];
+    visualization_ids?: string[];
+    include?: string[];
+    content?: Record<string, unknown>;
+    export_format?: string;
+  }): Promise<DsReport> {
+    return request(() => client.post<DsReport>("/datascience/reports/", payload));
+  },
+
+  getReport(id: string): Promise<DsReport> {
+    return request(() => client.get<DsReport>(`/datascience/reports/${id}/`));
+  },
+
+  updateReport(id: string, payload: { title?: string; content?: Record<string, unknown> }): Promise<DsReport> {
+    return request(() => client.patch<DsReport>(`/datascience/reports/${id}/`, payload));
+  },
+
+  deleteReport(id: string): Promise<void> {
+    return request(() => client.delete<void>(`/datascience/reports/${id}/`));
+  },
+
+  reportExportUrl(id: string, format: string): string {
+    return `${API_BASE_URL}/datascience/reports/${id}/export/?format=${format}`;
+  },
+
+  /* ---------------- experiments and jobs ---------------- */
+  listExperiments(project?: string): Promise<{ results: DsExperiment[]; count: number }> {
+    return request(() =>
+      client.get(`/datascience/experiments/${dataScienceQuery({ project })}`)
+    );
+  },
+
+  createExperiment(payload: {
+    project: string;
+    version: string;
+    name: string;
+    hypothesis?: string;
+    analysis_type: string;
+    configuration?: Record<string, unknown>;
+    seed?: number | null;
+  }): Promise<DsExperiment> {
+    return request(() => client.post<DsExperiment>("/datascience/experiments/", payload));
+  },
+
+  compareExperiments(ids: string[]): Promise<DsExperimentComparison> {
+    return request(() =>
+      client.get(`/datascience/experiments/compare/${dataScienceQuery({ ids: ids.join(",") })}`)
+    );
+  },
+
+  listJobs(project?: string): Promise<{ results: DsJob[]; count: number }> {
+    return request(() => client.get(`/datascience/jobs/${dataScienceQuery({ project })}`));
+  },
+
+  getJob(id: string): Promise<DsJob> {
+    return request(() => client.get<DsJob>(`/datascience/jobs/${id}/`));
+  },
+
+  cancelJob(id: string): Promise<DsJob> {
+    return request(() => client.post<DsJob>(`/datascience/jobs/${id}/cancel/`, {}));
+  },
+
+  /* ---------------- Python Lab and notebooks ---------------- */
+  pythonLabStatus(): Promise<DsPythonLabStatus> {
+    return request(() => client.get<DsPythonLabStatus>("/datascience/python-lab/"));
+  },
+
+  runPython(code: string, versionId?: string, timeout?: number): Promise<{ result: DsPythonLabResult }> {
+    return request(() =>
+      client.post("/datascience/python-lab/", {
+        code,
+        ...(versionId ? { version: versionId } : {}),
+        ...(timeout ? { timeout } : {}),
+      })
+    );
+  },
+
+  listNotebooks(project?: string): Promise<{ results: DsNotebookArtifact[]; count: number }> {
+    return request(() =>
+      client.get(`/datascience/notebooks/${dataScienceQuery({ project })}`)
+    );
+  },
+
+  notebookTemplate(): Promise<{ notebook: DsNotebook }> {
+    return request(() => client.get("/datascience/notebooks/templates/"));
+  },
+
+  createNotebook(project: string, name: string, notebook?: DsNotebook): Promise<DsNotebookArtifact> {
+    return request(() =>
+      client.post<DsNotebookArtifact>("/datascience/notebooks/", {
+        project,
+        name,
+        ...(notebook ? { notebook } : {}),
+      })
+    );
+  },
+
+  getNotebook(id: string): Promise<DsNotebookArtifact> {
+    return request(() => client.get<DsNotebookArtifact>(`/datascience/notebooks/${id}/`));
+  },
+
+  updateNotebook(id: string, payload: { name?: string; notebook?: DsNotebook }): Promise<DsNotebookArtifact> {
+    return request(() => client.patch<DsNotebookArtifact>(`/datascience/notebooks/${id}/`, payload));
+  },
+
+  deleteNotebook(id: string): Promise<void> {
+    return request(() => client.delete<void>(`/datascience/notebooks/${id}/`));
+  },
+
+  executeNotebook(id: string, versionId?: string, timeout?: number): Promise<{ result: DsPythonLabResult; notebook: DsNotebookArtifact }> {
+    return request(() =>
+      client.post(`/datascience/notebooks/${id}/execute/`, {
+        ...(versionId ? { version: versionId } : {}),
+        ...(timeout ? { timeout } : {}),
+      })
+    );
+  },
+
+  notebookDownloadUrl(id: string): string {
+    return `${API_BASE_URL}/datascience/notebooks/${id}/download/`;
+  },
+
+  /* ---------------- assistant ---------------- */
+  assistantStatus(): Promise<{ enabled: boolean; model: string | null; data_policy: string }> {
+    return request(() => client.get("/datascience/assistant/"));
+  },
+
+  askAssistant(payload: {
+    project?: string;
+    version?: string;
+    analysis?: string;
+    messages: { role: "user" | "assistant"; content: string }[];
+  }): Promise<{ reply: string; context: Record<string, unknown>; model: string }> {
+    return request(() => client.post("/datascience/assistant/", payload));
+  },
+
+  /* ---------------- Academy ---------------- */
+  academyCatalogue(): Promise<DsAcademyCatalogue> {
+    return request(() => client.get<DsAcademyCatalogue>("/datascience/academy/"));
+  },
+
+  academyCourses(params: { level?: string; track?: string; q?: string } = {}): Promise<{
+    results: DsCourseSummary[];
+    count: number;
+    levels: string[];
+    tracks: string[];
+  }> {
+    return request(() =>
+      client.get(`/datascience/academy/courses/${dataScienceQuery(params)}`)
+    );
+  },
+
+  academyCourse(courseId: string): Promise<DsCourseDetail> {
+    return request(() => client.get<DsCourseDetail>(`/datascience/academy/courses/${courseId}/`));
+  },
+
+  academyLesson(courseId: string, lessonId: string): Promise<{
+    course: DsCourseSummary;
+    lesson: DsLesson;
+    previous: string | null;
+    next: string | null;
+  }> {
+    return request(() =>
+      client.get(`/datascience/academy/courses/${courseId}/lessons/${lessonId}/`)
+    );
+  },
+
+  submitExam(courseId: string, answers: number[]): Promise<{ submission: DsSubmission; result: DsExamResult }> {
+    return request(() =>
+      client.post(`/datascience/academy/courses/${courseId}/exam/`, { answers })
+    );
+  },
+
+  submitCourseWork(courseId: string, payload: { kind: "assignment" | "capstone"; title?: string; payload: Record<string, unknown> }): Promise<DsSubmission> {
+    return request(() =>
+      client.post(`/datascience/academy/courses/${courseId}/submissions/`, payload)
+    );
+  },
+
+  courseSubmissions(courseId: string): Promise<{ results: DsSubmission[]; count: number }> {
+    return request(() =>
+      client.get(`/datascience/academy/courses/${courseId}/submissions/`)
+    );
+  },
+
+  enroll(courseId: string): Promise<DsEnrollment> {
+    return request(() => client.post<DsEnrollment>("/datascience/academy/enrollments/", { course_id: courseId }));
+  },
+
+  enrollments(): Promise<{ results: DsEnrollment[]; count: number }> {
+    return request(() => client.get("/datascience/academy/enrollments/"));
+  },
+
+  academyProgress(): Promise<{
+    results: DsCourseProgress[];
+    enrolled: number;
+    completed: number;
+    notes: string[];
+  }> {
+    return request(() => client.get("/datascience/academy/progress/"));
+  },
+
+  mySubmissions(): Promise<{ results: DsSubmission[]; count: number }> {
+    return request(() => client.get("/datascience/academy/submissions/"));
+  },
+
+  labs(): Promise<{ results: DsLab[]; count: number }> {
+    return request(() => client.get("/datascience/academy/labs/"));
+  },
+
+  lab(labId: string): Promise<DsLab> {
+    return request(() => client.get<DsLab>(`/datascience/academy/labs/${labId}/`));
+  },
+
+  submitLab(labId: string, payload: { title?: string; payload: Record<string, unknown> }): Promise<DsSubmission> {
+    return request(() =>
+      client.post(`/datascience/academy/labs/${labId}/submissions/`, {
+        kind: "lab",
+        ...payload,
+      })
+    );
+  },
+
+  paths(): Promise<{ results: DsLearningPath[] }> {
+    return request(() => client.get("/datascience/academy/paths/"));
+  },
+
+  specializations(): Promise<{ results: DsSpecialization[] }> {
+    return request(() => client.get("/datascience/academy/specializations/"));
+  },
+
+  certifications(): Promise<{ results: DsCertification[]; disclaimer: string }> {
+    return request(() => client.get("/datascience/academy/certifications/"));
+  },
+
+  certificationStatus(id: string): Promise<DsCertificationStatus> {
+    return request(() => client.get(`/datascience/academy/certifications/${id}/status/`));
   },
 };
 

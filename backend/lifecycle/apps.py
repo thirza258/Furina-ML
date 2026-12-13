@@ -18,13 +18,18 @@ class LifecycleConfig(AppConfig):
         """
         import os
         import sys
+        from pathlib import Path
 
         if os.getenv("FURINA_DISABLE_JOB_POLLER") == "1":
             return
+        executable = Path(sys.argv[0]).name
         command = sys.argv[1] if len(sys.argv) > 1 else ""
-        if command and command not in ("runserver", "daphne", "serve"):
-            # gunicorn's argv carries no subcommand, so a real server falls
-            # through and starts the poller; `manage.py <anything>` does not.
+        if executable in {"gunicorn", "daphne", "uwsgi"}:
+            pass  # A real server; its argv carries flags, not a subcommand.
+        elif executable in {"manage.py", "django-admin"} or sys.argv[0].endswith("manage.py"):
+            if command != "runserver":
+                return
+        else:
             return
         try:
             from lifecycle.worker import start_poller

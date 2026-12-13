@@ -1,0 +1,37 @@
+# Optional notebooks and data-science worker libraries.
+#
+# These are deliberately NOT in backend/requirements.txt. The main web process
+# needs NumPy, pandas, SciPy, scikit-learn and matplotlib; it does not need
+# PyMC, Spark, GeoPandas or a dashboarding stack. Install this profile only in
+# the notebook image or a dedicated analysis worker:
+#
+#     pip install -r backend/requirements-notebooks.txt
+#
+# The Python Lab allowlist recognises these imports, but a package that is not
+# installed simply raises ImportError in the sandbox.
+
+# Statistical modelling and inference
+statsmodels>=0.14,<1
+pymc>=5.16,<6
+pymc-marketing>=0.10,<1
+
+# Visualisation
+seaborn>=0.13,<1
+plotly>=5.24,<6
+altair>=5.4,<6
+
+# High-performance data manipulation and SQL
+polars>=1.0,<2
+duckdb>=1.0,<2
+
+# Graph, geospatial and larger-than-memory work
+networkx>=3.4,<4
+geopandas>=1.0,<2
+shapely>=2.0,<3
+dask[dataframe]>=2024.1
+
+# Distributed processing (advanced profile; often a separate Spark cluster)
+pyspark>=3.5,<5
+
+# Data quality
+great-expectations>=0.18,<2

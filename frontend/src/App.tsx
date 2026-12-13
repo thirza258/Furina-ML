@@ -12,7 +12,7 @@
  * dropping you out of the app entirely.
  */
 import { lazy, Suspense, useCallback } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import AboutPage from './pages/AboutPage';
 import AccountPage from './pages/AccountPage';
@@ -26,11 +26,27 @@ import EvaluationReport from './pages/traditionalMl/ModelEvaluation';
 import Experiments from './pages/Experiments';
 import Models from './pages/Models';
 import Deployments from './pages/Deployments';
+import DataScienceDashboard from './pages/dataScience/DataScienceDashboard';
+import DataScienceProjects from './pages/dataScience/DataScienceProjects';
+import DataExplorer from './pages/dataScience/DataExplorer';
+import EDAWorkspace from './pages/dataScience/EDAWorkspace';
+import StatisticalWorkbench from './pages/dataScience/StatisticalWorkbench';
+import VisualizationStudio from './pages/dataScience/VisualizationStudio';
+import DataWrangling from './pages/dataScience/DataWrangling';
+import PythonLab from './pages/dataScience/PythonLab';
+import DataScienceReports from './pages/dataScience/DataScienceReports';
+import DataScienceExperiments from './pages/dataScience/DataScienceExperiments';
+import AcademyHome from './pages/dataScience/AcademyHome';
+import AcademyCourse from './pages/dataScience/AcademyCourse';
+import AcademyLessonPage from './pages/dataScience/AcademyLesson';
+import AcademyLabs from './pages/dataScience/AcademyLabs';
+import AcademyProgress from './pages/dataScience/AcademyProgress';
 
 import AssistantFab from './components/AssistantFab';
 import NavBar from './components/NavBar';
 import Sidebar from './components/Sidebar';
 import AuthProvider from './context/AuthProvider';
+import { DataScienceProvider } from './context/DataScienceProvider';
 import WorkspaceProvider from './context/WorkspaceProvider';
 
 const CoursesPage = lazy(() => import('./pages/CoursesPage'));
@@ -50,6 +66,19 @@ const TOOL_ROUTES: { tool: string; path: string }[] = [
   { tool: 'Model Registry', path: '/app/models' },
   { tool: 'Deployments', path: '/app/deployments' },
   { tool: 'Courses', path: '/app/courses' },
+  { tool: 'DS Dashboard', path: '/app/datascience' },
+  { tool: 'DS Projects', path: '/app/datascience/projects' },
+  { tool: 'Data Explorer', path: '/app/datascience/explorer' },
+  { tool: 'EDA Workspace', path: '/app/datascience/eda' },
+  { tool: 'Statistical Workbench', path: '/app/datascience/statistics' },
+  { tool: 'Visualization Studio', path: '/app/datascience/visualization' },
+  { tool: 'Data Wrangling', path: '/app/datascience/wrangling' },
+  { tool: 'Python Lab', path: '/app/datascience/python-lab' },
+  { tool: 'DS Reports', path: '/app/datascience/reports' },
+  { tool: 'DS Experiments', path: '/app/datascience/experiments' },
+  { tool: 'DS Academy', path: '/app/datascience/academy' },
+  { tool: 'DS Labs', path: '/app/datascience/academy/labs' },
+  { tool: 'DS Progress', path: '/app/datascience/academy/progress' },
   { tool: 'About Us', path: '/about' },
   { tool: 'Sign in', path: '/login' },
   { tool: 'Create account', path: '/register' },
@@ -68,6 +97,7 @@ function pathForTool(tool: string): string {
 function Workbench() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { courseId, lessonId } = useParams();
 
   // Trailing slashes are the one variation worth absorbing: /app/training/
   // and /app/training have to mean the same thing.
@@ -75,9 +105,13 @@ function Workbench() {
     pathname.length > 1 && pathname.endsWith('/')
       ? pathname.slice(0, -1)
       : pathname;
-  const selectedTool = normalized.startsWith('/app/courses/')
-    ? 'Courses'
-    : TOOL_FOR_PATH.get(normalized) ?? DEFAULT_TOOL;
+  const selectedTool = normalized.startsWith('/app/datascience/academy/courses/')
+    ? 'DS Academy'
+    : normalized.startsWith('/app/datascience/academy/labs/')
+      ? 'DS Labs'
+      : normalized.startsWith('/app/courses/')
+        ? 'Courses'
+        : TOOL_FOR_PATH.get(normalized) ?? DEFAULT_TOOL;
 
   const handleToolSelection = useCallback(
     (tool: string) => {
@@ -102,6 +136,36 @@ function Workbench() {
         return <Deployments />;
       case 'Courses':
         return <Suspense fallback={<p className="p-8" role="status">Loading courses…</p>}><CoursesPage /></Suspense>;
+      case 'DS Dashboard':
+        return <DataScienceDashboard />;
+      case 'DS Projects':
+        return <DataScienceProjects />;
+      case 'Data Explorer':
+        return <DataExplorer />;
+      case 'EDA Workspace':
+        return <EDAWorkspace />;
+      case 'Statistical Workbench':
+        return <StatisticalWorkbench />;
+      case 'Visualization Studio':
+        return <VisualizationStudio />;
+      case 'Data Wrangling':
+        return <DataWrangling />;
+      case 'Python Lab':
+        return <PythonLab />;
+      case 'DS Reports':
+        return <DataScienceReports />;
+      case 'DS Experiments':
+        return <DataScienceExperiments />;
+      case 'DS Academy':
+        return lessonId && courseId
+          ? <AcademyLessonPage />
+          : courseId
+            ? <AcademyCourse />
+            : <AcademyHome />;
+      case 'DS Labs':
+        return <AcademyLabs />;
+      case 'DS Progress':
+        return <AcademyProgress />;
       case 'Dashboard':
         return <Dashboard />;
       case 'About Us':
@@ -151,28 +215,46 @@ function App() {
 
   return (
     <AuthProvider>
-      <WorkspaceProvider onNavigate={goToTool}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/privacy" element={<LegalPage />} />
-          <Route path="/terms" element={<LegalPage />} />
-          <Route path="/app" element={<Workbench />} />
-          <Route path="/app/dashboard" element={<Workbench />} />
-          <Route path="/app/preprocessing" element={<Workbench />} />
-          <Route path="/app/training" element={<Workbench />} />
-          <Route path="/app/evaluation" element={<Workbench />} />
-          <Route path="/app/experiments" element={<Workbench />} />
-          <Route path="/app/models" element={<Workbench />} />
-          <Route path="/app/deployments" element={<Workbench />} />
-          <Route path="/app/courses" element={<Workbench />} />
-          <Route path="/app/courses/:courseId" element={<Workbench />} />
-          <Route path="/app/courses/:courseId/:lessonId" element={<Workbench />} />
-          <Route path="/about" element={<Workbench />} />
-          <Route path="/login" element={<Workbench />} />
-          <Route path="/register" element={<Workbench />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </WorkspaceProvider>
+      <DataScienceProvider>
+        <WorkspaceProvider onNavigate={goToTool}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/privacy" element={<LegalPage />} />
+            <Route path="/terms" element={<LegalPage />} />
+            <Route path="/app" element={<Workbench />} />
+            <Route path="/app/dashboard" element={<Workbench />} />
+            <Route path="/app/preprocessing" element={<Workbench />} />
+            <Route path="/app/training" element={<Workbench />} />
+            <Route path="/app/evaluation" element={<Workbench />} />
+            <Route path="/app/experiments" element={<Workbench />} />
+            <Route path="/app/models" element={<Workbench />} />
+            <Route path="/app/deployments" element={<Workbench />} />
+            <Route path="/app/courses" element={<Workbench />} />
+            <Route path="/app/courses/:courseId" element={<Workbench />} />
+            <Route path="/app/courses/:courseId/:lessonId" element={<Workbench />} />
+            <Route path="/app/datascience" element={<Workbench />} />
+            <Route path="/app/datascience/projects" element={<Workbench />} />
+            <Route path="/app/datascience/explorer" element={<Workbench />} />
+            <Route path="/app/datascience/eda" element={<Workbench />} />
+            <Route path="/app/datascience/statistics" element={<Workbench />} />
+            <Route path="/app/datascience/visualization" element={<Workbench />} />
+            <Route path="/app/datascience/wrangling" element={<Workbench />} />
+            <Route path="/app/datascience/python-lab" element={<Workbench />} />
+            <Route path="/app/datascience/reports" element={<Workbench />} />
+            <Route path="/app/datascience/experiments" element={<Workbench />} />
+            <Route path="/app/datascience/academy" element={<Workbench />} />
+            <Route path="/app/datascience/academy/labs" element={<Workbench />} />
+            <Route path="/app/datascience/academy/labs/:labId" element={<Workbench />} />
+            <Route path="/app/datascience/academy/progress" element={<Workbench />} />
+            <Route path="/app/datascience/academy/courses/:courseId" element={<Workbench />} />
+            <Route path="/app/datascience/academy/courses/:courseId/:lessonId" element={<Workbench />} />
+            <Route path="/about" element={<Workbench />} />
+            <Route path="/login" element={<Workbench />} />
+            <Route path="/register" element={<Workbench />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </WorkspaceProvider>
+      </DataScienceProvider>
     </AuthProvider>
   );
 }

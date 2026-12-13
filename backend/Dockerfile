@@ -16,9 +16,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # libgomp1 is the OpenMP runtime that scikit-learn's and scipy's compiled
-# extensions link against; the slim image does not ship it.
+# extensions link against; the slim image does not ship it. bubblewrap is the
+# Python Lab sandbox; the service probes whether user namespaces are permitted
+# and refuses execution when they are not. DejaVu fonts keep report PDFs
+# readable without relying on a host font set.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libgomp1 \
+ && apt-get install -y --no-install-recommends libgomp1 bubblewrap fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
 # Dependencies first, so an application edit does not reinstall the ML stack.

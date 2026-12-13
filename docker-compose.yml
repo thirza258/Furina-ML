@@ -69,6 +69,14 @@ services:
       # in-process poller (for example a dedicated runner container).
       FURINA_DISABLE_JOB_POLLER: ${FURINA_DISABLE_JOB_POLLER:-}
 
+      # Data Science Studio ceilings. Python Lab refuses to execute when its
+      # bubblewrap namespace probe fails; set the opt-in only on a trusted
+      # single-user host.
+      FURINA_DATASCIENCE_MAX_ROWS: ${FURINA_DATASCIENCE_MAX_ROWS:-1000000}
+      FURINA_PYTHON_LAB_TIMEOUT: ${FURINA_PYTHON_LAB_TIMEOUT:-20}
+      FURINA_PYTHON_LAB_MEMORY_MB: ${FURINA_PYTHON_LAB_MEMORY_MB:-1024}
+      FURINA_ALLOW_UNSANDBOXED_PYTHON: ${FURINA_ALLOW_UNSANDBOXED_PYTHON:-0}
+
       # The in-app helper. With no key the feature reports itself as off and
       # the button says so; nothing else changes.
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}

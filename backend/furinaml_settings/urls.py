@@ -26,6 +26,7 @@ urlpatterns = [
     path("api/", include("core.urls")),
     path("api/", include("academy.urls")),
     path("api/lifecycle/", include("lifecycle.urls")),
+    path("api/datascience/", include("datascience.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/",

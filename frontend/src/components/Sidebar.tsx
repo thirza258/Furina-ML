@@ -29,8 +29,37 @@ const TOOL_PATHS: Record<string, string> = {
   "Model Registry": "/app/models",
   "Deployments": "/app/deployments",
   "Courses": "/app/courses",
+  "DS Dashboard": "/app/datascience",
+  "DS Projects": "/app/datascience/projects",
+  "Data Explorer": "/app/datascience/explorer",
+  "EDA Workspace": "/app/datascience/eda",
+  "Statistical Workbench": "/app/datascience/statistics",
+  "Visualization Studio": "/app/datascience/visualization",
+  "Data Wrangling": "/app/datascience/wrangling",
+  "Python Lab": "/app/datascience/python-lab",
+  "DS Reports": "/app/datascience/reports",
+  "DS Experiments": "/app/datascience/experiments",
+  "DS Academy": "/app/datascience/academy",
+  "DS Labs": "/app/datascience/academy/labs",
+  "DS Progress": "/app/datascience/academy/progress",
   "About Us": "/about",
 };
+
+/** The Data Science Studio tools, grouped the way the PRD separates studio work from learning. */
+const DATA_SCIENCE_STUDIO = [
+  "DS Dashboard",
+  "DS Projects",
+  "Data Explorer",
+  "EDA Workspace",
+  "Statistical Workbench",
+  "Visualization Studio",
+  "Data Wrangling",
+  "Python Lab",
+  "DS Reports",
+  "DS Experiments",
+] as const;
+
+const DATA_SCIENCE_ACADEMY = ["DS Academy", "DS Labs", "DS Progress"] as const;
 
 /** Must match the strings App.tsx switches on — a typo here is a dead link. */
 const APPLICATION_TOOLS = [
@@ -53,6 +82,13 @@ const APPLICATION_TOOLS = [
  */
 const TOOL_LABELS: Record<string, string> = {
   "Landing Page": "Overview",
+  "DS Dashboard": "Studio overview",
+  "DS Projects": "Projects",
+  "DS Reports": "Reports & insights",
+  "DS Experiments": "Experiments",
+  "DS Academy": "Academy",
+  "DS Labs": "Labs",
+  "DS Progress": "Progress & certificates",
 };
 
 function toolLabel(tool: string): string {
@@ -183,6 +219,34 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
               </summary>
               <ul className="text-small">
                 {APPLICATION_TOOLS.map((tool) => renderToolButton(tool))}
+              </ul>
+            </details>
+          </div>
+
+          <div className="mb-4">
+            <details className="group" open>
+              <summary className="flex justify-between items-center cursor-pointer font-serif text-body text-ink mb-2 pb-1.5 border-b border-rule list-none [&::-webkit-details-marker]:hidden">
+                Data Science Studio
+                <span aria-hidden="true" className="transition group-open:rotate-180">
+                  ▼
+                </span>
+              </summary>
+              <ul className="text-small">
+                {DATA_SCIENCE_STUDIO.map((tool) => renderToolButton(tool))}
+              </ul>
+            </details>
+          </div>
+
+          <div className="mb-4">
+            <details className="group" open>
+              <summary className="flex justify-between items-center cursor-pointer font-serif text-body text-ink mb-2 pb-1.5 border-b border-rule list-none [&::-webkit-details-marker]:hidden">
+                Data Science Academy
+                <span aria-hidden="true" className="transition group-open:rotate-180">
+                  ▼
+                </span>
+              </summary>
+              <ul className="text-small">
+                {DATA_SCIENCE_ACADEMY.map((tool) => renderToolButton(tool))}
               </ul>
             </details>
           </div>

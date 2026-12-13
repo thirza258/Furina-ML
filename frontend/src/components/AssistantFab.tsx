@@ -18,8 +18,9 @@
  */
 import { useEffect, useRef, useState } from "react";
 
-import services, { toApiError } from "../services/services";
+import services, { dataScience, toApiError } from "../services/services";
 import type { AssistantMessage } from "../interface/MlTypes";
+import { useDataScience } from "../context/dataScienceContext";
 import { useWorkspace } from "../context/workspaceContext";
 import { WARNING_MARK } from "../explainer/marks";
 
@@ -35,8 +36,30 @@ const SUGGESTIONS = [
   "Which algorithm should I try next?",
 ];
 
+const DATA_SCIENCE_SUGGESTIONS = [
+  "Which visualization suits these columns?",
+  "Which statistical test should I use, and why?",
+  "Explain this data-quality warning.",
+  "Help me interpret a result without overclaiming.",
+];
+
 export default function AssistantFab({ tool }: AssistantFabProps) {
   const { dataset, run } = useWorkspace();
+  const { project: dsProject, version: dsVersion } = useDataScience();
+  const isDataScience =
+    tool === "DS Dashboard" ||
+    tool === "DS Projects" ||
+    tool === "Data Explorer" ||
+    tool === "EDA Workspace" ||
+    tool === "Statistical Workbench" ||
+    tool === "Visualization Studio" ||
+    tool === "Data Wrangling" ||
+    tool === "Python Lab" ||
+    tool === "DS Reports" ||
+    tool === "DS Experiments" ||
+    tool === "DS Academy" ||
+    tool === "DS Labs" ||
+    tool === "DS Progress";
 
   const [open, setOpen] = useState(false);
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -54,7 +77,9 @@ export default function AssistantFab({ tool }: AssistantFabProps) {
     let cancelled = false;
     void (async () => {
       try {
-        const status = await services.assistantStatus();
+        const status = isDataScience
+          ? await dataScience.assistantStatus()
+          : await services.assistantStatus();
         if (!cancelled) setEnabled(status.enabled);
       } catch {
         if (!cancelled) setEnabled(false);
@@ -63,7 +88,7 @@ export default function AssistantFab({ tool }: AssistantFabProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isDataScience]);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -95,11 +120,17 @@ export default function AssistantFab({ tool }: AssistantFabProps) {
 
     void (async () => {
       try {
-        const answer = await services.askAssistant(next, {
-          tool,
-          dataset_id: dataset?.id ?? null,
-          run_id: run?.id ?? null,
-        });
+        const answer = isDataScience
+          ? await dataScience.askAssistant({
+              project: dsProject?.id,
+              version: dsVersion?.id,
+              messages: next,
+            })
+          : await services.askAssistant(next, {
+              tool,
+              dataset_id: dataset?.id ?? null,
+              run_id: run?.id ?? null,
+            });
         setMessages([...next, { role: "assistant", content: answer.reply }]);
       } catch (caught) {
         setError(toApiError(caught).detail);
@@ -142,8 +173,20 @@ export default function AssistantFab({ tool }: AssistantFabProps) {
             <h2 className="font-serif text-h3 text-ink">Helper</h2>
             <p className="font-sans text-caption text-ink-muted">
               Knows this page
-              {dataset ? `, your dataset “${dataset.name}”` : ""}
-              {run ? ", and your last run" : ""}.
+              {isDataScience
+                ? dsProject
+                  ? `, project “${dsProject.name}”`
+                  : ""
+                : dataset
+                  ? `, your dataset “${dataset.name}”`
+                  : ""}
+              {isDataScience
+                ? dsVersion
+                  ? `, version ${dsVersion.version}`
+                  : ""
+                : run
+                  ? ", and your last run"
+                  : ""}.
             </p>
           </header>
 
@@ -162,11 +205,12 @@ export default function AssistantFab({ tool }: AssistantFabProps) {
                 </p>
                 <p className="font-sans text-caption text-ink-muted">
                   Your question is answered by a language model run by OpenRouter.
-                  It is told your column <em>names</em>, their types and your
-                  scores — never the rows themselves.
+                  {isDataScience
+                    ? " It receives column metadata and executed summary results — never the dataset rows."
+                    : " It is told your column names, their types and your scores — never the rows themselves."}
                 </p>
                 <ul className="space-y-1.5 pt-1">
-                  {SUGGESTIONS.map((suggestion) => (
+                  {(isDataScience ? DATA_SCIENCE_SUGGESTIONS : SUGGESTIONS).map((suggestion) => (
                     <li key={suggestion}>
                       <button
                         type="button"

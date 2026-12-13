@@ -45,6 +45,59 @@ COURSES = (
     ("voice", "Voice"),
     ("workbench", "Furina Workbench"),
 )
+DATA_SCIENCE_COURSES = (
+    ("introduction-to-data-science", "DS01 · Introduction to Data Science"),
+    ("mathematics-for-data-science", "DS02 · Mathematics for Data Science"),
+    ("probability-fundamentals", "DS03 · Probability Fundamentals"),
+    ("statistics-fundamentals", "DS04 · Statistics Fundamentals"),
+    ("python-for-data-science", "DS05 · Python Programming for Data Science"),
+    ("numpy-fundamentals", "DS06 · NumPy Fundamentals"),
+    ("pandas-fundamentals", "DS07 · pandas Fundamentals"),
+    ("data-collection", "DS08 · Data Collection"),
+    ("sql-for-data-science", "DS09 · SQL for Data Science"),
+    ("data-cleaning", "DS10 · Data Cleaning"),
+    ("data-visualization-fundamentals", "DS11 · Data Visualization Fundamentals"),
+    ("introduction-to-eda", "DS12 · Introduction to EDA"),
+    ("advanced-python-for-data-analysis", "DS13 · Advanced Python for Data Analysis"),
+    ("advanced-pandas", "DS14 · Advanced Pandas"),
+    ("advanced-sql", "DS15 · Advanced SQL"),
+    ("statistical-inference", "DS16 · Statistical Inference"),
+    ("hypothesis-testing", "DS17 · Hypothesis Testing"),
+    ("advanced-eda", "DS18 · Advanced EDA"),
+    ("data-visualization-storytelling", "DS19 · Visualization & Storytelling"),
+    ("feature-engineering", "DS20 · Feature Engineering"),
+    ("business-analytics", "DS21 · Business Analytics"),
+    ("experimental-design", "DS22 · Experimental Design"),
+    ("time-series-analysis", "DS23 · Time-Series Analysis"),
+    ("web-scraping", "DS24 · Data Acquisition & Web Scraping"),
+    ("advanced-statistical-modeling", "DS25 · Advanced Statistical Modeling"),
+    ("bayesian-statistics", "DS26 · Bayesian Statistics"),
+    ("multivariate-statistics", "DS27 · Multivariate Statistics"),
+    ("causal-inference", "DS28 · Causal Inference"),
+    ("advanced-time-series", "DS29 · Advanced Time-Series Analysis"),
+    ("survival-analysis", "DS30 · Survival Analysis"),
+    ("geospatial-data-science", "DS31 · Geospatial Data Science"),
+    ("text-analytics", "DS32 · Text Analytics & NLP"),
+    ("network-analytics", "DS33 · Network & Graph Analytics"),
+    ("advanced-visualization", "DS34 · Advanced Data Visualization"),
+    ("data-mining-patterns", "DS35 · Data Mining & Pattern Discovery"),
+    ("advanced-experimental-analysis", "DS36 · Advanced Experimental Analysis"),
+    ("statistical-learning-theory", "DS37 · Statistical Learning Theory"),
+    ("advanced-bayesian-computation", "DS38 · Advanced Bayesian Computation"),
+    ("causal-inference-advanced", "DS39 · Advanced Causal Inference"),
+    ("nonparametric-statistics", "DS40 · Nonparametric Statistics"),
+    ("high-dimensional-statistics", "DS41 · High-Dimensional Statistics"),
+    ("advanced-econometrics", "DS42 · Advanced Econometrics"),
+    ("probabilistic-graphical-models", "DS43 · Probabilistic Graphical Models"),
+    ("advanced-optimization", "DS44 · Advanced Optimization"),
+    ("distributed-data-processing", "DS45 · Distributed Data Processing"),
+    ("streaming-data-science", "DS46 · Streaming Data Science"),
+    ("data-engineering-for-scientists", "DS47 · Data Engineering for Scientists"),
+    ("scientific-computing", "DS48 · Scientific Computing"),
+    ("prescriptive-analytics", "DS49 · Predictive & Prescriptive Analytics"),
+    ("research-methods", "DS50 · Research Methods & Reproducibility"),
+)
+
 START_TIMEOUT_SECONDS = 180
 
 
@@ -61,7 +114,7 @@ class AcademyPage(BasePage):
         header_layout.setContentsMargins(0, 0, 0, 0)
         self.page_header = PageHeader(
             "Academy",
-            "Course notebooks that run on this computer. Progress is tracked locally.",
+            "Machine learning and data science notebooks that run on this computer. Progress is tracked locally.",
         )
         header_layout.addWidget(self.page_header, 1)
         self.home_button = QPushButton("Jupyter home")
@@ -162,7 +215,7 @@ class AcademyPage(BasePage):
             return
         total = 0
         done = 0
-        for folder, title in COURSES:
+        for folder, title in COURSES + DATA_SCIENCE_COURSES:
             directory = self._root / folder
             notebooks = sorted(directory.glob("*.ipynb")) if directory.is_dir() else []
             if not notebooks:

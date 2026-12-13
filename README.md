@@ -135,7 +135,58 @@ page comes from a model that was fitted on the data you uploaded.
   library only) to tier 3 (PyTorch). A course whose notebooks compile native
   code also declares its toolchain
 
-### 6. Accounts and Jupyter notebooks
+### 6. Data Science Studio and Academy
+- **Data Explorer**: import CSV, TSV, Excel, JSON, JSONL, Parquet, Feather,
+  SQLite and ZIP tables; profile columns, missingness, duplicates, identifiers,
+  date-like values, placeholders, outliers and quality warnings; preview,
+  compare versions and download. Datasets can be shared with the Traditional ML
+  workbench by reference, without copying the file.
+- **EDA workspace**: univariate distributions, categorical summaries,
+  correlations, grouped comparisons, cross-tabulations, PCA/cluster projection,
+  parallel coordinates, anomaly screens and an automatic report that separates
+  observations from hypotheses and never implies causation.
+- **Statistical workbench**: descriptive statistics; 12 probability
+  distributions with fitting and goodness of fit; one-sample, independent,
+  Welch and paired t-tests; Z-tests; chi-square; ANOVA; MANOVA; Mann-Whitney;
+  Wilcoxon; Kruskal-Wallis; Kolmogorov-Smirnov; Shapiro-Wilk; Levene; bootstrap
+  and permutation tests; confidence intervals, effect sizes, power/sample-size
+  calculations, multiple-testing corrections and assumption diagnostics. Every
+  result reports its hypotheses, assumptions, sample size, statistic, degrees
+  of freedom, p-value, interval and effect size where relevant — never just
+  "significant".
+- **Wrangling studio**: 21 real transformations (deduplicate, missing values,
+  casts, text, dates, numeric transforms, joins, group/pivot/melt, filters,
+  sorting, custom formulas) with preview, execution log, saved recipes and
+  execution into a new immutable dataset version. Expressions run in a
+  restricted AST interpreter, not `eval`.
+- **Visualization studio**: 26 chart types across basic, statistical,
+  relationship, distribution, time-series, geospatial, multivariate and
+  advanced categories, with aggregation, filters, sorting, top-N, colour and
+  size mappings, accessible SVG rendering, table view and SVG/PNG/HTML export.
+- **Python Lab**: a sandboxed Python scratchpad and notebook artifacts connected
+  to project dataset versions. Imports are restricted, network and filesystem
+  access are blocked, and execution is refused when bubblewrap isolation cannot
+  be verified. Notebooks export as `.ipynb`.
+- **Reports**: reproducible reports with an executive summary, dataset version
+  and analysis references, exportable to HTML, Markdown, PDF, DOCX and Jupyter
+  Notebook.
+- **Experiments**: every analysis run stores its configuration, dataset
+  version, seed, library versions and actual result; compare approaches without
+  inventing a number.
+- **Data Science Academy**: 50 courses and 558 lessons across Fundamental,
+  Intermediate, Advanced and Expert levels; explicit prerequisites; a knowledge
+  check in every lesson; course examinations graded on the server; capstones;
+  four learning paths; six specializations; ten practical labs; and four
+  completion certificates that are never awarded for opening a page. One
+  executable starter notebook is generated per course and per lab, using the
+  existing JupyterLite/JupyterHub/Colab/download paths.
+- **Optional assistant**: the assistant sees column metadata and executed
+  summary results, never dataset rows. It must not invent results or present
+  correlation as causation.
+- The Studio has a new `datascience` Django app and `/api/datascience/` API.
+  See [docs/datascience.md](docs/datascience.md).
+
+### 7. Accounts and Jupyter notebooks
 - Optional accounts (`/register`, `/login`) with student, instructor and admin
   roles. The workbench and lesson text stay open without one
 - Signed-in course progress is saved to the account instead of the browser
@@ -372,8 +423,11 @@ npm run notebooks
 
 ```bash
 cd backend
-python manage.py test core academy
+python manage.py test lifecycle core academy datascience
 ```
+
+The Data Science Studio has its own reference and API tests under
+`backend/datascience/tests/`; see [docs/datascience.md](docs/datascience.md).
 
 The course notebooks have their own checker (structure, dependency tiers, and
 a clean run of every notebook):

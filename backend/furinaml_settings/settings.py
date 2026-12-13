@@ -121,6 +121,7 @@ INSTALLED_APPS = [
     "core",
     "academy",
     "lifecycle",
+    "datascience",
 ]
 
 SPECTACULAR_SETTINGS = {
@@ -445,3 +446,17 @@ FURINA_AUTOML_MAX_ROWS = int(os.getenv("FURINA_AUTOML_MAX_ROWS") or 40_000)
 #: How many job runners the in-process worker starts. A real deployment that
 #: moves to Redis/Celery ignores this and scales the worker pool instead.
 FURINA_JOB_WORKERS = int(os.getenv("FURINA_JOB_WORKERS") or 2)
+
+# --------------------------------------------------------------------------
+# Data Science Studio (datascience app)
+# --------------------------------------------------------------------------
+#: Rows the Studio materialises in one version. The upload ceiling is the
+#: first limit; this is a second one for compressed formats.
+FURINA_DATASCIENCE_MAX_ROWS = int(os.getenv("FURINA_DATASCIENCE_MAX_ROWS") or 1_000_000)
+#: Wall-clock ceiling for one Python Lab execution, in seconds.
+FURINA_PYTHON_LAB_TIMEOUT = int(os.getenv("FURINA_PYTHON_LAB_TIMEOUT") or 20)
+#: Address-space ceiling for one Python Lab execution.
+FURINA_PYTHON_LAB_MEMORY_MB = int(os.getenv("FURINA_PYTHON_LAB_MEMORY_MB") or 1024)
+#: Refuse server-side Python execution when bubblewrap is missing. Set to 1
+#: only on a trusted single-user installation.
+FURINA_ALLOW_UNSANDBOXED_PYTHON = os.getenv("FURINA_ALLOW_UNSANDBOXED_PYTHON", "0")

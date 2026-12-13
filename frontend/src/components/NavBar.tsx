@@ -13,6 +13,7 @@ import { Link, useLocation } from "react-router-dom";
 import services, { API_BASE_URL } from "../services/services";
 import type { ApiError, HealthResponse } from "../interface/MlTypes";
 import { useAuth } from "../context/authContext";
+import { useDataScience } from "../context/dataScienceContext";
 import { useWorkspace } from "../context/workspaceContext";
 
 interface NavBarProps {
@@ -47,13 +48,21 @@ function formatMetric(value: number | null): string {
 
 const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
   const { dataset, run, restoring, restoreError } = useWorkspace();
+  const { project: dsProject, dataset: dsDataset, version: dsVersion } = useDataScience();
   const { session, loading: accountLoading, signOut } = useAuth();
   const { pathname, search } = useLocation();
   const [signingOut, setSigningOut] = useState<boolean>(false);
   const onAccountPage = pathname === "/login" || pathname === "/register";
   const [health, setHealth] = useState<HealthState>({ status: "checking" });
   const [rechecking, setRechecking] = useState<boolean>(false);
-  const isCourse = selectedTool === "Courses";
+  const academyTools = ["Courses", "DS Academy", "DS Labs", "DS Progress"];
+  const isCourse = academyTools.includes(selectedTool);
+  const dataScienceTools = new Set([
+    "DS Dashboard", "DS Projects", "Data Explorer", "EDA Workspace",
+    "Statistical Workbench", "Visualization Studio", "Data Wrangling",
+    "Python Lab", "DS Reports", "DS Experiments",
+  ]);
+  const isDataScience = dataScienceTools.has(selectedTool) || selectedTool === "DS Academy" || selectedTool === "DS Labs" || selectedTool === "DS Progress";
 
   const checkHealth = useCallback(async (): Promise<HealthState> => {
     try {
@@ -83,19 +92,31 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
     setRechecking(false);
   };
 
-  const datasetLabel = restoring
-    ? "Restoring…"
-    : dataset
-      ? `${dataset.name} · ${dataset.n_rows.toLocaleString()} rows × ${dataset.n_cols} cols`
-      : "No dataset";
+  const datasetLabel = isDataScience
+    ? dsDataset
+      ? `${dsDataset.name} · ${dsDataset.version_count} version${dsDataset.version_count === 1 ? "" : "s"}`
+      : dsProject
+        ? dsProject.name
+        : "No project selected"
+    : restoring
+      ? "Restoring…"
+      : dataset
+        ? `${dataset.name} · ${dataset.n_rows.toLocaleString()} rows × ${dataset.n_cols} cols`
+        : "No dataset";
 
-  const runLabel = restoring
-    ? "Restoring…"
-    : run
-      ? run.status === "failed"
-        ? `${run.algorithm_label} · training failed`
-        : `${run.algorithm_label} · ${run.primary_metric_name} ${formatMetric(run.primary_metric)}`
-      : "No model trained";
+  const runLabel = isDataScience
+    ? dsVersion
+      ? `v${dsVersion.version} · ${dsVersion.row_count.toLocaleString()} × ${dsVersion.column_count}`
+      : dsProject
+        ? "No version selected"
+        : "No project selected"
+    : restoring
+      ? "Restoring…"
+      : run
+        ? run.status === "failed"
+          ? `${run.algorithm_label} · training failed`
+          : `${run.algorithm_label} · ${run.primary_metric_name} ${formatMetric(run.primary_metric)}`
+        : "No model trained";
 
   return (
     <header className="flex-shrink-0 z-10">
@@ -126,12 +147,16 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
           <span
             className="flex items-baseline gap-2 tabular"
             title={
-              dataset
-                ? `Active dataset: ${dataset.name} (${dataset.source})`
-                : "Upload a CSV on the Data Preprocessing page to get started."
+              isDataScience
+                ? dsProject
+                  ? `Data Science project: ${dsProject.name}`
+                  : "Create a Data Science project to begin."
+                : dataset
+                  ? `Active dataset: ${dataset.name} (${dataset.source})`
+                  : "Upload a CSV on the Data Preprocessing page to get started."
             }
           >
-            <span className="field-label">Dataset</span>
+            <span className="field-label">{isDataScience ? "Project" : "Dataset"}</span>
             <span className={dataset ? "text-ink" : "text-ink-muted"}>
               {datasetLabel}
             </span>
@@ -142,12 +167,16 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
           <span
             className="flex items-baseline gap-2 tabular"
             title={
-              run
-                ? `Run "${run.name || run.id}" on target "${run.target_column}"`
-                : "Train a model on the Data Training page."
+              isDataScience
+                ? dsVersion
+                  ? `Data Science dataset version ${dsVersion.version} (${dsVersion.row_count.toLocaleString()} rows)`
+                  : "Choose a dataset version in a Studio tool."
+                : run
+                  ? `Run "${run.name || run.id}" on target "${run.target_column}"`
+                  : "Train a model on the Data Training page."
             }
           >
-            <span className="field-label">Model</span>
+            <span className="field-label">{isDataScience ? "Version" : "Model"}</span>
             <span
               className={
                 !run

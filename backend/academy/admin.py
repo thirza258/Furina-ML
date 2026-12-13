@@ -2,7 +2,13 @@
 
 from django.contrib import admin
 
-from academy.models import LessonProgress, NotebookLaunch, Submission
+from academy.models import (
+    CourseEnrollment,
+    CourseSubmission,
+    LessonProgress,
+    NotebookLaunch,
+    Submission,
+)
 
 
 @admin.register(LessonProgress)
@@ -54,3 +60,28 @@ class SubmissionAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request) -> bool:
         return False
+
+
+@admin.register(CourseEnrollment)
+class CourseEnrollmentAdmin(admin.ModelAdmin):
+    """Data Science Academy enrolments, for instructors and administrators."""
+
+    list_display = ("user", "course_id", "status", "last_lesson_id", "enrolled_at")
+    list_filter = ("status", "course_id")
+    search_fields = ("user__username", "course_id")
+    ordering = ("-enrolled_at",)
+
+
+@admin.register(CourseSubmission)
+class CourseSubmissionAdmin(admin.ModelAdmin):
+    """Examinations, assignments, capstones and labs.
+
+    Written work is reviewed here rather than auto-graded. Marking a capstone
+    or lab ``passed`` is what makes it count towards a certification.
+    """
+
+    list_display = ("user", "course_id", "kind", "status", "score", "passed", "created_at")
+    list_filter = ("kind", "status", "course_id")
+    search_fields = ("user__username", "course_id", "title")
+    ordering = ("-created_at",)
+    readonly_fields = ("id", "user", "course_id", "kind", "payload", "result", "score", "created_at")

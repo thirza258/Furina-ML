@@ -21,6 +21,9 @@ Educational ML Platform (Django REST Framework + React TypeScript Vite + Docker 
     OAuth2. Its ML engine (`core/ml/`) is Django-free and reusable.
   - `lifecycle/`: The ML lifecycle platform — dataset versions, experiments, runs,
     jobs, model registry, deployments, monitoring. See `docs/lifecycle.md`.
+  - `datascience/`: The Data Science Studio and Academy — projects, immutable
+    dataset versions, profiling, EDA, statistics, wrangling, visualization,
+    reports, Python Lab, jobs and the 50-course Academy. See `docs/datascience.md`.
   - `furinaml_settings/`: Django settings, ASGI/WSGI configuration.
 - `desktop/`: Native PyQt6 desktop platform. `app/execution/` holds the local and
   remote execution providers; `app/local/` wraps shared `core.ml`; `app/ui/`
@@ -30,6 +33,10 @@ Educational ML Platform (Django REST Framework + React TypeScript Vite + Docker 
   - `src/interface/`: API shape mirrors (`MlTypes.ts`, `LifecycleTypes.ts`) — the single
     source of truth for API types. Never declare a local copy of an API shape.
   - `src/services/services.ts`: the only HTTP layer; pages never build requests themselves.
+  - `src/interface/DataScienceTypes.ts`: API shapes for `/api/datascience/`.
+  - `src/pages/dataScience/`: Studio and Academy pages; `src/context/DataScienceProvider.tsx`
+    holds the selected project/dataset/version and `src/components/dataScience/` the shared
+    chart renderer and workspace shell.
 - `notebooks/` & `jupyter/`: Jupyter interactive materials and Hub configs.
 
 ## Architectural Rule
@@ -50,5 +57,5 @@ shipping frontend — extend, never mutate.
 - **Targeted tests**: Run specific test cases rather than the entire test suite
   (`manage.py test lifecycle`, `core.tests.TrainingTests`, …).
 - **Minimal output**: Use `git diff --stat` and targeted excerpts; return concise summaries.
-- **Verify**: `manage.py test lifecycle core academy` and `npm run build --prefix frontend`
-  must both pass before reporting work done.
+- **Verify**: `manage.py test lifecycle core academy datascience` and
+  `npm run build --prefix frontend` must both pass before reporting work done.

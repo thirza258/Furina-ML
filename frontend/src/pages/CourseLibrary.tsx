@@ -54,6 +54,7 @@ export default function CourseLibrary({ completed, persistenceNote, headingRef }
         <p className="field-label mb-3">Furina ML · Course library</p>
         <h1 ref={headingRef} tabIndex={-1} className="text-h1 mb-4 focus:outline-none">Learn to train, adapt &amp; evaluate models</h1>
         <p className="prose-page text-lead mb-5">Start with a first training run, prepare data and compare model families, or start from the mathematics and build your own neural networks, cell by cell, in notebooks that run in your browser. Then explore forecasting, language, vision, speech and the systems that bring models into production.</p>
+        <p className="text-small mb-4">Looking for statistical analysis, data wrangling and research methods? <Link to="/app/datascience/academy">Browse the 50-course Data Science Academy</Link>.</p>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-small mb-4"><span>{COURSES.length} courses</span><span>{totalLessons} lessons</span><span>{COURSES.filter((course) => course.lab).length} downloadable Python labs</span><span>{new Set(COURSES.flatMap((course) => course.lessons.flatMap((lesson) => lesson.notebook ? [lesson.notebook.path] : []))).size} Jupyter notebooks</span><span>Beginner to advanced</span></div>
         {persistenceNote}
       </header>

@@ -15,7 +15,7 @@ from academy.models import Submission
 
 #: Course and lesson ids are kebab-case slugs; they are also URL segments.
 _SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-MAX_PROGRESS_KEYS = 500
+MAX_PROGRESS_KEYS = 2000
 #: Largest per-check result the grader may store for one submission.
 MAX_RESULT_CHARS = 500_000
 
