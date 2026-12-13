@@ -201,11 +201,15 @@ except (ValueError, OSError):
 # already refused by the static validator, and any library that later tries to
 # open a connection reaches the raising stubs below.
 import socket
+class _BlockedSocket:
+    def __init__(self, *args, **kwargs):
+        raise OSError('Network access is disabled in the Python Lab.')
 def _blocked_network(*args, **kwargs):
     raise OSError('Network access is disabled in the Python Lab.')
-socket.socket = _blocked_network
+socket.socket = _BlockedSocket
 socket.create_connection = _blocked_network
 socket.socketpair = _blocked_network
+socket.getaddrinfo = _blocked_network
 
 import matplotlib
 matplotlib.use('Agg')
