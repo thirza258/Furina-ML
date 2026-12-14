@@ -36,7 +36,8 @@
       "track": "方向",
       "lessons": "课程",
       "minutes": "分钟",
-      "hours": "小时"
+      "hours": "小时",
+      "language": "显示语言"
     }
   },
   "navigation": {
@@ -54,7 +55,24 @@
     "progress": "学习进度与证书",
     "projects": "项目",
     "reports": "报告与洞察",
-    "about": "关于我们"
+    "about": "关于我们",
+    "studioOverview": "工作室概况",
+    "dataExplorer": "数据浏览器",
+    "edaWorkspace": "EDA 工作空间",
+    "statisticalWorkbench": "统计工作室",
+    "visualizationStudio": "可视化工作室",
+    "dataWrangling": "数据清理和重塑",
+    "pythonLab": "Python 实验室",
+    "selfPacedLessons": "按自己的速度学习",
+    "sections": {
+      "tools": "工具",
+      "toolsToggle": "工具 · {{tool}}",
+      "applications": "应用程序",
+      "dataScienceStudio": "数据科学工作室",
+      "dataScienceAcademy": "数据科学院",
+      "traditionalMl": "传统机器学习",
+      "pipelineNote": "每一步供养下一步.锁定的一步仍然打开 — 它会告诉你需要什么。"
+    }
   },
   "account": {
     "signIn": "登录",
@@ -82,7 +100,24 @@
     "disconnected": "已断开",
     "retryConnection": "重试连接",
     "uploadCsvHint": "请在“数据预处理”页面上传 CSV 以开始使用。",
-    "createProjectHint": "请创建一个 Data Science 项目以开始使用。"
+    "createProjectHint": "请创建一个 Data Science 项目以开始使用。",
+    "pipeline": {
+      "datasetLoaded": "{{name}} 已装入",
+      "startHere": "从这里开始 — 上传 CSV 文件",
+      "modelTrained": "{{algorithm}} 模型已训练",
+      "pickTarget": "挑个目标,训练模型",
+      "lockedUpload": "已锁定 — 先上传数据集",
+      "metricsReady": "计量和预测已经就绪",
+      "lockedTrain": "已锁定 — 先训练一个模型"
+    },
+    "tooltips": {
+      "dsProject": "数据科学项目: {{name}}",
+      "activeDataset": "活动数据集: {{name}}({{source}})",
+      "dsVersion": "数据科学数据集版本 {{version}}({{rows}}行)",
+      "chooseVersion": "在 Studio 工具中选择数据集版本 。",
+      "activeRun": "在目标“{{target}}”上运行“{{name}}”",
+      "trainModel": "在“模型训练”页面上训练模型。"
+    }
   },
   "courses": {
     "title": "课程",
@@ -7590,7 +7625,10 @@
       "label": "实践项目·自评",
       "deliverables": "交付什么",
       "reviewCriteria": "审核标准",
-      "progressExplanation": "保存的课程进度跟踪知识检查。 {{reviewGuidance}}"
+      "progressExplanation": "保存的课程进度跟踪知识检查。 {{reviewGuidance}}",
+      "reviewNotebook": "根据这些项目标准自行审查你的笔记本；它的自动测试会检查你的代码，但没有人为项目评分。",
+      "reviewLab": "分别审查实验室产出和这些项目标准；浏览器不会为您的培训工作分级 。",
+      "reviewRuns": "自己根据这些项目标准审查培训结果；浏览器不会分级它们。"
     },
     "notebook": {
       "exitFullScreen": "退出全屏",
@@ -7770,7 +7808,27 @@
         "remaining-30ad416": "剩余：",
         "budget-exceeded-by-a3a943e": "预算超出",
         "consumed-4ee9bb3": "消耗：",
-        "choose-the-eligibility-rules-deadline-and-wind-a15bbe9": "在您的设计中选择资格规则、截止日期和窗口。此示例对截止日期失败进行计数；回退率和预测质量需要单独的指标。请求计数不是停机时间估计值。"
+        "choose-the-eligibility-rules-deadline-and-wind-a15bbe9": "在您的设计中选择资格规则、截止日期和窗口。此示例对截止日期失败进行计数；回退率和预测质量需要单独的指标。请求计数不是停机时间估计值。",
+        "1-live-request-459a6eb": "1.现场请求",
+        "1-scheduled-job-43293cd": "1.预定工作",
+        "validate-an-eligible-request-and-propagate-its-4b02806": "验证符合条件的请求,并将其剩余期限传给下游服务.",
+        "choose-a-complete-population-snapshot-and-a-pu-c544726": "选择完整的人口快照和批量运行的出版期限.",
+        "reject-malformed-requests-before-expensive-wor-b7af7ca": "在进行昂贵的工作之前拒绝无效的请求 。当服务超载时限制新请求 。",
+        "detect-missing-input-partitions-and-prevent-ov-989bfe5": "检测缺失的输入分区, 并停止重复的批次流出部分结果 。",
+        "2-feature-lookup-753c280": "2.查找特性",
+        "2-snapshot-read-e968a15": "2.快照读取",
+        "read-fresh-available-values-using-bounded-depe-794568b": "读取当前,可用的特性值,每次调用另一个服务都有时间限制.",
+        "read-one-declared-feature-snapshot-with-its-sc-f6fc6e0": "读取一个已宣布的特征快照 及其策略和可用性截断。",
+        "a-dependency-outage-invokes-a-fallback-that-do-dc3a588": "当本服务依赖的服务不可用时，使用不需要该服务的备用响应。",
+        "a-stale-or-mixed-version-snapshot-can-invalida-1015571": "过时的快照,或混合版本的快照,可以使整个预测批次无效.",
+        "4-response-action-2066fd0": "4.反应和行动",
+        "4-publish-lookup-ee8ddfd": "4.发布和查阅",
+        "return-the-score-action-versions-timestamps-an-b13b303": "在截止日期之前,返回分数,动作,版本,时间戳以及是否使用备份响应.",
+        "publish-a-complete-versioned-result-set-with-p-c3dbfec": "发布一套完整的、版本化的结果,其中包含预测时间和到期时间；消费者读了这个版本。",
+        "a-technically-successful-fallback-may-still-re-fd63e80": "技术上可行的备份反应仍可能降低决策质量。分别观察.",
+        "define-behavior-for-missing-entities-expired-p-0b1d420": "定义记录缺失,预测过期或发布失败时会发生什么.",
+        "online-each-eligible-request-466e36d": "在线 · 每个符合条件的请求",
+        "batch-each-scheduled-run-45e6bc5": "批处理 · 每个预定的批次任务"
       },
       "NotebookSubmission": {
         "waiting-for-the-grader-e4e15c0": "等待评分者...",

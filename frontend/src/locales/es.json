@@ -36,7 +36,8 @@
       "track": "Área",
       "lessons": "Lecciones",
       "minutes": "min",
-      "hours": "h"
+      "hours": "h",
+      "language": "Idioma"
     }
   },
   "navigation": {
@@ -54,7 +55,24 @@
     "progress": "Progreso y certificados",
     "projects": "Proyectos",
     "reports": "Informes e información",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "studioOverview": "Panorama general",
+    "dataExplorer": "Data Explorer",
+    "edaWorkspace": "EDA Workspace",
+    "statisticalWorkbench": "Workbench estadístico",
+    "visualizationStudio": "Visualization Studio",
+    "dataWrangling": "Limpieza de datos y remodelación",
+    "pythonLab": "Python Lab",
+    "selfPacedLessons": "Lecciones a su propio ritmo",
+    "sections": {
+      "tools": "Herramientas",
+      "toolsToggle": "Herramientas · {{tool}}",
+      "applications": "Aplicaciones",
+      "dataScienceStudio": "Data Science Studio",
+      "dataScienceAcademy": "Data Science Academy",
+      "traditionalMl": "Aprendizaje automático tradicional",
+      "pipelineNote": "Cada paso alimenta el siguiente. Un paso cerrado aún se abre — te dirá lo que necesita."
+    }
   },
   "account": {
     "signIn": "Iniciar sesión",
@@ -82,7 +100,24 @@
     "disconnected": "Desconectado",
     "retryConnection": "Reintentar conexión",
     "uploadCsvHint": "Sube un CSV en la página Preprocesamiento de datos para empezar.",
-    "createProjectHint": "Crea un proyecto de Data Science para empezar."
+    "createProjectHint": "Crea un proyecto de Data Science para empezar.",
+    "pipeline": {
+      "datasetLoaded": "{{name}} cargado",
+      "startHere": "Empieza aquí — subir un archivo CSV",
+      "modelTrained": "Modelo {{algorithm}} entrenado",
+      "pickTarget": "Escoge un objetivo y entrena el modelo",
+      "lockedUpload": "Cerrado — Subir un conjunto de datos primero",
+      "metricsReady": "Las métricas y las predicciones están listas",
+      "lockedTrain": "Cerrado — formar un modelo primero"
+    },
+    "tooltips": {
+      "dsProject": "Proyecto de ciencia de datos: {{name}}",
+      "activeDataset": "Conjunto de datos activo: {{name}} ({{source}})",
+      "dsVersion": "Data Science dataset version {{version}} ({{rows}} rows)",
+      "chooseVersion": "Elija una versión de conjunto de datos en una herramienta Studio.",
+      "activeRun": "Ejecute “{{name}}” en el blanco “{{target}}”",
+      "trainModel": "Entrene un modelo en la página «Entrenamiento del modelo»."
+    }
   },
   "courses": {
     "title": "Cursos",
@@ -7590,7 +7625,10 @@
       "label": "Proyecto práctico · Autoevaluado",
       "deliverables": "que entregar",
       "reviewCriteria": "Criterios de revisión",
-      "progressExplanation": "El progreso de la lección guardada realiza un seguimiento de las comprobaciones de conocimientos. {{reviewGuidance}}"
+      "progressExplanation": "El progreso de la lección guardada realiza un seguimiento de las comprobaciones de conocimientos. {{reviewGuidance}}",
+      "reviewNotebook": "Revise su cuaderno contra estos criterios de proyecto usted mismo; sus pruebas automáticas verifican su código, pero nadie califica el proyecto.",
+      "reviewLab": "Revisar los productos de laboratorio y estos criterios de proyecto por separado; el navegador no califica su trabajo de entrenamiento.",
+      "reviewRuns": "Revise sus resultados de entrenamiento contra estos criterios de proyecto usted mismo; el navegador no los califica."
     },
     "notebook": {
       "exitFullScreen": "Salir de pantalla completa",
@@ -7770,7 +7808,27 @@
         "remaining-30ad416": "Restante:",
         "budget-exceeded-by-a3a943e": "Presupuesto superado por",
         "consumed-4ee9bb3": "Consumido:",
-        "choose-the-eligibility-rules-deadline-and-wind-a15bbe9": "Elija las reglas de elegibilidad, la fecha límite y la ventana en su diseño. Este ejemplo cuenta los incumplimientos de plazos; la tasa de retroceso y la calidad de la predicción necesitan indicadores separados. Los recuentos de solicitudes no son estimaciones de tiempo de inactividad."
+        "choose-the-eligibility-rules-deadline-and-wind-a15bbe9": "Elija las reglas de elegibilidad, la fecha límite y la ventana en su diseño. Este ejemplo cuenta los incumplimientos de plazos; la tasa de retroceso y la calidad de la predicción necesitan indicadores separados. Los recuentos de solicitudes no son estimaciones de tiempo de inactividad.",
+        "1-live-request-459a6eb": "1. Solicitud en vivo",
+        "1-scheduled-job-43293cd": "1. Trabajo programado",
+        "validate-an-eligible-request-and-propagate-its-4b02806": "Validar una solicitud elegible y pasar el plazo restante a los servicios de aguas abajo.",
+        "choose-a-complete-population-snapshot-and-a-pu-c544726": "Elija una instantánea completa de la población y un plazo de publicación para la ejecución por lotes.",
+        "reject-malformed-requests-before-expensive-wor-b7af7ca": "Rechazar solicitudes inválidas antes de hacer un trabajo caro. Limite las nuevas solicitudes cuando el servicio se sobrecarga.",
+        "detect-missing-input-partitions-and-prevent-ov-989bfe5": "Detecte particiones de entrada faltantes y evite que ejecuciones por lotes superpuestas publiquen resultados parciales.",
+        "2-feature-lookup-753c280": "2. Buscar características",
+        "2-snapshot-read-e968a15": "2. Snapshot read",
+        "read-fresh-available-values-using-bounded-depe-794568b": "Lea valores de características actuales, disponibles, con un límite de tiempo en cada llamada a otro servicio.",
+        "read-one-declared-feature-snapshot-with-its-sc-f6fc6e0": "Lea una instantánea de características declarada con su esquema y corte de disponibilidad.",
+        "a-dependency-outage-invokes-a-fallback-that-do-dc3a588": "Cuando un servicio en el que depende es indisponible, use una respuesta de respaldo que no necesite ese servicio.",
+        "a-stale-or-mixed-version-snapshot-can-invalida-1015571": "Una instantánea anticuada, o una que mezcla versiones, puede invalidar todo el lote de predicción.",
+        "4-response-action-2066fd0": "4. Respuesta y acción",
+        "4-publish-lookup-ee8ddfd": "4. Publicar y consultar",
+        "return-the-score-action-versions-timestamps-an-b13b303": "Antes de la fecha límite, devuelve la puntuación, la acción, las versiones, los tiempos y si se utilizó una respuesta de copia de seguridad.",
+        "publish-a-complete-versioned-result-set-with-p-c3dbfec": "Publique un conjunto completo y versionado de resultados con la hora de predicción y la de caducidad; los consumidores leen esa versión.",
+        "a-technically-successful-fallback-may-still-re-fd63e80": "Una respuesta de respaldo que funciona técnicamente puede todavía reducir la calidad de decisión. Vigilarlo por separado.",
+        "define-behavior-for-missing-entities-expired-p-0b1d420": "Definir lo que sucede cuando faltan los registros, las predicciones han expirado o la publicación ha fracasado.",
+        "online-each-eligible-request-466e36d": "Online · cada solicitud elegible",
+        "batch-each-scheduled-run-45e6bc5": "Procesamiento por lotes · cada trabajo programado por lotes"
       },
       "NotebookSubmission": {
         "waiting-for-the-grader-e4e15c0": "Esperando al calificador...",

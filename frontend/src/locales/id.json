@@ -36,7 +36,8 @@
       "track": "Bidang",
       "lessons": "Pelajaran",
       "minutes": "menit",
-      "hours": "jam"
+      "hours": "jam",
+      "language": "Bahasa tampilan"
     }
   },
   "navigation": {
@@ -54,7 +55,24 @@
     "progress": "Progres dan sertifikat",
     "projects": "Proyek",
     "reports": "Laporan dan wawasan",
-    "about": "Tentang kami"
+    "about": "Tentang kami",
+    "studioOverview": "Tampilan studio",
+    "dataExplorer": "Penjelajah Data",
+    "edaWorkspace": "Ruang Kerja EDA",
+    "statisticalWorkbench": "Meja Kerja Statistik",
+    "visualizationStudio": "Visualisasi Studio",
+    "dataWrangling": "Membersihkan data dan membentuk kembali",
+    "pythonLab": "Lab Python",
+    "selfPacedLessons": "Pelajaran pada kecepatan Anda sendiri",
+    "sections": {
+      "tools": "Perkakas",
+      "toolsToggle": "Perkakas · {{tool}}",
+      "applications": "Aplikasi",
+      "dataScienceStudio": "Studio Data Science",
+      "dataScienceAcademy": "Akademi Ilmu Data",
+      "traditionalMl": "Belajar Mesin Tradisional",
+      "pipelineNote": "Setiap langkah memberi makan berikutnya. Sebuah langkah terkunci masih terbuka — itu akan memberitahu Anda apa yang dibutuhkan."
+    }
   },
   "account": {
     "signIn": "Masuk",
@@ -82,7 +100,24 @@
     "disconnected": "Terputus",
     "retryConnection": "Coba sambungkan lagi",
     "uploadCsvHint": "Unggah CSV di halaman Prapemrosesan Data untuk memulai.",
-    "createProjectHint": "Buat proyek Data Science untuk memulai."
+    "createProjectHint": "Buat proyek Data Science untuk memulai.",
+    "pipeline": {
+      "datasetLoaded": "{{name}} dimuat",
+      "startHere": "Mulai dari sini — unggah berkas CSV",
+      "modelTrained": "{{algorithm}} model terlatih",
+      "pickTarget": "Pilih target dan latih modelnya",
+      "lockedUpload": "Terkunci — unggah data terlebih dahulu",
+      "metricsReady": "Metrik dan prediksi siap",
+      "lockedTrain": "Terkunci — melatih model pertama"
+    },
+    "tooltips": {
+      "dsProject": "Proyek Ilmu Data: {{name}}",
+      "activeDataset": "Data aktif: {{name}} ({{source}})",
+      "dsVersion": "Data Data Science data versi {{version}} (baris {{rows}})",
+      "chooseVersion": "Pilih suatu versi data dalam suatu alat Studio.",
+      "activeRun": "Jalankan \"{{name}}\" pada target \"{{target}}\"",
+      "trainModel": "Latih model di halaman «Pelatihan Model»."
+    }
   },
   "courses": {
     "title": "Kursus",
@@ -7590,7 +7625,10 @@
       "label": "Proyek praktis · Ditinjau sendiri",
       "deliverables": "Apa yang harus disampaikan",
       "reviewCriteria": "Kriteria tinjauan",
-      "progressExplanation": "Kemajuan pelajaran yang disimpan melacak pemeriksaan pengetahuan. {{reviewGuidance}}"
+      "progressExplanation": "Kemajuan pelajaran yang disimpan melacak pemeriksaan pengetahuan. {{reviewGuidance}}",
+      "reviewNotebook": "Ulas buku catatan Anda terhadap kriteria proyek ini sendiri; tes otomatis memeriksa kode Anda, tapi tidak ada nilai proyek.",
+      "reviewLab": "Tinjau hasil lab dan kriteria proyek ini secara terpisah; peramban tidak menilai pekerjaan pelatihan Anda.",
+      "reviewRuns": "Tinjau hasil pelatihan Anda terhadap kriteria proyek ini sendiri; peramban tidak menilainya."
     },
     "notebook": {
       "exitFullScreen": "Keluar dari layar penuh",
@@ -7770,7 +7808,27 @@
         "remaining-30ad416": "Tersisa:",
         "budget-exceeded-by-a3a943e": "Anggaran terlampaui sebesar",
         "consumed-4ee9bb3": "Dikonsumsi:",
-        "choose-the-eligibility-rules-deadline-and-wind-a15bbe9": "Pilih aturan kelayakan, tenggat waktu, dan jangka waktu dalam desain Anda. Contoh ini menghitung kegagalan tenggat waktu; tingkat fallback dan kualitas prediksi memerlukan indikator terpisah. Jumlah permintaan bukanlah perkiraan waktu henti."
+        "choose-the-eligibility-rules-deadline-and-wind-a15bbe9": "Pilih aturan kelayakan, tenggat waktu, dan jangka waktu dalam desain Anda. Contoh ini menghitung kegagalan tenggat waktu; tingkat fallback dan kualitas prediksi memerlukan indikator terpisah. Jumlah permintaan bukanlah perkiraan waktu henti.",
+        "1-live-request-459a6eb": "1. Permintaan hidup",
+        "1-scheduled-job-43293cd": "1. Tugas terjadwal",
+        "validate-an-eligible-request-and-propagate-its-4b02806": "Validasi permintaan yang memenuhi syarat dan lulus sisa tenggat waktu ke layanan hilir.",
+        "choose-a-complete-population-snapshot-and-a-pu-c544726": "Pilih snapshot lengkap populasi dan tenggat waktu publikasi untuk batch run.",
+        "reject-malformed-requests-before-expensive-wor-b7af7ca": "Tolak permintaan yang tak valid sebelum melakukan pekerjaan mahal. Batas permintaan baru ketika layanan kelebihan beban.",
+        "detect-missing-input-partitions-and-prevent-ov-989bfe5": "Deteksi partisi masukan yang hilang, dan cegah eksekusi batch yang tumpang tindih menerbitkan hasil parsial.",
+        "2-feature-lookup-753c280": "2. Cari fitur",
+        "2-snapshot-read-e968a15": "2. Snapshot dibaca",
+        "read-fresh-available-values-using-bounded-depe-794568b": "Baca nilai fitur terkini yang tersedia, dengan batas waktu pada setiap panggilan ke layanan lain.",
+        "read-one-declared-feature-snapshot-with-its-sc-f6fc6e0": "Membaca satu pernyataan fitur snapshot dengan skema dan tersedia cutoff.",
+        "a-dependency-outage-invokes-a-fallback-that-do-dc3a588": "Ketika layanan yang satu ini tidak tersedia, gunakan respon backup yang tidak memerlukan layanan tersebut.",
+        "a-stale-or-mixed-version-snapshot-can-invalida-1015571": "Sebuah snapshot usang, atau salah satu yang mencampur versi, dapat membatalkan seluruh prediksi batch.",
+        "4-response-action-2066fd0": "4. Respon dan tindakan",
+        "4-publish-lookup-ee8ddfd": "4. Terbitkan dan cari",
+        "return-the-score-action-versions-timestamps-an-b13b303": "Sebelum tenggat waktu, kembalikan skornya, aksi, versi, penanda waktu dan apakah respon backup digunakan.",
+        "publish-a-complete-versioned-result-set-with-p-c3dbfec": "Terbitkan satu set hasil lengkap penuh versi dengan waktu prediksi dan waktu kadaluarsa; konsumen membaca versi itu.",
+        "a-technically-successful-fallback-may-still-re-fd63e80": "Respon cadangan yang bekerja secara teknis mungkin masih menurunkan kualitas keputusan. Awasi secara terpisah.",
+        "define-behavior-for-missing-entities-expired-p-0b1d420": "Jelaskan apa yang terjadi ketika catatan hilang, prediksi telah berakhir atau publikasi telah gagal.",
+        "online-each-eligible-request-466e36d": "Daring · setiap permintaan yang memenuhi syarat",
+        "batch-each-scheduled-run-45e6bc5": "Proses batch · setiap pekerjaan batch dijadwalkan"
       },
       "NotebookSubmission": {
         "waiting-for-the-grader-e4e15c0": "Menunggu siswa kelas…",

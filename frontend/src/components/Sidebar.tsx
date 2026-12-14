@@ -9,9 +9,11 @@
  * button, and every page renders its own empty state with a way forward.
  */
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useWorkspace } from "../context/workspaceContext";
+import { useToolLabel } from "../i18n/toolLabels";
 
 interface SidebarProps {
   selectedTool: string;
@@ -72,28 +74,13 @@ const APPLICATION_TOOLS = [
   "About Us",
 ] as const;
 
-/**
- * What the sidebar prints, where that differs from the routing key.
- *
- * "Landing Page" is the key App.tsx and every `goToTool` call already agree
- * on, so it stays; but the page it opens is titled "Overview", and the front
- * page proper now lives outside the workbench at `/`. Showing the key here
- * would name one screen two different things.
+/*
+ * What the sidebar prints comes from useToolLabel (src/i18n/toolLabels.ts),
+ * where it differs from the routing key. "Landing Page" is the key App.tsx and
+ * every `goToTool` call already agree on, so it stays; but the page it opens is
+ * titled "Overview", and the front page proper now lives outside the workbench
+ * at `/`. Showing the key here would name one screen two different things.
  */
-const TOOL_LABELS: Record<string, string> = {
-  "Landing Page": "Overview",
-  "DS Dashboard": "Studio overview",
-  "DS Projects": "Projects",
-  "DS Reports": "Reports & insights",
-  "DS Experiments": "Experiments",
-  "DS Academy": "Academy",
-  "DS Labs": "Labs",
-  "DS Progress": "Progress & certificates",
-};
-
-function toolLabel(tool: string): string {
-  return TOOL_LABELS[tool] ?? tool;
-}
 
 type StepState = "done" | "ready" | "locked";
 
@@ -106,6 +93,8 @@ interface PipelineStep {
 
 const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
   const { dataset, run, restoring } = useWorkspace();
+  const { t } = useTranslation();
+  const toolLabel = useToolLabel();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const steps: PipelineStep[] = [
@@ -113,24 +102,24 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
       tool: "Data Preprocessing",
       state: dataset ? "done" : "ready",
       hint: dataset
-        ? `${dataset.name} loaded`
-        : "Start here — upload a CSV",
+        ? t("workspace.pipeline.datasetLoaded", { name: dataset.name })
+        : t("workspace.pipeline.startHere"),
     },
     {
       tool: "Data Training",
       state: run ? "done" : dataset ? "ready" : "locked",
       hint: run
-        ? `${run.algorithm_label} trained`
+        ? t("workspace.pipeline.modelTrained", { algorithm: run.algorithm_label })
         : dataset
-          ? "Pick a target and train"
-          : "Locked — upload a dataset first",
+          ? t("workspace.pipeline.pickTarget")
+          : t("workspace.pipeline.lockedUpload"),
     },
     {
       tool: "Model Evaluation",
       state: run ? "ready" : "locked",
       hint: run
-        ? "Metrics and predictions ready"
-        : "Locked — train a model first",
+        ? t("workspace.pipeline.metricsReady")
+        : t("workspace.pipeline.lockedTrain"),
     },
   ];
 
@@ -189,7 +178,7 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
           </span>
           {step && (
             <span className="block pl-[1.9rem] mt-0.5 font-sans text-caption text-ink-muted">
-              {restoring ? "Restoring…" : step.hint}
+              {restoring ? t("workspace.restoring") : step.hint}
             </span>
           )}
         </Link>
@@ -204,15 +193,15 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
         onClick={() => setMobileOpen((open) => !open)}
         className="md:hidden flex items-center justify-between px-5 py-3 text-small font-medium min-h-11"
       >
-        <span>Tools · {toolLabel(selectedTool)}</span><span aria-hidden="true">{mobileOpen ? "−" : "+"}</span>
+        <span>{t("navigation.sections.toolsToggle", { tool: toolLabel(selectedTool) })}</span><span aria-hidden="true">{mobileOpen ? "−" : "+"}</span>
       </button>
       <div id="workbench-tools" className={`${mobileOpen ? "block" : "hidden"} md:block flex-shrink-0 px-4 py-5`}>
-        <h2 className="field-label mb-4">Tools</h2>
+        <h2 className="field-label mb-4">{t("navigation.sections.tools")}</h2>
         <div className="overflow-y-auto">
           <div className="mb-4">
             <details className="group" open>
               <summary className="flex justify-between items-center cursor-pointer font-serif text-body text-ink mb-2 pb-1.5 border-b border-rule list-none [&::-webkit-details-marker]:hidden">
-                Applications
+                {t("navigation.sections.applications")}
                 <span aria-hidden="true" className="transition group-open:rotate-180">
                   ▼
                 </span>
@@ -226,7 +215,7 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
           <div className="mb-4">
             <details className="group" open>
               <summary className="flex justify-between items-center cursor-pointer font-serif text-body text-ink mb-2 pb-1.5 border-b border-rule list-none [&::-webkit-details-marker]:hidden">
-                Data Science Studio
+                {t("navigation.sections.dataScienceStudio")}
                 <span aria-hidden="true" className="transition group-open:rotate-180">
                   ▼
                 </span>
@@ -240,7 +229,7 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
           <div className="mb-4">
             <details className="group" open>
               <summary className="flex justify-between items-center cursor-pointer font-serif text-body text-ink mb-2 pb-1.5 border-b border-rule list-none [&::-webkit-details-marker]:hidden">
-                Data Science Academy
+                {t("navigation.sections.dataScienceAcademy")}
                 <span aria-hidden="true" className="transition group-open:rotate-180">
                   ▼
                 </span>
@@ -254,7 +243,7 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
           <div className="mb-4">
             <details className="group" open>
               <summary className="flex justify-between items-center cursor-pointer font-serif text-body text-ink mb-2 pb-1.5 border-b border-rule list-none [&::-webkit-details-marker]:hidden">
-                Traditional Machine Learning
+                {t("navigation.sections.traditionalMl")}
                 <span aria-hidden="true" className="transition group-open:rotate-180">
                   ▼
                 </span>
@@ -265,8 +254,7 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTool, setSelectedTool }) => {
                 )}
               </ol>
               <p className="pl-3 pr-2 pt-3 font-sans text-caption text-ink-muted">
-                Each step feeds the next. A locked step still opens — it will
-                tell you what it needs.
+                {t("navigation.sections.pipelineNote")}
               </p>
             </details>
           </div>

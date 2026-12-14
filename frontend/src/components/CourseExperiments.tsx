@@ -1,21 +1,25 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SystemArchitectureExplorer, SystemBudgetExplorer } from "./SystemDesignExperiments";
 import type { CourseLesson } from "../data/courseCatalogue";
 import { AttentionExplorer, AudioExplorer, TrainingBudgetExplorer } from "./AdvancedCourseExperiments";
 
+const KEY_PREFIX = "coursePages.widgets.CourseExperiments";
+
 function SplitExplorer() {
+  const { t } = useTranslation(undefined, { keyPrefix: KEY_PREFIX });
   const [testPercent, setTestPercent] = useState(20);
   const testRows = testPercent * 10;
   const trainRows = 1000 - testRows;
 
   return (
     <div>
-      <h3 className="text-h3 mb-2">Explore a train/test split</h3>
+      <h3 className="text-h3 mb-2">{t("explore-a-train-test-split-c7e0f56")}</h3>
       <p className="text-small text-ink-muted mb-5">
-        A teaching example with 1,000 independent labelled rows and a 10% minority class.
+        {t("a-teaching-example-with-1-000-independent-labe-86a05d7")}
       </p>
       <label htmlFor="course-test-size" className="block font-medium mb-2">
-        Test set: {testPercent}%
+        {t("test-set-ed57edd")} {testPercent}%
       </label>
       <input
         id="course-test-size" type="range" min={5} max={50} step={5}
@@ -28,25 +32,27 @@ function SplitExplorer() {
         <span className="bg-series-2" style={{ width: `${testPercent}%` }} />
       </div>
       <dl className="grid sm:grid-cols-3 gap-4 tabular" aria-live="polite">
-        <div><dt className="field-label">Training rows</dt><dd className="text-h2 font-serif">{trainRows}</dd></div>
-        <div><dt className="field-label">Test rows</dt><dd className="text-h2 font-serif">{testRows}</dd></div>
-        <div><dt className="field-label">Minority test rows, approx.</dt><dd className="text-h2 font-serif">{testRows / 10}</dd></div>
+        <div><dt className="field-label">{t("training-rows-51a0818")}</dt><dd className="text-h2 font-serif">{trainRows}</dd></div>
+        <div><dt className="field-label">{t("test-rows-fbcb43e")}</dt><dd className="text-h2 font-serif">{testRows}</dd></div>
+        <div><dt className="field-label">{t("minority-test-rows-approx-8f77b78")}</dt><dd className="text-h2 font-serif">{testRows / 10}</dd></div>
       </dl>
       <p className="text-small mt-4">
-        One changed test prediction moves accuracy by {(100 / testRows).toFixed(2)} percentage points.
-        Increasing the test share gives more evaluation examples and leaves fewer for learning.
+        {t("one-changed-test-prediction-moves-accuracy-by-bb98a32")} {(100 / testRows).toFixed(2)}{" "}
+        {t("percentage-points-increasing-the-test-share-gi-cee164e")}
       </p>
     </div>
   );
 }
 
+// `name` is a translation key under KEY_PREFIX, resolved when rendered.
 const CLASSIFICATION_EXAMPLES = [
-  { name: "Flag fewer parcels", tp: 10, fp: 2, fn: 10, tn: 78 },
-  { name: "Middle setting", tp: 16, fp: 8, fn: 4, tn: 72 },
-  { name: "Flag more parcels", tp: 19, fp: 20, fn: 1, tn: 60 },
+  { name: "flag-fewer-parcels-d3d9f91", tp: 10, fp: 2, fn: 10, tn: 78 },
+  { name: "middle-setting-6ff7caa", tp: 16, fp: 8, fn: 4, tn: 72 },
+  { name: "flag-more-parcels-f7be934", tp: 19, fp: 20, fn: 1, tn: 60 },
 ];
 
 function ClassificationExplorer() {
+  const { t } = useTranslation(undefined, { keyPrefix: KEY_PREFIX });
   const [setting, setSetting] = useState(1);
   const { tp, fp, fn, tn } = CLASSIFICATION_EXAMPLES[setting];
   const precision = tp / (tp + fp);
@@ -55,13 +61,12 @@ function ClassificationExplorer() {
 
   return (
     <div>
-      <h3 className="text-h3 mb-2">False alarms or missed parcels?</h3>
+      <h3 className="text-h3 mb-2">{t("false-alarms-or-missed-parcels-8fd3dd1")}</h3>
       <p className="text-small text-ink-muted mb-5">
-        Illustrative decisions on the same 100 parcels: 20 late and 80 on time.
-        “Late” is the positive class. These examples are independent of your trained model.
+        {t("illustrative-decisions-on-the-same-100-parcels-6ad26d6")}
       </p>
       <fieldset>
-        <legend className="font-medium mb-2">Choose a flagging strategy</legend>
+        <legend className="font-medium mb-2">{t("choose-a-flagging-strategy-d4ab4a6")}</legend>
         <div className="flex flex-wrap gap-2">
           {CLASSIFICATION_EXAMPLES.map((example, index) => (
             <label key={example.name} className={`btn gap-2 ${setting === index ? "btn-primary" : "btn-secondary"}`}>
@@ -69,52 +74,52 @@ function ClassificationExplorer() {
                 type="radio" name="course-strategy" value={index} checked={setting === index}
                 onChange={() => setSetting(index)} className="accent-primary"
               />
-              {example.name}
+              {t(example.name)}
             </label>
           ))}
         </div>
       </fieldset>
       <div className="overflow-x-auto mt-5">
         <table className="w-full text-small border-collapse">
-          <caption className="text-left text-ink-muted mb-2">Rows = actual · columns = predicted</caption>
+          <caption className="text-left text-ink-muted mb-2">{t("rows-actual-columns-predicted-c4efd78")}</caption>
           <thead><tr className="border-b border-rule">
-            <th scope="col" className="text-left p-3">Actual label</th>
-            <th scope="col" className="p-3">Predicted on time</th>
-            <th scope="col" className="p-3">Predicted late</th>
+            <th scope="col" className="text-left p-3">{t("actual-label-de475c8")}</th>
+            <th scope="col" className="p-3">{t("predicted-on-time-63377cc")}</th>
+            <th scope="col" className="p-3">{t("predicted-late-3608ea8")}</th>
           </tr></thead>
           <tbody>
             <tr className="border-b border-rule">
-              <th scope="row" className="text-left p-3">On time</th>
-              <td className="p-3 text-center bg-paper-sunken">{tn} correct</td>
-              <td className="p-3 text-center">{fp} false alarms</td>
+              <th scope="row" className="text-left p-3">{t("on-time-fb58f3c")}</th>
+              <td className="p-3 text-center bg-paper-sunken">{tn} {t("correct")}</td>
+              <td className="p-3 text-center">{fp} {t("falseAlarms")}</td>
             </tr>
             <tr className="border-b border-rule">
-              <th scope="row" className="text-left p-3">Late</th>
-              <td className="p-3 text-center">{fn} missed</td>
-              <td className="p-3 text-center bg-paper-sunken">{tp} found</td>
+              <th scope="row" className="text-left p-3">{t("late-4310ed5")}</th>
+              <td className="p-3 text-center">{fn} {t("missed")}</td>
+              <td className="p-3 text-center bg-paper-sunken">{tp} {t("found")}</td>
             </tr>
           </tbody>
         </table>
       </div>
       <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5 tabular" aria-live="polite">
         {[
-          ["Overall accuracy", (tp + tn) / 100],
-          ["Late: precision", precision],
-          ["Late: recall", recall],
-          ["Late: F1", f1],
+          ["overall-accuracy-c744ab6", (tp + tn) / 100],
+          ["late-precision-fdc6723", precision],
+          ["late-recall-c380250", recall],
+          ["late-f1-dd6c18a", f1],
         ].map(([label, value]) => (
-          <div key={label}><dt className="field-label">{label}</dt><dd className="text-h2 font-serif">{(Number(value) * 100).toFixed(1)}%</dd></div>
+          <div key={label}><dt className="field-label">{t(String(label))}</dt><dd className="text-h2 font-serif">{(Number(value) * 100).toFixed(1)}%</dd></div>
         ))}
       </dl>
       <p className="text-small mt-4">
-        Precision = found / all flagged. Recall = found / all actually late.
-        Flagging more parcels here finds more late deliveries and creates more false alarms.
+        {t("precision-found-all-flagged-recall-found-all-a-14614fc")}
       </p>
     </div>
   );
 }
 
 function RegressionExplorer() {
+  const { t } = useTranslation(undefined, { keyPrefix: KEY_PREFIX });
   const [lastPrediction, setLastPrediction] = useState(36);
   const actual = [10, 20, 30];
   const predicted = [12, 18, lastPrediction];
@@ -124,10 +129,10 @@ function RegressionExplorer() {
 
   return (
     <div>
-      <h3 className="text-h3 mb-2">See the effect of a large miss</h3>
-      <p className="text-small text-ink-muted mb-5">Three illustrative delivery times, measured in hours.</p>
+      <h3 className="text-h3 mb-2">{t("see-the-effect-of-a-large-miss-fdf6a02")}</h3>
+      <p className="text-small text-ink-muted mb-5">{t("three-illustrative-delivery-times-measured-in--880b0cf")}</p>
       <label htmlFor="course-prediction" className="block font-medium mb-2">
-        Third prediction: {lastPrediction} hours · actual: 30 hours
+        {t("third-prediction-f5688ee")} {lastPrediction} {t("hours-actual-30-hours-f19e3c5")}
       </label>
       <input
         id="course-prediction" type="range" min={10} max={60} step={1}
@@ -136,11 +141,11 @@ function RegressionExplorer() {
       />
       <div className="overflow-x-auto my-4">
         <table className="w-full text-small text-left border-collapse">
-          <caption className="text-left text-ink-muted mb-2">Residual = actual − predicted; absolute error ignores the sign.</caption>
+          <caption className="text-left text-ink-muted mb-2">{t("residual-actual-predicted-absolute-error-ignor-637fa00")}</caption>
           <thead><tr className="border-b border-rule">
-            <th scope="col" className="p-3">Actual (h)</th>
-            <th scope="col" className="p-3">Predicted (h)</th>
-            <th scope="col" className="p-3">Residual (h)</th>
+            <th scope="col" className="p-3">{t("actual-h-cfbbf3d")}</th>
+            <th scope="col" className="p-3">{t("predicted-h-71680dd")}</th>
+            <th scope="col" className="p-3">{t("residual-h-8b94b93")}</th>
           </tr></thead>
           <tbody>{actual.map((value, index) => (
             <tr key={value} className="border-b border-rule">
@@ -150,19 +155,20 @@ function RegressionExplorer() {
         </table>
       </div>
       <dl className="grid sm:grid-cols-3 gap-4 tabular" aria-live="polite">
-        <div><dt className="field-label">MAE (hours)</dt><dd className="text-h2 font-serif">{mae.toFixed(2)}</dd></div>
-        <div><dt className="field-label">RMSE (hours)</dt><dd className="text-h2 font-serif">{Math.sqrt(mse).toFixed(2)}</dd></div>
-        <div><dt className="field-label">MSE (hours²)</dt><dd className="text-h2 font-serif">{mse.toFixed(2)}</dd></div>
+        <div><dt className="field-label">{t("mae-hours-086412c")}</dt><dd className="text-h2 font-serif">{mae.toFixed(2)}</dd></div>
+        <div><dt className="field-label">{t("rmse-hours-64b3220")}</dt><dd className="text-h2 font-serif">{Math.sqrt(mse).toFixed(2)}</dd></div>
+        <div><dt className="field-label">{t("mse-hours2-322b210")}</dt><dd className="text-h2 font-serif">{mse.toFixed(2)}</dd></div>
       </dl>
-      <p className="text-small mt-4">Move the prediction away from 30. Squaring errors makes a large miss contribute more strongly to RMSE than to MAE.</p>
+      <p className="text-small mt-4">{t("move-the-prediction-away-from-30-squaring-erro-6bff1cd")}</p>
     </div>
   );
 }
 
 export default function CourseExperiments({ kind }: { kind: NonNullable<CourseLesson["experiment"]> }) {
+  const { t } = useTranslation(undefined, { keyPrefix: KEY_PREFIX });
   return (
-    <section className="callout my-8" aria-label="Interactive example">
-      <p className="field-label mb-3">Try it · teaching example</p>
+    <section className="callout my-8" aria-label={t("interactive-example-e6c1135")}>
+      <p className="field-label mb-3">{t("try-it-teaching-example-e07c23c")}</p>
       {kind === "split" && <SplitExplorer />}
       {kind === "classification" && <ClassificationExplorer />}
       {kind === "regression" && <RegressionExplorer />}

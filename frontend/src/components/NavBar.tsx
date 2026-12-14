@@ -8,6 +8,7 @@
  * with the reason and the API base URL, in a bar nobody can miss.
  */
 import React, { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 import services, { API_BASE_URL } from "../services/services";
@@ -15,6 +16,8 @@ import type { ApiError, HealthResponse } from "../interface/MlTypes";
 import { useAuth } from "../context/authContext";
 import { useDataScience } from "../context/dataScienceContext";
 import { useWorkspace } from "../context/workspaceContext";
+import { useToolLabel } from "../i18n/toolLabels";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 interface NavBarProps {
   selectedTool: string;
@@ -51,6 +54,8 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
   const { project: dsProject, dataset: dsDataset, version: dsVersion } = useDataScience();
   const { session, loading: accountLoading, signOut } = useAuth();
   const { pathname, search } = useLocation();
+  const { t } = useTranslation();
+  const toolLabel = useToolLabel();
   const [signingOut, setSigningOut] = useState<boolean>(false);
   const onAccountPage = pathname === "/login" || pathname === "/register";
   const [health, setHealth] = useState<HealthState>({ status: "checking" });
@@ -97,26 +102,26 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
       ? `${dsDataset.name} · ${dsDataset.version_count} version${dsDataset.version_count === 1 ? "" : "s"}`
       : dsProject
         ? dsProject.name
-        : "No project selected"
+        : t("workspace.noProject")
     : restoring
-      ? "Restoring…"
+      ? t("workspace.restoring")
       : dataset
         ? `${dataset.name} · ${dataset.n_rows.toLocaleString()} rows × ${dataset.n_cols} cols`
-        : "No dataset";
+        : t("workspace.noDataset");
 
   const runLabel = isDataScience
     ? dsVersion
       ? `v${dsVersion.version} · ${dsVersion.row_count.toLocaleString()} × ${dsVersion.column_count}`
       : dsProject
-        ? "No version selected"
-        : "No project selected"
+        ? t("workspace.noVersion")
+        : t("workspace.noProject")
     : restoring
-      ? "Restoring…"
+      ? t("workspace.restoring")
       : run
         ? run.status === "failed"
           ? `${run.algorithm_label} · training failed`
           : `${run.algorithm_label} · ${run.primary_metric_name} ${formatMetric(run.primary_metric)}`
-        : "No model trained";
+        : t("workspace.noModel");
 
   return (
     <header className="flex-shrink-0 z-10">
@@ -138,7 +143,7 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
           <span aria-hidden="true" className="text-rule-strong">
             /
           </span>
-          <span className="field-label truncate">{selectedTool}</span>
+          <span className="field-label truncate">{toolLabel(selectedTool)}</span>
         </div>
 
         {/* Status readouts. Label over value, separated by rules rather than
@@ -149,14 +154,14 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
             title={
               isDataScience
                 ? dsProject
-                  ? `Data Science project: ${dsProject.name}`
-                  : "Create a Data Science project to begin."
+                  ? t("workspace.tooltips.dsProject", { name: dsProject.name })
+                  : t("workspace.createProjectHint")
                 : dataset
-                  ? `Active dataset: ${dataset.name} (${dataset.source})`
-                  : "Upload a CSV on the Data Preprocessing page to get started."
+                  ? t("workspace.tooltips.activeDataset", { name: dataset.name, source: dataset.source })
+                  : t("workspace.uploadCsvHint")
             }
           >
-            <span className="field-label">{isDataScience ? "Project" : "Dataset"}</span>
+            <span className="field-label">{isDataScience ? t("common.labels.project") : t("common.labels.dataset")}</span>
             <span className={dataset ? "text-ink" : "text-ink-muted"}>
               {datasetLabel}
             </span>
@@ -169,14 +174,14 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
             title={
               isDataScience
                 ? dsVersion
-                  ? `Data Science dataset version ${dsVersion.version} (${dsVersion.row_count.toLocaleString()} rows)`
-                  : "Choose a dataset version in a Studio tool."
+                  ? t("workspace.tooltips.dsVersion", { version: dsVersion.version, rows: dsVersion.row_count.toLocaleString() })
+                  : t("workspace.tooltips.chooseVersion")
                 : run
-                  ? `Run "${run.name || run.id}" on target "${run.target_column}"`
-                  : "Train a model on the Data Training page."
+                  ? t("workspace.tooltips.activeRun", { name: run.name || run.id, target: run.target_column })
+                  : t("workspace.tooltips.trainModel")
             }
           >
-            <span className="field-label">{isDataScience ? "Version" : "Model"}</span>
+            <span className="field-label">{isDataScience ? t("common.labels.version") : t("common.labels.model")}</span>
             <span
               className={
                 !run
@@ -194,10 +199,10 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
 
           {/* Backend connectivity. Never colour alone: each state carries a
               mark and a word. */}
-          {isCourse && <span className="text-ink-muted">Self-paced lessons</span>}
+          {isCourse && <span className="text-ink-muted">{t("navigation.selfPacedLessons")}</span>}
           {!isCourse && health.status === "checking" && (
             <span className="flex items-baseline gap-2 text-ink-muted">
-              <span aria-hidden="true">◌</span> Checking backend…
+              <span aria-hidden="true">◌</span> {t("workspace.backendChecking")}
             </span>
           )}
           {!isCourse && health.status === "online" && (
@@ -205,7 +210,7 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
               className="flex items-baseline gap-2 text-state-good"
               title={`scikit-learn ${health.info.sklearn} · pandas ${health.info.pandas} · numpy ${health.info.numpy} · ${API_BASE_URL}`}
             >
-              <span aria-hidden="true">●</span> Connected
+              <span aria-hidden="true">●</span> {t("workspace.connected")}
               <span className="text-ink-muted tabular">
                 scikit-learn {health.info.sklearn}
               </span>
@@ -213,7 +218,7 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
           )}
           {!isCourse && health.status === "offline" && (
             <span className="flex items-baseline gap-2 text-state-bad font-medium">
-              <span aria-hidden="true">▲</span> Disconnected
+              <span aria-hidden="true">▲</span> {t("workspace.disconnected")}
             </span>
           )}
 
@@ -223,7 +228,7 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
             <>
               <span aria-hidden="true" className="h-4 w-px bg-rule" />
               <span className="flex items-baseline gap-2">
-                <span className="field-label">Account</span>
+                <span className="field-label">{t("common.labels.account")}</span>
                 <span className="text-ink">{session.user.username}</span>
                 <button
                   type="button"
@@ -234,7 +239,7 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
                   }}
                   className="text-primary underline cursor-pointer disabled:opacity-60"
                 >
-                  {signingOut ? "Signing out…" : "Sign out"}
+                  {signingOut ? t("account.signingOut") : t("account.signOut")}
                 </button>
               </span>
             </>
@@ -242,9 +247,12 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
           {!accountLoading && session !== null && !session.authenticated && !onAccountPage && (
             <>
               <span aria-hidden="true" className="h-4 w-px bg-rule" />
-              <Link to={`/login?next=${encodeURIComponent(pathname + search)}`}>Sign in</Link>
+              <Link to={`/login?next=${encodeURIComponent(pathname + search)}`}>{t("account.signIn")}</Link>
             </>
           )}
+
+          <span aria-hidden="true" className="h-4 w-px bg-rule" />
+          <LanguageSwitcher />
         </div>
       </nav>
 
@@ -278,7 +286,7 @@ const NavBar: React.FC<NavBarProps> = ({ selectedTool }) => {
             disabled={rechecking}
             className="bg-white text-state-bad py-2 px-4 rounded-control text-small font-medium cursor-pointer hover:bg-paper-sunken transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {rechecking ? "Checking…" : "Retry connection"}
+            {rechecking ? "Checking…" : t("workspace.retryConnection")}
           </button>
         </div>
       )}

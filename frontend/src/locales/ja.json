@@ -36,7 +36,8 @@
       "track": "分野",
       "lessons": "レッスン",
       "minutes": "分",
-      "hours": "時間"
+      "hours": "時間",
+      "language": "表示言語"
     }
   },
   "navigation": {
@@ -54,7 +55,24 @@
     "progress": "進捗と証明書",
     "projects": "プロジェクト",
     "reports": "レポートと分析",
-    "about": "概要"
+    "about": "私たちについて",
+    "studioOverview": "スタジオ概要",
+    "dataExplorer": "データエクスプローラ",
+    "edaWorkspace": "EDAワークスペース",
+    "statisticalWorkbench": "統計的なワークベンチ",
+    "visualizationStudio": "可視化スタジオ",
+    "dataWrangling": "データのクリーニングと再構築",
+    "pythonLab": "Pythonラボ",
+    "selfPacedLessons": "自分のペースでレッスン",
+    "sections": {
+      "tools": "ツール",
+      "toolsToggle": "ツール · {{tool}}",
+      "applications": "アプリケーション",
+      "dataScienceStudio": "データサイエンススタジオ",
+      "dataScienceAcademy": "データサイエンスアカデミー",
+      "traditionalMl": "伝統機械学習",
+      "pipelineNote": "各ステップは次へ送ります。ロックされたステップはまだ開きます — 必要なものをお伝えします。"
+    }
   },
   "account": {
     "signIn": "ログイン",
@@ -82,7 +100,24 @@
     "disconnected": "切断",
     "retryConnection": "接続を再試行",
     "uploadCsvHint": "開始するには、データ前処理ページでCSVをアップロードしてください。",
-    "createProjectHint": "開始するには、Data Scienceプロジェクトを作成してください。"
+    "createProjectHint": "開始するには、Data Scienceプロジェクトを作成してください。",
+    "pipeline": {
+      "datasetLoaded": "ロードされる{{name}}",
+      "startHere": "ここから開始 — CSVファイルをアップロードする",
+      "modelTrained": "{{algorithm}}モデルは訓練しました",
+      "pickTarget": "ターゲットを選び、モデルを訓練する",
+      "lockedUpload": "ロック — データセットを最初にアップロードする",
+      "metricsReady": "メトリックと予測の準備",
+      "lockedTrain": "ロック — モデルを最初に訓練する"
+    },
+    "tooltips": {
+      "dsProject": "データサイエンスプロジェクト:{{name}}",
+      "activeDataset": "アクティブデータセット: {{name}} ({{source}})",
+      "dsVersion": "データサイエンスデータセットバージョン{{version}}({{rows}}行)",
+      "chooseVersion": "Studio ツールでデータセットバージョンを選択します。",
+      "activeRun": "ターゲット「{{target}}」で「{{name}}」を実行",
+      "trainModel": "「モデルの学習」ページでモデルを学習させます。"
+    }
   },
   "courses": {
     "title": "コース",
@@ -7590,7 +7625,10 @@
       "label": "実践プロジェクト・自己レビュー",
       "deliverables": "何を届けるか",
       "reviewCriteria": "審査基準",
-      "progressExplanation": "保存されたレッスンの進行状況は知識チェックを追跡します。 {{reviewGuidance}}"
+      "progressExplanation": "保存されたレッスンの進行状況は知識チェックを追跡します。 {{reviewGuidance}}",
+      "reviewNotebook": "これらのプロジェクト基準に対するノートブックのレビュー；その自動テストは、あなたのコードをチェックしますが、誰もプロジェクトを等級別にしません。",
+      "reviewLab": "ラボの出力およびこれらのプロジェクト基準を別々に見直して下さい；ブラウザはトレーニングジョブを等級別にしません。",
+      "reviewRuns": "これらのプロジェクト基準に対するトレーニング結果を確認する；ブラウザはそれらを等級別にしません。"
     },
     "notebook": {
       "exitFullScreen": "全画面表示を終了する",
@@ -7770,7 +7808,27 @@
         "remaining-30ad416": "残り:",
         "budget-exceeded-by-a3a943e": "予算を超過しました",
         "consumed-4ee9bb3": "消費:",
-        "choose-the-eligibility-rules-deadline-and-wind-a15bbe9": "デザインの適格性ルール、期限、およびウィンドウを選択します。この例では、期限の失敗をカウントします。フォールバック率と予測品質には別の指標が必要です。リクエスト数はダウンタイムの推定値ではありません。"
+        "choose-the-eligibility-rules-deadline-and-wind-a15bbe9": "デザインの適格性ルール、期限、およびウィンドウを選択します。この例では、期限の失敗をカウントします。フォールバック率と予測品質には別の指標が必要です。リクエスト数はダウンタイムの推定値ではありません。",
+        "1-live-request-459a6eb": "1.ライブリクエスト",
+        "1-scheduled-job-43293cd": "1.スケジュールされたジョブ",
+        "validate-an-eligible-request-and-propagate-its-4b02806": "対象となるリクエストを検証し、残りの期限を下流サービスに渡します。",
+        "choose-a-complete-population-snapshot-and-a-pu-c544726": "母集団の完全なスナップショットと、バッチ実行の公開期限を選択します。",
+        "reject-malformed-requests-before-expensive-wor-b7af7ca": "高価な作業を行う前に、無効なリクエストを拒否します。サービスの過負荷時に新しいリクエストを制限します。",
+        "detect-missing-input-partitions-and-prevent-ov-989bfe5": "欠落している入力パーティションを検出し、重複するバッチ実行が部分的な結果を公開しないようにします。",
+        "2-feature-lookup-753c280": "2.機能を見る",
+        "2-snapshot-read-e968a15": "2.スナップショット読み取り",
+        "read-fresh-available-values-using-bounded-depe-794568b": "現在利用可能な特徴量の値を、他サービスへの各呼び出しに時間制限を設けて読み取ります。",
+        "read-one-declared-feature-snapshot-with-its-sc-f6fc6e0": "宣言された機能のスナップショットをスキーマと可用性のカットオフで読みます。",
+        "a-dependency-outage-invokes-a-fallback-that-do-dc3a588": "これに依存するサービスが利用できなくなった場合は、そのサービスを必要としないバックアップ応答を使用します。",
+        "a-stale-or-mixed-version-snapshot-can-invalida-1015571": "古いスナップショット、またはバージョンをミックスする1つは、予測バッチ全体を無効化できます。",
+        "4-response-action-2066fd0": "4.応答と行動",
+        "4-publish-lookup-ee8ddfd": "4.公開し、調べる",
+        "return-the-score-action-versions-timestamps-an-b13b303": "期限の前に、スコア、アクション、バージョン、タイムスタンプ、バックアップ応答が使用されるかどうかを返します。",
+        "publish-a-complete-versioned-result-set-with-p-c3dbfec": "予測時間と有効期限で結果の完全でバージョンアップされたセットを公開；消費者は、そのバージョンを読みました。",
+        "a-technically-successful-fallback-may-still-re-fd63e80": "技術的に機能するバックアップ応答は、決定品質を低下させる可能性があります。個別に監視します。",
+        "define-behavior-for-missing-entities-expired-p-0b1d420": "レコードの欠落、予測の期限切れ、公開の失敗が起きたときの動作を定義します。",
+        "online-each-eligible-request-466e36d": "オンライン · 各資格のリクエスト",
+        "batch-each-scheduled-run-45e6bc5": "バッチ処理 · 各スケジュールされたバッチジョブ"
       },
       "NotebookSubmission": {
         "waiting-for-the-grader-e4e15c0": "採点者を待っています…",

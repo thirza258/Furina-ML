@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "notebooks": "sh scripts/build-notebooks.sh",
-    "sitemap": "tsx scripts/generate-sitemap.ts"
+    "sitemap": "tsx scripts/generate-sitemap.ts",
+    "check:i18n": "tsx scripts/check-i18n.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -22,8 +23,10 @@
     "data-table": "^2.0.0",
     "datatables.net-dt": "^2.3.4",
     "datatables.net-react": "^1.0.1",
+    "i18next": "^27.2.12",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.9.4"
   },
   "devDependencies": {

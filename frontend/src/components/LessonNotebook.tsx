@@ -13,11 +13,12 @@
  * site runs the grader, the finished notebook can be handed in below it.
  */
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 import { useAuth } from "../context/authContext";
-import { tierLabel } from "../data/courseCatalogue";
 import type { Course, CourseLesson } from "../data/courseCatalogue";
+import { useCourseLabels } from "../i18n/useCourses";
 import type { NotebookLaunch } from "../interface/AccountTypes";
 import type { ApiError } from "../interface/MlTypes";
 import services, { NOTEBOOKS_GITHUB_PATH } from "../services/services";
@@ -46,6 +47,8 @@ function rememberRuntime(runtime: Runtime | null): void {
 
 export default function LessonNotebook({ course, lesson }: { course: Course; lesson: CourseLesson }) {
   const { session } = useAuth();
+  const { t } = useTranslation();
+  const labels = useCourseLabels();
   const { pathname } = useLocation();
   const [chosen, setChosen] = useState<Runtime | null>(readRuntime);
   const [server, setServer] = useState<NotebookLaunch | null>(null);
@@ -104,14 +107,14 @@ export default function LessonNotebook({ course, lesson }: { course: Course; les
     <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-small">
       {frameUrl && (
         <button type="button" className="text-primary underline cursor-pointer" onClick={() => setFullScreen((value) => !value)}>
-          {fullScreen ? "Exit full screen" : "Full screen"}
+          {fullScreen ? t("coursePages.notebook.exitFullScreen") : t("notebook.fullScreen")}
         </button>
       )}
-      {frameUrl && <a href={frameUrl} target="_blank" rel="noopener">New tab<span className="sr-only"> (opens in a new tab)</span></a>}
-      {runtime === "server" && server && <a href={server.lab_url} target="_blank" rel="noopener">JupyterLab<span className="sr-only"> (opens in a new tab)</span></a>}
-      {colabUrl && <a href={colabUrl} target="_blank" rel="noopener">Open in Colab<span className="sr-only"> (opens in a new tab)</span></a>}
-      <a href={downloadUrl} download>Download .ipynb</a>
-      {runtime && <button type="button" className="text-primary underline cursor-pointer" onClick={() => choose(null)}>Change runtime</button>}
+      {frameUrl && <a href={frameUrl} target="_blank" rel="noopener">{t("coursePages.notebook.newTab")}<span className="sr-only"> {t("coursePages.overview.opensInNewTab")}</span></a>}
+      {runtime === "server" && server && <a href={server.lab_url} target="_blank" rel="noopener">{t("coursePages.notebook.jupyterLabAction")}<span className="sr-only"> {t("coursePages.overview.opensInNewTab")}</span></a>}
+      {colabUrl && <a href={colabUrl} target="_blank" rel="noopener">{t("coursePages.notebook.openInColabAction")}<span className="sr-only"> {t("coursePages.overview.opensInNewTab")}</span></a>}
+      <a href={downloadUrl} download>{t("coursePages.notebook.downloadIpynb")}</a>
+      {runtime && <button type="button" className="text-primary underline cursor-pointer" onClick={() => choose(null)}>{t("coursePages.notebook.changeRuntime")}</button>}
     </span>
   );
 
@@ -119,7 +122,7 @@ export default function LessonNotebook({ course, lesson }: { course: Course; les
     <section className="my-8 border border-rule-strong bg-paper-raised" aria-labelledby="lesson-notebook-title">
       <header className="flex flex-wrap items-baseline justify-between gap-3 px-4 py-3 border-b border-rule">
         <div className="min-w-0">
-          <p className="field-label">Notebook · {tierLabel(course.dependencyTier)}{course.toolchain ? ` · ${course.toolchain}` : ""}</p>
+          <p className="field-label">{t("coursePages.notebook.dependencyLabel")} · {labels.tier(course.dependencyTier)}{course.toolchain ? ` · ${course.toolchain}` : ""}</p>
           <h2 id="lesson-notebook-title" className="text-h3 truncate">📓 {notebook.title}</h2>
         </div>
         {actions}
@@ -127,41 +130,36 @@ export default function LessonNotebook({ course, lesson }: { course: Course; les
 
       {!runtime && (
         <div className="p-4 sm:p-6">
-          <p className="mb-4 max-w-measure">
-            Build it yourself: read a cell, run it, then type the next piece where the notebook says <strong>✍️ Your turn</strong>.
-            Each check tells you when your code matches, and from then on the notebook runs on <em>your</em> version. Where should the code run?
-          </p>
+          <p className="mb-4 max-w-measure">{t("coursePages.notebook.buildItYourself")}</p>
           <div className="grid sm:grid-cols-2 gap-4">
             {browserRunnable ? (
               <button type="button" onClick={() => choose("browser")} className="text-left border border-rule-strong bg-paper p-4 cursor-pointer hover:border-primary">
-                <span className="block font-semibold mb-1">▶ Run in this browser</span>
-                <span className="block text-small text-ink-muted">No account or installation. Python runs on your device; the first open downloads it once. Your edits stay in this browser.</span>
+                <span className="block font-semibold mb-1">{t("coursePages.notebook.runInBrowser")}</span>
+                <span className="block text-small text-ink-muted">{t("coursePages.notebook.browserDetails")}</span>
               </button>
             ) : (
               <div className="border border-rule bg-paper p-4 text-small">
-                <span className="block font-semibold mb-1">Needs a compiler</span>
+                <span className="block font-semibold mb-1">{t("coursePages.notebook.compilerRequired")}</span>
                 <span className="block text-ink-muted">
-                  The in-browser preview cannot run a compiler, and this notebook needs one ({course.toolchain}).{" "}
-                  {colabUrl
-                    ? <><a href={colabUrl} target="_blank" rel="noopener">Open it in Colab<span className="sr-only"> (opens in a new tab)</span></a>{usesCuda ? ", with a GPU runtime for real CUDA," : ""} or download it</>
-                    : "Download it"}{" "}
-                  and run it in Jupyter on a computer with gcc or clang.
+                  {t("coursePages.notebook.compilerDetails", { toolchain: course.toolchain })}{" "}
+                  {colabUrl && <><a href={colabUrl} target="_blank" rel="noopener">{t("coursePages.notebook.openColab")}<span className="sr-only"> {t("coursePages.overview.opensInNewTab")}</span></a>{usesCuda ? `, ${t("coursePages.notebook.cudaGpuRuntime")}` : ""}.{" "}</>}
+                  {t("coursePages.notebook.downloadIt")} {t("coursePages.notebook.runWithCompiler")}
                 </span>
               </div>
             )}
             {hubEnabled && signedIn ? (
               <button type="button" onClick={() => choose("server")} className="text-left border border-rule-strong bg-paper p-4 cursor-pointer hover:border-primary">
-                <span className="block font-semibold mb-1">▶ Open my saved copy</span>
-                <span className="block text-small text-ink-muted">Runs on your own notebook server. Your work is saved to your account and is there next time.</span>
+                <span className="block font-semibold mb-1">{t("coursePages.notebook.openSavedCopy")}</span>
+                <span className="block text-small text-ink-muted">{t("coursePages.notebook.serverDetails")}</span>
               </button>
             ) : hubEnabled ? (
               <Link to={`/login?next=${encodeURIComponent(pathname)}`} className="block border border-rule-strong bg-paper p-4 no-underline text-ink hover:border-primary">
-                <span className="block font-semibold mb-1">Sign in to save your work</span>
-                <span className="block text-small text-ink-muted">With an account, the notebook opens on your own server and keeps your edits between visits.</span>
+                <span className="block font-semibold mb-1">{t("coursePages.notebook.signInToSave")}</span>
+                <span className="block text-small text-ink-muted">{t("coursePages.notebook.serverSignInDetails")}</span>
               </Link>
             ) : (
               <div className="border border-rule bg-paper p-4 text-small text-ink-muted">
-                Prefer your own setup? Download the notebook and open it in Jupyter{colabUrl ? ", or open it in Colab" : ""}. Every notebook is self-contained.
+                {t("coursePages.notebook.downloadForJupyter")}
               </div>
             )}
           </div>
@@ -169,7 +167,7 @@ export default function LessonNotebook({ course, lesson }: { course: Course; les
       )}
 
       {runtime === "server" && !server && !error && (
-        <p className="px-4 py-6 text-small" role="status">Starting your notebook server… the first start takes a few seconds.</p>
+        <p className="px-4 py-6 text-small" role="status">{t("coursePages.notebook.startingServer")}</p>
       )}
       {error && <p role="alert" className="px-4 py-4 text-small text-state-bad">{error}</p>}
 
@@ -185,7 +183,7 @@ export default function LessonNotebook({ course, lesson }: { course: Course; les
           <iframe
             key={frameUrl}
             src={frameUrl}
-            title={`Notebook: ${notebook.title}`}
+            title={t("coursePages.notebook.frameTitle", { title: notebook.title })}
             className={fullScreen ? "w-full flex-grow border-0" : "w-full h-[85vh] border-0 border-t border-rule"}
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals"
             allow="clipboard-read; clipboard-write"
@@ -195,18 +193,18 @@ export default function LessonNotebook({ course, lesson }: { course: Course; les
 
       {gradable && (
         <div className="px-4 py-4 border-t border-rule">
-          <h3 className="font-semibold mb-2">Hand in for grading</h3>
+          <h3 className="font-semibold mb-2">{t("coursePages.notebook.handIn")}</h3>
           <NotebookSubmission path={path} />
         </div>
       )}
 
       <p className="px-4 py-3 border-t border-rule text-caption text-ink-muted">
         {runtime === "server"
-          ? "Saved in your workspace. An idle server is stopped after a while: your files stay, but run the cells again from the top to rebuild variables. "
+          ? `${t("coursePages.notebook.savedInWorkspace")} `
           : runtime === "browser"
-            ? "Running in this browser: work is kept in this browser's storage. Download the notebook to keep a copy. "
+            ? `${t("coursePages.notebook.runningInBrowser")} `
             : ""}
-        Only run notebooks you trust: their code runs with your access to this site.
+        {t("coursePages.notebook.trustWarning")}
       </p>
     </section>
   );

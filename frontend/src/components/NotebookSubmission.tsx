@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 import { useAuth } from "../context/authContext";
@@ -16,11 +17,13 @@ import type { ApiError } from "../interface/MlTypes";
 import services from "../services/services";
 
 const POLL_MS = 3000;
+const KEY_PREFIX = "coursePages.widgets.NotebookSubmission";
 
+// `label` is a translation key under KEY_PREFIX.
 const CHECK_MARK: Record<SubmissionCheck["status"], { icon: string; label: string; tone: string }> = {
-  passed: { icon: "✅", label: "passed", tone: "text-state-good" },
-  failed: { icon: "❌", label: "not yet", tone: "text-state-bad" },
-  "not-run": { icon: "⏸", label: "did not run", tone: "text-state-warn" },
+  passed: { icon: "✅", label: "passed-status", tone: "text-state-good" },
+  failed: { icon: "❌", label: "not-yet-status", tone: "text-state-bad" },
+  "not-run": { icon: "⏸", label: "did-not-run-status", tone: "text-state-warn" },
 };
 
 function when(iso: string): string {
@@ -32,32 +35,33 @@ function isPending(submission: Submission | null): boolean {
 }
 
 function Result({ submission }: { submission: Submission }) {
+  const { t } = useTranslation(undefined, { keyPrefix: KEY_PREFIX });
   if (isPending(submission)) {
     return (
       <p role="status" className="text-small">
-        {submission.status === "queued" ? "Waiting for the grader…" : "Grading: running your notebook from the top…"}
+        {submission.status === "queued" ? t("waiting-for-the-grader-e4e15c0") : t("grading-running-your-notebook-from-the-top-af04382")}
       </p>
     );
   }
   if (submission.status === "error") {
-    return <p role="alert" className="text-small text-state-bad">Could not be graded: {submission.error}</p>;
+    return <p role="alert" className="text-small text-state-bad">{t("grading-error", { error: submission.error })}</p>;
   }
   const items = submission.result.items ?? [];
   const unanswered = submission.result.unanswered ?? 0;
   return (
     <div>
       <p className="text-h3 tabular" role="status">
-        {submission.passed} of {submission.total} checks passed
+        {t("checks-passed", { passed: submission.passed, total: submission.total })}
         <span className="text-small text-ink-muted"> · {Math.round((submission.score ?? 0) * 100)}%</span>
       </p>
       {unanswered > 0 && (
         <p className="text-small text-ink-muted mt-1">
-          {unanswered} exercise{unanswered === 1 ? " is" : "s are"} still as the lesson ships {unanswered === 1 ? "it" : "them"}: look for <strong>✍️ Your turn</strong>.
+          {t("unanswered-exercises", { count: unanswered })}
         </p>
       )}
       {submission.result.complete === false && (
         <p className="text-small text-state-warn mt-1">
-          The notebook stopped before the end, so later checks did not run. Check for a cell that runs out of memory.
+          {t("the-notebook-stopped-before-the-end-so-later-c-b562327")}
         </p>
       )}
       <ul className="mt-3 divide-y divide-rule border-y border-rule">
@@ -68,7 +72,7 @@ function Result({ submission }: { submission: Submission }) {
               <details>
                 <summary className="cursor-pointer text-small">
                   <span aria-hidden="true">{mark.icon}</span> <span className="font-semibold">{item.name}</span>{" "}
-                  <span className={mark.tone}>({mark.label})</span>
+                  <span className={mark.tone}>({t(mark.label)})</span>
                 </summary>
                 {item.message && (
                   <pre className="mt-2 whitespace-pre-wrap break-words text-caption bg-paper-sunken p-2">{item.message}</pre>
@@ -83,6 +87,7 @@ function Result({ submission }: { submission: Submission }) {
 }
 
 export default function NotebookSubmission({ path }: { path: string }) {
+  const { t } = useTranslation(undefined, { keyPrefix: KEY_PREFIX });
   const { session } = useAuth();
   const { pathname } = useLocation();
   const signedIn = session?.authenticated ?? false;
@@ -121,7 +126,7 @@ export default function NotebookSubmission({ path }: { path: string }) {
   if (!signedIn) {
     return (
       <p className="text-small">
-        <Link to={`/login?next=${encodeURIComponent(pathname)}`}>Sign in</Link> to hand this notebook in and have your exercises graded.
+        <Link to={`/login?next=${encodeURIComponent(pathname)}`}>{t("sign-in-ada2e9e")}</Link> {t("to-hand-this-notebook-in-and-have-your-exercis-d2a9a9a")}
       </p>
     );
   }
@@ -149,11 +154,11 @@ export default function NotebookSubmission({ path }: { path: string }) {
   return (
     <div>
       <p className="text-small max-w-measure mb-3">
-        Finished the exercises? Download your copy of the notebook (in Jupyter: <strong>File → Download</strong>; in Colab: <strong>File → Download → .ipynb</strong>) and hand it in.
-        The grader runs it from the top in a sandbox and re-runs the lesson's own checks on every <strong>✍️ Your turn</strong> cell: only those cells are graded.
+        {t("finished-the-exercises-download-your-copy-of-t-8eb1c7f")} <strong>{t("file-download-04712a4")}</strong>{t("in-colab-205ee0b")} <strong>{t("file-download-ipynb-8532a33")}</strong>{t("and-hand-it-in-the-grader-runs-it-from-the-top-27ffdc6")}{" "}
+        <strong>{t("your-turn-2d77673")}</strong> {t("cell-only-those-cells-are-graded-1d54d39")}
       </p>
       <form onSubmit={submit} className="flex flex-wrap items-center gap-3">
-        <label className="sr-only" htmlFor={`submission-${path}`}>Your notebook (.ipynb)</label>
+        <label className="sr-only" htmlFor={`submission-${path}`}>{t("your-notebook-ipynb-1260861")}</label>
         <input
           id={`submission-${path}`}
           ref={inputRef}
@@ -164,20 +169,20 @@ export default function NotebookSubmission({ path }: { path: string }) {
           className="text-small"
         />
         <button type="submit" className="btn btn-primary" disabled={!file || sending || isPending(latest)}>
-          {sending ? "Handing in…" : "Hand in for grading"}
+          {sending ? t("handing-in-ec8d43e") : t("hand-in-for-grading-9a1586f")}
         </button>
       </form>
       {error && <p role="alert" className="mt-2 text-small text-state-bad">{error}</p>}
 
       {latest && (
         <div className="mt-4" aria-live="polite">
-          <p className="field-label">Latest submission · {when(latest.created_at)}</p>
+          <p className="field-label">{t("latest-submission-634cd0c")} {when(latest.created_at)}</p>
           <Result submission={latest} />
         </div>
       )}
       {earlier.length > 0 && (
         <p className="mt-3 text-caption text-ink-muted">
-          Earlier: {earlier.map((item) => `${item.passed}/${item.total} (${when(item.created_at)})`).join(" · ")}
+          {t("earlier-78ecafc")} {earlier.map((item) => `${item.passed}/${item.total} (${when(item.created_at)})`).join(" · ")}
         </p>
       )}
     </div>

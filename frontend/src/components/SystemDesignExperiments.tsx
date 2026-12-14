@@ -1,4 +1,8 @@
 import { useState } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+
+const KEY_PREFIX = "coursePages.widgets.SystemDesignExperiments";
 
 interface SystemStep {
   id: string;
@@ -7,49 +11,51 @@ interface SystemStep {
   failure: string;
 }
 
-const OFFLINE_STEPS: SystemStep[] = [
-  { id: "sources", title: "1. Source events", contract: "Stable event IDs, event time, availability time, units and schema version. Retain corrections and lineage under the data policy.", failure: "Duplicate deliveries or a unit change can corrupt every downstream row. Validate and quarantine before publishing." },
-  { id: "features", title: "2. Historical features", contract: "Join each prediction to feature versions available at its original timestamp. Apply freshness and missing-value policies.", failure: "A backfilled value can leak future information. Test event time and availability time independently." },
-  { id: "training", title: "3. Train & evaluate", contract: "Fit transforms on training data, select the complete decision on validation data, and keep independent evaluation separate.", failure: "A successful training job can produce an unacceptable candidate. A failed quality gate keeps the current release active." },
-  { id: "release", title: "4. Release package", contract: "Publish compatible model, transformations, feature contract, threshold and evaluation metadata as one version.", failure: "Weights can load while feature semantics are incompatible. Check contracts and retain a usable previous release." },
+const offlineSteps = (t: TFunction): SystemStep[] => [
+  { id: "sources", title: t("1-source-events-38023a8"), contract: t("stable-event-ids-event-time-availability-time--916bcbd"), failure: t("duplicate-deliveries-or-a-unit-change-can-corr-410b41c") },
+  { id: "features", title: t("2-historical-features-d80d8ab"), contract: t("join-each-prediction-to-feature-versions-avail-5ec17c4"), failure: t("a-backfilled-value-can-leak-future-information-96709da") },
+  { id: "training", title: t("3-train-evaluate-3ded0e6"), contract: t("fit-transforms-on-training-data-select-the-com-c15defe"), failure: t("a-successful-training-job-can-produce-an-unacc-13c00ed") },
+  { id: "release", title: t("4-release-package-3db93d4"), contract: t("publish-compatible-model-transformations-featu-1346142"), failure: t("weights-can-load-while-feature-semantics-are-i-60bf5b6") },
 ];
 
 export function SystemArchitectureExplorer() {
+  const { t } = useTranslation(undefined, { keyPrefix: KEY_PREFIX });
   const [mode, setMode] = useState("online");
   const [selectedId, setSelectedId] = useState("features");
   const online = mode === "online";
+  const OFFLINE_STEPS = offlineSteps(t);
   const serving: SystemStep[] = [
-    { id: "trigger", title: online ? "1. Live request" : "1. Scheduled job", contract: online ? "Validate an eligible request and propagate its remaining deadline." : "Choose a complete population snapshot and a publication deadline for the run.", failure: online ? "Reject malformed requests before expensive work. Bound admission when overloaded." : "Detect missing input partitions and prevent overlapping jobs from publishing partial output." },
-    { id: "lookup", title: online ? "2. Feature lookup" : "2. Snapshot read", contract: online ? "Read fresh, available values using bounded dependency timeouts." : "Read one declared feature snapshot with its schema and availability cutoff.", failure: online ? "A dependency outage invokes a fallback that does not need the same dependency." : "A stale or mixed-version snapshot can invalidate the entire prediction batch." },
-    { id: "inference", title: "3. Approved model", contract: "Load the approved package, apply its transforms, score inputs and use its saved decision policy.", failure: "A failed candidate can be removed from exposure while compatible baseline behavior remains available." },
-    { id: "delivery", title: online ? "4. Response & action" : "4. Publish & lookup", contract: online ? "Return the score, action, versions, timestamps and fallback status before the deadline." : "Publish a complete versioned result set with prediction time and expiry; consumers look up that version.", failure: online ? "A technically successful fallback may still reduce decision quality. Monitor it separately." : "Define behavior for missing entities, expired predictions and failed publication." },
+    { id: "trigger", title: online ? t("1-live-request-459a6eb") : t("1-scheduled-job-43293cd"), contract: online ? t("validate-an-eligible-request-and-propagate-its-4b02806") : t("choose-a-complete-population-snapshot-and-a-pu-c544726"), failure: online ? t("reject-malformed-requests-before-expensive-wor-b7af7ca") : t("detect-missing-input-partitions-and-prevent-ov-989bfe5") },
+    { id: "lookup", title: online ? t("2-feature-lookup-753c280") : t("2-snapshot-read-e968a15"), contract: online ? t("read-fresh-available-values-using-bounded-depe-794568b") : t("read-one-declared-feature-snapshot-with-its-sc-f6fc6e0"), failure: online ? t("a-dependency-outage-invokes-a-fallback-that-do-dc3a588") : t("a-stale-or-mixed-version-snapshot-can-invalida-1015571") },
+    { id: "inference", title: t("3-approved-model-7c5a313"), contract: t("load-the-approved-package-apply-its-transforms-a1c7ad4"), failure: t("a-failed-candidate-can-be-removed-from-exposur-0b8ab2f") },
+    { id: "delivery", title: online ? t("4-response-action-2066fd0") : t("4-publish-lookup-ee8ddfd"), contract: online ? t("return-the-score-action-versions-timestamps-an-b13b303") : t("publish-a-complete-versioned-result-set-with-p-c3dbfec"), failure: online ? t("a-technically-successful-fallback-may-still-re-fd63e80") : t("define-behavior-for-missing-entities-expired-p-0b1d420") },
   ];
   const feedback: SystemStep[] = [
-    { id: "log", title: "1. Prediction log", contract: "Record prediction ID, release, action, exposure, relevant feature metadata and fallback reason.", failure: "Missing IDs or unbounded payload logging can make outcome joins unreliable or retain unnecessary data." },
-    { id: "outcomes", title: "2. Mature outcomes", contract: "Join labels available by a declared cutoff. Report coverage and a cohort old enough for the label window.", failure: "Treating pending outcomes as negatives biases evaluation toward quickly completed cases." },
-    { id: "monitor", title: "3. Review & retrain", contract: "Inspect service, data and quality signals. A justified retraining trigger returns to the offline path with fresh gates.", failure: "Drift alone does not prove that retraining or promoting a candidate will help." },
+    { id: "log", title: t("1-prediction-log-18c1053"), contract: t("record-prediction-id-release-action-exposure-r-cf6eff3"), failure: t("missing-ids-or-unbounded-payload-logging-can-m-a0cd06d") },
+    { id: "outcomes", title: t("2-mature-outcomes-ffa03c8"), contract: t("join-labels-available-by-a-declared-cutoff-rep-fcd5ac6"), failure: t("treating-pending-outcomes-as-negatives-biases--81fc1ec") },
+    { id: "monitor", title: t("3-review-retrain-e53088a"), contract: t("inspect-service-data-and-quality-signals-a-jus-df2a47d"), failure: t("drift-alone-does-not-prove-that-retraining-or--8a30750") },
   ];
   const lanes = [
-    { title: "Offline · build the release", steps: OFFLINE_STEPS },
-    { title: online ? "Online · each eligible request" : "Batch · each scheduled run", steps: serving },
-    { title: "Feedback · observe and improve", steps: feedback },
+    { id: "offline", title: t("offline-build-the-release-7d9ac22"), steps: OFFLINE_STEPS },
+    { id: "serving", title: online ? t("online-each-eligible-request-466e36d") : t("batch-each-scheduled-run-45e6bc5"), steps: serving },
+    { id: "feedback", title: t("feedback-observe-and-improve-d04b168"), steps: feedback },
   ];
   const selected = [...OFFLINE_STEPS, ...serving, ...feedback].find((step) => step.id === selectedId)!;
 
   return (
     <div>
-      <h3 className="text-h3 mb-3">Trace a prediction system</h3>
-      <p className="text-small text-ink-muted mb-5">Choose a serving pattern, then select a component to inspect its contract and a failure to plan for. These are design choices for the delivery case.</p>
+      <h3 className="text-h3 mb-3">{t("trace-a-prediction-system-f91ad9e")}</h3>
+      <p className="text-small text-ink-muted mb-5">{t("choose-a-serving-pattern-then-select-a-compone-d123553")}</p>
       <label className="block mb-6">
-        <span className="field-label block mb-2">Serving pattern</span>
+        <span className="field-label block mb-2">{t("serving-pattern-4602df9")}</span>
         <select value={mode} onChange={(event) => setMode(event.target.value)} className="w-full min-h-11 border border-rule-strong bg-paper px-3">
-          <option value="online">Online · decide at request time</option>
-          <option value="batch">Batch · publish scores on a schedule</option>
+          <option value="online">{t("online-decide-at-request-time-30ffeb0")}</option>
+          <option value="batch">{t("batch-publish-scores-on-a-schedule-e13b8e5")}</option>
         </select>
       </label>
-      <div className="space-y-5" aria-label="Prediction system architecture">
+      <div className="space-y-5" aria-label={t("prediction-system-architecture-1e320c6")}>
         {lanes.map((lane) => (
-          <section key={lane.title}>
+          <section key={lane.id}>
             <h4 className="font-sans font-medium text-small mb-2">{lane.title}</h4>
             <ol className="grid sm:grid-cols-2 gap-2">
               {lane.steps.map((step) => (
@@ -65,17 +71,18 @@ export function SystemArchitectureExplorer() {
           </section>
         ))}
       </div>
-      <p className="text-small text-ink-muted my-5">Connections: the release package supplies serving; serving writes the prediction log; reviewed outcomes can trigger another training run. Numbers show order within each path.</p>
+      <p className="text-small text-ink-muted my-5">{t("connections-the-release-package-supplies-servi-006388f")}</p>
       <div id="system-component-detail" className="border-l-2 border-accent pl-4" aria-live="polite" aria-atomic="true">
         <h4 className="text-h3 mb-2">{selected.title}</h4>
-        <p className="text-small mb-3"><strong>Contract:</strong> {selected.contract}</p>
-        <p className="text-small"><strong>Failure to plan for:</strong> {selected.failure}</p>
+        <p className="text-small mb-3"><strong>{t("contract-a439039")}</strong> {selected.contract}</p>
+        <p className="text-small"><strong>{t("failure-to-plan-for-c3dc064")}</strong> {selected.failure}</p>
       </div>
     </div>
   );
 }
 
 export function SystemBudgetExplorer() {
+  const { t } = useTranslation(undefined, { keyPrefix: KEY_PREFIX });
   const [peak, setPeak] = useState(1000);
   const [concurrency, setConcurrency] = useState(4);
   const [serviceMs, setServiceMs] = useState(100);
@@ -90,16 +97,16 @@ export function SystemBudgetExplorer() {
 
   return (
     <div>
-      <h3 className="text-h3 mb-3">Plan serving capacity and an error budget</h3>
-      <p className="text-small text-ink-muted mb-5">A simplified arithmetic model. Average service demand and independent replica capacity do not predict queueing, burst behavior, p99 latency or shared-dependency limits.</p>
+      <h3 className="text-h3 mb-3">{t("plan-serving-capacity-and-an-error-budget-a981aac")}</h3>
+      <p className="text-small text-ink-muted mb-5">{t("a-simplified-arithmetic-model-average-service--70d520f")}</p>
       <div className="grid sm:grid-cols-2 gap-4">
         {[
-          { label: "Peak requests / second", value: peak, set: setPeak, values: [100, 1000, 5000, 10000] },
-          { label: "Concurrent slots / replica", value: concurrency, set: setConcurrency, values: [1, 2, 4, 8] },
-          { label: "Mean slot occupancy (ms)", value: serviceMs, set: setServiceMs, values: [10, 50, 100, 250] },
-          { label: "Target utilization (%)", value: utilization, set: setUtilization, values: [50, 70, 80, 90] },
+          { label: "peak-requests-second-2fc3a68", value: peak, set: setPeak, values: [100, 1000, 5000, 10000] },
+          { label: "concurrent-slots-replica-b9a6968", value: concurrency, set: setConcurrency, values: [1, 2, 4, 8] },
+          { label: "mean-slot-occupancy-ms-af6513a", value: serviceMs, set: setServiceMs, values: [10, 50, 100, 250] },
+          { label: "target-utilization-a1cbe3b", value: utilization, set: setUtilization, values: [50, 70, 80, 90] },
         ].map((field) => (
-          <label key={field.label}><span className="field-label block mb-2">{field.label}</span>
+          <label key={field.label}><span className="field-label block mb-2">{t(field.label)}</span>
             <select value={field.value} onChange={(event) => field.set(Number(event.target.value))} className="w-full min-h-11 border border-rule-strong bg-paper px-3">
               {field.values.map((value) => <option key={value} value={value}>{value.toLocaleString()}</option>)}
             </select>
@@ -107,19 +114,19 @@ export function SystemBudgetExplorer() {
         ))}
       </div>
       <dl className="grid sm:grid-cols-3 gap-4 my-6 tabular" aria-live="polite">
-        <div><dt className="field-label">Target requests / second / replica</dt><dd className="text-h2">{perReplica.toFixed(1)}</dd></div>
-        <div><dt className="field-label">Replicas for peak</dt><dd className="text-h2">{replicas}</dd></div>
-        <div><dt className="field-label">With one spare replica</dt><dd className="text-h2">{replicas + 1}</dd></div>
+        <div><dt className="field-label">{t("target-requests-second-replica-a72bf56")}</dt><dd className="text-h2">{perReplica.toFixed(1)}</dd></div>
+        <div><dt className="field-label">{t("replicas-for-peak-02c046f")}</dt><dd className="text-h2">{replicas}</dd></div>
+        <div><dt className="field-label">{t("with-one-spare-replica-38c8ff8")}</dt><dd className="text-h2">{replicas + 1}</dd></div>
       </dl>
-      <p className="text-small mb-6">Capacity = concurrent slots × 1,000 / mean occupancy in ms × target utilization. Round peak / capacity up to a whole replica. One spare covers one replica loss under these assumptions; it does not cover a zone or a shared dependency.</p>
-      <h4 className="text-h3 mb-3">Request-based reliability target</h4>
+      <p className="text-small mb-6">{t("capacity-concurrent-slots-1-000-mean-occupancy-77e1bea")}</p>
+      <h4 className="text-h3 mb-3">{t("request-based-reliability-target-a63350a")}</h4>
       <div className="grid sm:grid-cols-2 gap-4">
-        <label><span className="field-label block mb-2">Eligible requests in the window</span><select value={requests} onChange={(event) => setRequests(Number(event.target.value))} className="w-full min-h-11 border border-rule-strong bg-paper px-3">{[1_000_000, 5_000_000, 10_000_000].map((value) => <option key={value} value={value}>{value.toLocaleString()}</option>)}</select></label>
-        <label><span className="field-label block mb-2">Deadline-success SLO</span><select value={allowedPerMillion} onChange={(event) => setAllowedPerMillion(Number(event.target.value))} className="w-full min-h-11 border border-rule-strong bg-paper px-3">{[1000, 100, 10].map((value) => <option key={value} value={value}>{(100 - value / 10000).toFixed(3)}%</option>)}</select></label>
-        <label><span className="field-label block mb-2">Unsuccessful requests</span><select value={failures} onChange={(event) => setFailures(Number(event.target.value))} className="w-full min-h-11 border border-rule-strong bg-paper px-3">{[0, 10, 100, 300, 1500].map((value) => <option key={value} value={value}>{value.toLocaleString()}</option>)}</select></label>
+        <label><span className="field-label block mb-2">{t("eligible-requests-in-the-window-10c58f3")}</span><select value={requests} onChange={(event) => setRequests(Number(event.target.value))} className="w-full min-h-11 border border-rule-strong bg-paper px-3">{[1_000_000, 5_000_000, 10_000_000].map((value) => <option key={value} value={value}>{value.toLocaleString()}</option>)}</select></label>
+        <label><span className="field-label block mb-2">{t("deadline-success-slo-e0b2e43")}</span><select value={allowedPerMillion} onChange={(event) => setAllowedPerMillion(Number(event.target.value))} className="w-full min-h-11 border border-rule-strong bg-paper px-3">{[1000, 100, 10].map((value) => <option key={value} value={value}>{(100 - value / 10000).toFixed(3)}%</option>)}</select></label>
+        <label><span className="field-label block mb-2">{t("unsuccessful-requests-c46bd92")}</span><select value={failures} onChange={(event) => setFailures(Number(event.target.value))} className="w-full min-h-11 border border-rule-strong bg-paper px-3">{[0, 10, 100, 300, 1500].map((value) => <option key={value} value={value}>{value.toLocaleString()}</option>)}</select></label>
       </div>
-      <p className="text-small mt-5" aria-live="polite">Allowed: <strong>{allowed.toLocaleString()} unsuccessful requests</strong>. {remaining >= 0 ? <>Remaining: <strong>{remaining.toLocaleString()}</strong>.</> : <>Budget exceeded by <strong>{(-remaining).toLocaleString()}</strong>.</>} Consumed: <strong>{(failures / allowed * 100).toFixed(1)}%</strong>.</p>
-      <p className="text-small text-ink-muted mt-3">Choose the eligibility rules, deadline and window in your design. This example counts deadline failures; fallback rate and prediction quality need separate indicators. Request counts are not downtime estimates.</p>
+      <p className="text-small mt-5" aria-live="polite">{t("allowed-51d3649")} <strong>{allowed.toLocaleString()} {t("unsuccessful-requests-c46bd92").toLocaleLowerCase()}</strong>. {remaining >= 0 ? <>{t("remaining-30ad416")} <strong>{remaining.toLocaleString()}</strong>.</> : <>{t("budget-exceeded-by-a3a943e")} <strong>{(-remaining).toLocaleString()}</strong>.</>} {t("consumed-4ee9bb3")} <strong>{(failures / allowed * 100).toFixed(1)}%</strong>.</p>
+      <p className="text-small text-ink-muted mt-3">{t("choose-the-eligibility-rules-deadline-and-wind-a15bbe9")}</p>
     </div>
   );
 }
