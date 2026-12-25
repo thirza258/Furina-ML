@@ -3,6 +3,10 @@
 A path is a recommended order with a reason for each step. Specializations
 are optional bundles. Certifications record completion of platform
 requirements and explicitly are not accredited professional qualifications.
+
+Each certification lists its courses explicitly. Selecting them by level would
+silently add every new course at that level to an existing certification and
+take eligibility away from people who had already met its requirements.
 """
 
 from __future__ import annotations
@@ -188,6 +192,19 @@ SPECIALIZATIONS: list[dict] = [
         "description": "Simulation, numerical methods, reproducibility and research-grade inference.",
         "disclaimer": "Reproducing a result is necessary but not sufficient for establishing it; independent replication is stronger evidence.",
     },
+    {
+        "id": "machine-learning-engineering",
+        "name": "Machine Learning & AI Engineering",
+        "course_ids": [
+            "computer-vision",
+            "recommendation-systems",
+            "reinforcement-learning",
+            "graph-machine-learning",
+            "production-ml-engineering",
+        ],
+        "description": "Visual recognition, recommendation, sequential decision-making, graph learning and the engineering that keeps models reliable in production.",
+        "disclaimer": "A benchmark score does not certify a deployed system; evaluate on the population and conditions it will serve, and keep a person accountable for consequential automated decisions.",
+    },
 ]
 
 
@@ -196,6 +213,20 @@ CERTIFICATIONS: list[dict] = [
         "id": "fundamentals",
         "name": "Data Science Fundamentals",
         "level": "Fundamental",
+        "course_ids": [
+            "introduction-to-data-science",
+            "mathematics-for-data-science",
+            "probability-fundamentals",
+            "statistics-fundamentals",
+            "python-for-data-science",
+            "numpy-fundamentals",
+            "pandas-fundamentals",
+            "data-collection",
+            "sql-for-data-science",
+            "data-cleaning",
+            "data-visualization-fundamentals",
+            "introduction-to-eda",
+        ],
         "requirements": [
             "Complete all 12 fundamental courses and their lesson knowledge checks.",
             "Pass each course examination at 70% or above.",
@@ -209,6 +240,20 @@ CERTIFICATIONS: list[dict] = [
         "id": "intermediate",
         "name": "Intermediate Data Scientist",
         "level": "Intermediate",
+        "course_ids": [
+            "advanced-python-for-data-analysis",
+            "advanced-pandas",
+            "advanced-sql",
+            "statistical-inference",
+            "hypothesis-testing",
+            "advanced-eda",
+            "data-visualization-storytelling",
+            "feature-engineering",
+            "business-analytics",
+            "experimental-design",
+            "time-series-analysis",
+            "web-scraping",
+        ],
         "requirements": [
             "Complete all 12 intermediate courses and their checks.",
             "Pass each examination at 70% or above.",
@@ -222,8 +267,22 @@ CERTIFICATIONS: list[dict] = [
         "id": "advanced",
         "name": "Advanced Data Scientist",
         "level": "Advanced",
+        "course_ids": [
+            "advanced-statistical-modeling",
+            "bayesian-statistics",
+            "multivariate-statistics",
+            "causal-inference",
+            "advanced-time-series",
+            "survival-analysis",
+            "geospatial-data-science",
+            "text-analytics",
+            "network-analytics",
+            "advanced-visualization",
+            "data-mining-patterns",
+            "advanced-experimental-analysis",
+        ],
         "requirements": [
-            "Complete all 12 advanced courses and their checks.",
+            "Complete the 12 advanced data science courses this certificate lists (courses 25-36) and their checks.",
             "Pass each examination at 75% or above.",
             "Submit an advanced project that compares methods and reports uncertainty.",
             "Complete either the Causal Inference Lab or the Time-Series Lab.",
@@ -235,8 +294,24 @@ CERTIFICATIONS: list[dict] = [
         "id": "expert-research",
         "name": "Expert Data Science Research",
         "level": "Expert",
+        "course_ids": [
+            "statistical-learning-theory",
+            "advanced-bayesian-computation",
+            "causal-inference-advanced",
+            "nonparametric-statistics",
+            "high-dimensional-statistics",
+            "advanced-econometrics",
+            "probabilistic-graphical-models",
+            "advanced-optimization",
+            "distributed-data-processing",
+            "streaming-data-science",
+            "data-engineering-for-scientists",
+            "scientific-computing",
+            "prescriptive-analytics",
+            "research-methods",
+        ],
         "requirements": [
-            "Complete all 14 expert courses and their checks.",
+            "Complete the 14 expert data science courses this certificate lists (courses 37-50) and their checks.",
             "Pass each examination at 80% or above.",
             "Reproduce a published analytical result in the Research Reproduction Lab.",
             "Submit an independent research project with code, environment record and a limitations section.",

@@ -1,6 +1,8 @@
 """The Data Science Academy catalogue.
 
-Course specs are split by level so content review stays manageable. The
+Course specs are split by level so content review stays manageable; courses
+51-55 (computer vision, recommendation, reinforcement learning, graph learning
+and production ML engineering) live together in ``specs_ai_systems``. The
 builder validates lesson counts and numbering at import time: a malformed
 catalogue fails loudly rather than shipping a course with missing lessons.
 """
@@ -20,6 +22,7 @@ from datascience.academy.paths import (
     specialization_catalogue,
 )
 from datascience.academy.specs_advanced import SPECS as ADVANCED_SPECS
+from datascience.academy.specs_ai_systems import SPECS as AI_SYSTEMS_SPECS
 from datascience.academy.specs_expert import SPECS as EXPERT_SPECS
 from datascience.academy.specs_fundamental_a import SPECS as FUNDAMENTAL_A_SPECS
 from datascience.academy.specs_fundamental_b import SPECS as FUNDAMENTAL_B_SPECS
@@ -38,6 +41,7 @@ COURSES: list[dict] = build_catalogue(
         *INTERMEDIATE_D_SPECS,
         *ADVANCED_SPECS,
         *EXPERT_SPECS,
+        *AI_SYSTEMS_SPECS,
     ]
 )
 
@@ -66,6 +70,7 @@ def course_summary(course: dict) -> dict:
         "lesson_count": course["lesson_count"],
         "estimated_minutes": course["estimated_minutes"],
         "has_capstone": bool(course.get("capstone")),
+        "has_from_scratch": bool(course.get("from_scratch")),
         "notebook": course["notebook"],
         "ethical_note": course.get("ethical_note"),
     }
@@ -92,7 +97,7 @@ def course_detail(course: dict, *, include_exam_answers: bool = False) -> dict:
     ]
     exam["question_count"] = len(exam["questions"])
     return {**course_summary(course), **{key: course[key] for key in (
-        "lessons", "assessment", "capstone", "references", "exam"
+        "lessons", "assessment", "capstone", "references", "exam", "from_scratch"
     )}, "exam": exam}
 
 

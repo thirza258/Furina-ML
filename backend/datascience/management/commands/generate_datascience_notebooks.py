@@ -5,6 +5,11 @@ guided exercises with passing checks, a challenge and a summary. They are
 regenerated from the catalogue so a course cannot link to a missing notebook.
 Run ``python manage.py generate_datascience_notebooks`` after editing course
 content.
+
+A course whose spec sets ``notebook_authored`` has a hand-written notebook in
+which learners implement the course's algorithms, and a course with a
+``from_scratch`` build has a hand-written build notebook. The command never
+overwrites either; it only checks that the files exist.
 """
 
 from __future__ import annotations
@@ -13,7 +18,7 @@ import json
 from pathlib import Path
 
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from datascience.academy import COURSES, LABS
 
@@ -233,7 +238,19 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         notebooks_root = Path(settings.BASE_DIR).parent / "notebooks"
         planned = []
+        authored = [course for course in COURSES if course.get("notebook_authored")]
+        hand_written = [course["notebook"]["path"] for course in authored] + [
+            course["from_scratch"]["notebook"]["path"] for course in COURSES if course.get("from_scratch")
+        ]
+        missing = [path for path in hand_written if not (notebooks_root / path).is_file()]
+        if missing:
+            raise CommandError(
+                "These courses declare a hand-written notebook that does not exist: "
+                + ", ".join(missing)
+            )
         for course in COURSES:
+            if course.get("notebook_authored"):
+                continue
             path = notebooks_root / course["notebook"]["path"]
             planned.append((path, course_notebook(course)))
         for lab in LABS:
@@ -247,6 +264,7 @@ class Command(BaseCommand):
             path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         self.stdout.write(
             self.style.SUCCESS(
-                f"Wrote {len(COURSES)} course notebooks and {len(LABS)} lab notebooks under {notebooks_root}."
+                f"Wrote {len(COURSES) - len(authored)} course notebooks and {len(LABS)} lab notebooks "
+                f"under {notebooks_root}; left {len(authored)} hand-written course notebooks unchanged."
             )
         )

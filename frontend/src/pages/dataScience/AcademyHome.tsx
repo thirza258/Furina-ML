@@ -44,8 +44,8 @@ export default function AcademyHome() {
   const [loading, setLoading] = useState(true);
 
   usePageSeo({
-    title: "Data Science Academy — 50 courses, four levels | Furina ML",
-    description: "A complete data science curriculum from first definitions to research-grade methods: 50 courses, 558 lessons, learning paths, labs, examinations and capstones.",
+    title: "Data Science Academy — 55 courses, four levels | Furina ML",
+    description: "A complete data science and machine learning curriculum from first definitions to research-grade methods: 55 courses, 618 lessons, learning paths, labs, examinations and capstones.",
     path: "/app/datascience/academy",
   });
 
@@ -117,7 +117,7 @@ export default function AcademyHome() {
             <label className="block"><span className="field-label mb-1 block">Level</span><select value={level} onChange={(event) => setLevel(event.target.value)} className="w-full min-h-11 border border-rule-strong bg-paper-raised px-2 text-small"><option value="">All levels</option>{Object.keys(LEVEL_LABEL).map((entry) => <option key={entry} value={entry}>{LEVEL_LABEL[entry]}</option>)}</select></label>
             <label className="block"><span className="field-label mb-1 block">Track</span><select value={track} onChange={(event) => setTrack(event.target.value)} className="w-full min-h-11 border border-rule-strong bg-paper-raised px-2 text-small"><option value="">All tracks</option>{(catalogue?.tracks ?? []).map((entry) => <option key={entry}>{entry}</option>)}</select></label>
           </section>
-          <p className="text-small text-ink-muted mb-4" role="status">{courses.length} of {catalogue?.course_count ?? 50} courses shown.</p>
+          <p className="text-small text-ink-muted mb-4" role="status">{courses.length} of {catalogue?.course_count ?? 55} courses shown.</p>
           {loading && <p className="text-small text-ink-muted" role="status">Loading the Academy…</p>}
           <div className="grid lg:grid-cols-2 gap-x-8 gap-y-8">
             {courses.map((course) => (
@@ -125,7 +125,7 @@ export default function AcademyHome() {
                 <p className="field-label mb-1">{course.number} · {course.track} · {course.level_label}</p>
                 <h2 className="text-h2 mb-2"><Link to={`/app/datascience/academy/courses/${course.id}`} className="text-ink no-underline">{course.title}</Link></h2>
                 <p className="text-small mb-3">{course.description}</p>
-                <p className="text-caption text-ink-muted mb-3">{course.lesson_count} lessons · about {Math.round(course.estimated_minutes / 60)}h · {course.has_capstone ? "capstone" : "course examination"}</p>
+                <p className="text-caption text-ink-muted mb-3">{course.lesson_count} lessons · about {Math.round(course.estimated_minutes / 60)}h · {course.has_capstone ? "capstone" : "course examination"}{course.has_from_scratch ? " · build it from scratch" : ""}</p>
                 <ul className="list-disc pl-5 text-small space-y-1 mb-4">{course.outcomes.slice(0, 3).map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
                 <div className="mt-auto flex flex-wrap gap-2"><Link to={`/app/datascience/academy/courses/${course.id}`} className="btn btn-primary">Open course</Link><Link to={`/app/datascience/academy/courses/${course.id}`} className="btn btn-secondary">Syllabus</Link></div>
               </article>

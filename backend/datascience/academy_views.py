@@ -413,8 +413,7 @@ class CertificationStatusView(DataScienceAPIView):
         )
         if certification is None:
             return _bad("That certification does not exist.", status.HTTP_404_NOT_FOUND)
-        level = certification["level"]
-        courses = [course for course in academy.COURSES if course["level"] == level]
+        courses = [academy.COURSES_BY_ID[course_id] for course_id in certification["course_ids"]]
         course_rows = [course_progress(request.user, course) for course in courses]
         lab_ids, required_labs = _CERT_LABS.get(cert_id, ([], 0))
         lab_rows = []

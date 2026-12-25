@@ -167,7 +167,7 @@ export default function DataScienceDashboard() {
               <p className="text-small text-ink-muted max-w-measure">Fifty courses from first definitions to research-grade methods, each with knowledge checks, a notebook and an examination. Four learning paths and ten practical labs connect them.</p>
             </div>
             <button type="button" className="btn btn-secondary" onClick={() => { void refreshProjects(); void load(); }}>Refresh overview</button>
-            <Link to="/app/datascience/academy" className="btn btn-primary">Browse 50 courses</Link>
+            <Link to="/app/datascience/academy" className="btn btn-primary">Browse 55 courses</Link>
           </section>
         </>
       )}

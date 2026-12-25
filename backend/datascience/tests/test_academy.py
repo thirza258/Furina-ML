@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
+import json
 from pathlib import Path
 
 from django.conf import settings
@@ -14,14 +17,65 @@ from datascience import academy
 
 
 class AcademyCatalogueTests(SimpleTestCase):
-    def test_fifty_courses_and_expected_levels(self):
-        self.assertEqual(len(academy.COURSES), 50)
-        self.assertEqual(sum(course["lesson_count"] for course in academy.COURSES), 558)
+    def test_fifty_five_courses_and_expected_levels(self):
+        self.assertEqual(len(academy.COURSES), 55)
+        self.assertEqual(sum(course["lesson_count"] for course in academy.COURSES), 618)
         counts = {level: 0 for level in academy.LEVELS}
         for course in academy.COURSES:
             counts[course["level"]] += 1
-        self.assertEqual(counts, {"Fundamental": 12, "Intermediate": 12, "Advanced": 12, "Expert": 14})
+        self.assertEqual(counts, {"Fundamental": 12, "Intermediate": 12, "Advanced": 16, "Expert": 15})
         self.assertEqual(academy.find_course("numpy-fundamentals")["lesson_count"], 8)
+
+    def test_machine_learning_expansion_courses(self):
+        expansion = [
+            "computer-vision",
+            "recommendation-systems",
+            "reinforcement-learning",
+            "graph-machine-learning",
+            "production-ml-engineering",
+        ]
+        self.assertEqual([course["id"] for course in academy.COURSES[50:]], expansion)
+        for course_id in expansion:
+            course = academy.find_course(course_id)
+            self.assertIn(course["level"], {"Advanced", "Expert"})
+            self.assertTrue(course["assessment"]["requires_capstone"])
+            self.assertTrue(course["capstone"]["deliverables"])
+            self.assertTrue(course["capstone"]["rubric"])
+            self.assertTrue(course["ethical_note"])
+            self.assertTrue(course["notebook_authored"])
+            for lesson in course["lessons"]:
+                # Quiz options show definitions in full, so none may be cut short.
+                self.assertFalse(any(option.endswith("…") for option in lesson["quiz"]["options"]), lesson["id"])
+        specialization = next(
+            entry for entry in academy.SPECIALIZATIONS if entry["id"] == "machine-learning-engineering"
+        )
+        self.assertEqual(specialization["course_ids"], expansion)
+
+    def test_quiz_text_keeps_acronyms_and_names(self):
+        questions = {
+            lesson["title"]: lesson["quiz"]["question"]
+            for course in academy.COURSES
+            for lesson in course["lessons"]
+        }
+        self.assertEqual(questions["VC dimension"], "Which statement best describes VC dimension?")
+        self.assertEqual(questions["Q-learning and SARSA"], "Which statement best describes Q-learning and SARSA?")
+        self.assertEqual(questions["Markov decision processes"], "Which statement best describes Markov decision processes?")
+        self.assertEqual(questions["Residual networks"], "Which statement best describes residual networks?")
+
+    def test_certifications_keep_their_original_courses(self):
+        # Certifications list their courses, so adding a course at a level does
+        # not change what an existing certification requires.
+        expected = {"fundamentals": 12, "intermediate": 12, "advanced": 12, "expert-research": 14}
+        by_id = {entry["id"]: entry for entry in academy.CERTIFICATIONS}
+        for cert_id, size in expected.items():
+            certification = by_id[cert_id]
+            self.assertEqual(len(certification["course_ids"]), size)
+            self.assertEqual(len(set(certification["course_ids"])), size)
+            for course_id in certification["course_ids"]:
+                self.assertEqual(academy.find_course(course_id)["level"], certification["level"])
+        advanced = set(by_id["advanced"]["course_ids"])
+        self.assertNotIn("computer-vision", advanced)
+        self.assertNotIn("graph-machine-learning", set(by_id["expert-research"]["course_ids"]))
 
     def test_every_lesson_has_a_meaningful_check(self):
         for course in academy.COURSES:
@@ -72,6 +126,71 @@ class AcademyCatalogueTests(SimpleTestCase):
         for lab in academy.LABS:
             self.assertTrue((root / lab["starter_notebook"]).is_file(), lab["starter_notebook"])
 
+    def test_hand_written_notebooks_have_exercises(self):
+        root = Path(settings.BASE_DIR).parent / "notebooks"
+        authored = [course for course in academy.COURSES if course["notebook_authored"]]
+        self.assertEqual(len(authored), 5)
+        paths = [(course["id"], course["notebook"]["path"]) for course in authored] + [
+            (course["id"], course["from_scratch"]["notebook"]["path"])
+            for course in academy.COURSES if course["from_scratch"]
+        ]
+        self.assertEqual(len(paths), 10)
+        for course_id, path in paths:
+            notebook = json.loads((root / path).read_text(encoding="utf-8"))
+            self.assertEqual(notebook["metadata"]["furina"]["course"], course_id)
+            self.assertLessEqual(notebook["metadata"]["furina"]["tier"], 2, path)
+            sources = ["".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code"]
+            stubs = [source for source in sources if "raise NotImplementedError" in source]
+            references = [
+                cell for cell in notebook["cells"]
+                if "reference" in cell.get("metadata", {}).get("tags", [])
+            ]
+            self.assertGreaterEqual(len(stubs), 5, path)
+            self.assertEqual(len(stubs), len(references), path)
+            self.assertTrue(all(not cell.get("outputs") for cell in notebook["cells"] if cell["cell_type"] == "code"))
+
+    def test_machine_learning_courses_are_detailed(self):
+        generic_example = "Take a small, real table"
+        for course in academy.COURSES[50:]:
+            with self.subTest(course=course["id"]):
+                lessons = course["lessons"]
+                self.assertEqual(len(lessons), 12)
+                for lesson in lessons:
+                    titles = [section["title"] for section in lesson["sections"]]
+                    self.assertEqual(titles[0], "What it is")
+                    self.assertEqual(titles[-2:], ["How it is used", "Common mistake"])
+                    self.assertGreaterEqual(len(titles), 5, lesson["id"])     # at least 3 teaching sections
+                    self.assertFalse(lesson["example"]["body"].startswith(generic_example), lesson["id"])
+                    self.assertEqual(len(lesson["objectives"]), 3, lesson["id"])
+                    self.assertTrue(3 <= len(lesson["practice"]) <= 4, lesson["id"])
+                self.assertGreaterEqual(sum(1 for lesson in lessons if lesson["code"]), 8)
+                self.assertGreaterEqual(sum(1 for lesson in lessons if lesson["build_step"]), 6)
+                self.assertTrue(course["notebook"].get("description"))
+                build = course["from_scratch"]
+                self.assertEqual(build["notebook"]["path"], f"{course['id']}/build_from_scratch.ipynb")
+                self.assertTrue(6 <= len(build["steps"]) <= 10)
+                self.assertGreaterEqual(build["estimated_minutes"], 90)
+                self.assertEqual([step["number"] for step in build["steps"]], list(range(1, len(build["steps"]) + 1)))
+                for lesson in lessons:
+                    if lesson["build_step"]:
+                        step = build["steps"][lesson["build_step"]["number"] - 1]
+                        self.assertEqual(lesson["build_step"]["title"], step["title"])
+        for course in academy.COURSES[:50]:
+            self.assertIsNone(course["from_scratch"])
+            self.assertTrue(all(lesson["code"] is None for lesson in course["lessons"]))
+
+    def test_lesson_code_snippets_run(self):
+        # Every snippet a lesson shows must run as printed and say something.
+        for course in academy.COURSES:
+            for lesson in course["lessons"]:
+                if not lesson["code"]:
+                    continue
+                with self.subTest(course=course["id"], lesson=lesson["id"]):
+                    output = io.StringIO()
+                    with contextlib.redirect_stdout(output):
+                        exec(compile(lesson["code"]["source"], f"<{course['id']}/{lesson['id']}>", "exec"), {"__name__": "__snippet__"})
+                    self.assertTrue(output.getvalue().strip())
+
     def test_grading_is_exact_and_explains_each_question(self):
         course = academy.COURSES[0]
         answers = [question["correct_index"] for question in course["exam"]["questions"]]
@@ -102,8 +221,8 @@ class AcademyApiTests(TestCase):
         response = self.client.get("/api/datascience/academy/")
         self.assertEqual(response.status_code, 200, response.content)
         payload = response.json()
-        self.assertEqual(payload["course_count"], 50)
-        self.assertEqual(payload["lesson_count"], 558)
+        self.assertEqual(payload["course_count"], 55)
+        self.assertEqual(payload["lesson_count"], 618)
         self.assertIn("Expert", payload["levels"])
 
     def test_course_list_filters(self):
@@ -112,6 +231,19 @@ class AcademyApiTests(TestCase):
         payload = response.json()
         self.assertGreaterEqual(payload["count"], 1)
         self.assertTrue(all(course["level"] == "Expert" for course in payload["results"]))
+
+    def test_detailed_course_exposes_build_and_code(self):
+        response = self.client.get("/api/datascience/academy/courses/computer-vision/")
+        self.assertEqual(response.status_code, 200, response.content)
+        course = response.json()
+        self.assertTrue(course["has_from_scratch"])
+        self.assertTrue(course["from_scratch"]["steps"])
+        lesson = next(lesson for lesson in course["lessons"] if lesson["code"])
+        payload = self.client.get(
+            f"/api/datascience/academy/courses/computer-vision/lessons/{lesson['id']}/"
+        ).json()
+        self.assertEqual(payload["lesson"]["code"], lesson["code"])
+        self.assertIn("build_step", payload["lesson"])
 
     def test_course_and_lesson_shape(self):
         response = self.client.get(f"/api/datascience/academy/courses/{self.course_id}/")
@@ -205,6 +337,6 @@ class AcademyApiTests(TestCase):
         self.assertEqual(len(paths), 4)
         self.assertTrue(all(path["courses"] for path in paths))
         specializations = self.client.get("/api/datascience/academy/specializations/").json()["results"]
-        self.assertEqual(len(specializations), 6)
+        self.assertEqual(len(specializations), 7)
         for specialization in specializations:
             self.assertTrue(specialization["disclaimer"])

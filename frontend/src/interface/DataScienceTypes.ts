@@ -645,6 +645,13 @@ export interface DsPythonLabStatus {
 /* ------------------------------------------------------------------ */
 /* Academy                                                            */
 /* ------------------------------------------------------------------ */
+/** A notebook a course or lesson links to; `description` is set for hand-written notebooks. */
+export interface DsNotebookRef {
+  path: string;
+  title: string;
+  description?: string;
+}
+
 export interface DsCourseSummary {
   id: string;
   number: number;
@@ -659,8 +666,42 @@ export interface DsCourseSummary {
   lesson_count: number;
   estimated_minutes: number;
   has_capstone: boolean;
-  notebook: { path: string; title: string };
+  /** True when the course has a guided "Build it from scratch" project. */
+  has_from_scratch?: boolean;
+  notebook: DsNotebookRef;
   ethical_note?: string | null;
+}
+
+/** A short runnable snippet shown in a detailed lesson. */
+export interface DsLessonCode {
+  title: string;
+  source: string;
+  explanation: string;
+}
+
+/** The from-scratch build step a detailed lesson prepares for. */
+export interface DsBuildStepRef {
+  number: number;
+  title: string;
+  notebook: DsNotebookRef;
+}
+
+export interface DsFromScratchStep {
+  number: number;
+  title: string;
+  goal: string;
+  you_write: string[];
+  check: string;
+}
+
+/** A course's guided build of its core system, in a hand-written notebook. */
+export interface DsFromScratch {
+  title: string;
+  summary: string;
+  notebook: DsNotebookRef;
+  steps: DsFromScratchStep[];
+  outcome: string;
+  estimated_minutes: number | null;
 }
 
 export interface DsLesson {
@@ -672,8 +713,10 @@ export interface DsLesson {
   sections: { title: string; body: string }[];
   example: { title: string; body: string };
   practice: string[];
-  notebook: { path: string; title: string };
+  notebook: DsNotebookRef;
   references: { title: string; url: string }[];
+  code: DsLessonCode | null;
+  build_step: DsBuildStepRef | null;
   quiz: {
     question: string;
     options: string[];
@@ -693,6 +736,7 @@ export interface DsExamQuestion {
 
 export interface DsCourseDetail extends DsCourseSummary {
   lessons: DsLesson[];
+  from_scratch: DsFromScratch | null;
   assessment: {
     components: string[];
     pass_mark: number;
@@ -757,6 +801,8 @@ export interface DsCertification {
   id: string;
   name: string;
   level: DsLevel;
+  /** The courses this certificate requires, fixed so new courses never change it. */
+  course_ids: string[];
   requirements: string[];
   assessment: string;
   disclaimer: string;

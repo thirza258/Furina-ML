@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import AcademyNav from "../../components/dataScience/AcademyNav";
 import AcademyNotebookLinks from "../../components/dataScience/AcademyNotebookLinks";
+import RichText from "../../components/dataScience/RichText";
 import WorkspaceFrame, { DsNotice, JsonBlock } from "../../components/dataScience/WorkspaceFrame";
 import { useAuth } from "../../context/authContext";
 import { useAcademyProgress } from "../../hooks/useAcademyProgress";
@@ -115,6 +116,7 @@ export default function AcademyCourse() {
               {session?.authenticated ? (
                 <button type="button" className="btn btn-secondary" onClick={() => void enroll()} disabled={busy || Boolean(enrollment)}>{enrollment ? "Enrolled" : busy ? "Enrolling…" : "Enrol in this course"}</button>
               ) : <Link to={`/login?next=/app/datascience/academy/courses/${course.id}`} className="btn btn-secondary">Sign in to save progress</Link>}
+              {course.from_scratch && <a href="#from-scratch" className="btn btn-secondary">Build it from scratch</a>}
               {course.capstone && <a href="#capstone" className="btn btn-secondary">Capstone</a>}
               <a href="#exam" className="btn btn-secondary">Final examination</a>
             </div>
@@ -156,7 +158,44 @@ export default function AcademyCourse() {
             <p className="text-caption text-ink-muted mt-2">Pass mark {Math.round(course.assessment.pass_mark * 100)}% on the examination. {course.assessment.notes.join(" ")}</p>
           </section>
 
-          <AcademyNotebookLinks path={course.notebook.path} title={course.notebook.title} />
+          <AcademyNotebookLinks path={course.notebook.path} title={course.notebook.title} description={course.notebook.description} />
+
+          {course.from_scratch && (
+            <section id="from-scratch" className="border-t border-rule pt-4 mb-8" aria-labelledby="from-scratch-title">
+              <h2 id="from-scratch-title" className="panel-title">Build it from scratch</h2>
+              <p className="text-h3 mb-2">{course.from_scratch.title}</p>
+              <div className="text-small max-w-measure"><RichText text={course.from_scratch.summary} /></div>
+              {course.from_scratch.estimated_minutes && (
+                <p className="text-caption text-ink-muted mt-2">About {Math.round(course.from_scratch.estimated_minutes / 60)}h of guided building, in addition to the lessons.</p>
+              )}
+              <ol className="mt-5 space-y-5">
+                {course.from_scratch.steps.map((step) => {
+                  const lessons = course.lessons.filter((lesson) => lesson.build_step?.number === step.number);
+                  return (
+                    <li key={step.number} className="border-l-2 border-rule pl-4">
+                      <h3 className="text-h3 mb-1">Step {step.number} · {step.title}</h3>
+                      <p className="text-small mb-2 max-w-measure">{step.goal}</p>
+                      <p className="field-label">You write</p>
+                      <ul className="list-disc pl-5 text-small font-mono space-y-0.5 mb-2">{step.you_write.map((item) => <li key={item}>{item}</li>)}</ul>
+                      <p className="text-small max-w-measure"><span className="field-label">Checkpoint</span> {step.check}</p>
+                      {lessons.length > 0 && (
+                        <p className="text-caption text-ink-muted mt-1">
+                          Prepared by: {lessons.map((lesson, index) => <span key={lesson.id}>{index > 0 && ", "}<Link to={`/app/datascience/academy/courses/${course.id}/${lesson.id}`}>{lesson.title}</Link></span>)}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+              <p className="text-small mt-5 max-w-measure"><strong>What you will have built:</strong> {course.from_scratch.outcome}</p>
+              <AcademyNotebookLinks
+                path={course.from_scratch.notebook.path}
+                title={course.from_scratch.notebook.title}
+                description={course.from_scratch.notebook.description}
+                heading="Build notebook"
+              />
+            </section>
+          )}
 
           {course.capstone && (
             <section id="capstone" className="border-t border-rule pt-4 mb-8">

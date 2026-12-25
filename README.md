@@ -173,13 +173,19 @@ page comes from a model that was fitted on the data you uploaded.
 - **Experiments**: every analysis run stores its configuration, dataset
   version, seed, library versions and actual result; compare approaches without
   inventing a number.
-- **Data Science Academy**: 50 courses and 558 lessons across Fundamental,
-  Intermediate, Advanced and Expert levels; explicit prerequisites; a knowledge
-  check in every lesson; course examinations graded on the server; capstones;
-  four learning paths; six specializations; ten practical labs; and four
-  completion certificates that are never awarded for opening a page. One
-  executable starter notebook is generated per course and per lab, using the
-  existing JupyterLite/JupyterHub/Colab/download paths.
+- **Data Science Academy**: 55 courses and 618 lessons across Fundamental,
+  Intermediate, Advanced and Expert levels, including computer vision,
+  recommendation systems, reinforcement learning, graph neural networks and
+  production ML engineering; explicit prerequisites; a knowledge check in every
+  lesson; course examinations graded on the server; capstones; four learning
+  paths; seven specializations; ten practical labs; and four completion
+  certificates that are never awarded for opening a page. Every course and lab
+  has an executable notebook, using the existing
+  JupyterLite/JupyterHub/Colab/download paths. The five machine learning
+  courses have detailed lessons with runnable code and a "Build it from
+  scratch" project in which learners implement a CNN, a recommendation engine,
+  a reinforcement-learning environment and agents, a graph neural network and
+  an ML serving engine themselves.
 - **Optional assistant**: the assistant sees column metadata and executed
   summary results, never dataset rows. It must not invent results or present
   correlation as causation.

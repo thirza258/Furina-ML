@@ -15,7 +15,11 @@ A lesson points at its notebook with `notebook: { path, title }` in
 Data Science Academy notebooks are generated from the backend catalogue by
 `python manage.py generate_datascience_notebooks` (from `backend/`). They keep
 the same one-folder-per-course layout as the ML courses, so the checker,
-JupyterLite, JupyterHub and the desktop Academy all open them unchanged.
+JupyterLite, JupyterHub and the desktop Academy all open them unchanged. A
+course whose spec sets `notebook_authored` (courses 51-55) has a hand-written
+notebook that follows the rules below, and those courses also have a
+hand-written `build_from_scratch.ipynb`, their "Build it from scratch" project;
+the command never overwrites either.
 
 ## Rules every notebook follows
 

@@ -96,6 +96,11 @@ DATA_SCIENCE_COURSES = (
     ("scientific-computing", "DS48 · Scientific Computing"),
     ("prescriptive-analytics", "DS49 · Predictive & Prescriptive Analytics"),
     ("research-methods", "DS50 · Research Methods & Reproducibility"),
+    ("computer-vision", "DS51 · Computer Vision & Deep Visual Learning"),
+    ("recommendation-systems", "DS52 · Recommendation Systems"),
+    ("reinforcement-learning", "DS53 · Reinforcement Learning & Decision Intelligence"),
+    ("graph-machine-learning", "DS54 · Graph Machine Learning & GNNs"),
+    ("production-ml-engineering", "DS55 · Production ML Engineering & MLOps"),
 )
 
 START_TIMEOUT_SECONDS = 180

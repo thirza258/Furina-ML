@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import AcademyNav from "../../components/dataScience/AcademyNav";
 import AcademyNotebookLinks from "../../components/dataScience/AcademyNotebookLinks";
+import RichText from "../../components/dataScience/RichText";
 import WorkspaceFrame, { DsNotice } from "../../components/dataScience/WorkspaceFrame";
 import { useAcademyProgress } from "../../hooks/useAcademyProgress";
 import { usePageSeo } from "../../hooks/usePageSeo";
@@ -91,21 +92,40 @@ export default function AcademyLessonPage() {
             {lesson.sections.map((section) => (
               <section key={section.title} className="mb-6">
                 <h2 className="panel-title">{section.title}</h2>
-                <p className="text-body">{section.body}</p>
+                <div className="text-body max-w-measure"><RichText text={section.body} /></div>
               </section>
             ))}
 
             <section className="callout my-6">
               <h2 className="text-h3 mb-2">{lesson.example.title}</h2>
-              <p className="text-small">{lesson.example.body}</p>
+              <div className="text-small"><RichText text={lesson.example.body} /></div>
             </section>
+
+            {lesson.code && (
+              <section className="my-6" aria-label="Code walkthrough">
+                <h2 className="panel-title">{lesson.code.title}</h2>
+                <pre className="bg-paper-sunken border border-rule p-4 text-small overflow-x-auto" tabIndex={0}><code>{lesson.code.source}</code></pre>
+                <div className="text-small text-ink-muted mt-3 max-w-measure"><RichText text={lesson.code.explanation} /></div>
+              </section>
+            )}
+
+            {lesson.build_step && (
+              <section className="border-l-2 border-accent pl-4 my-6" aria-label="Build it from scratch">
+                <p className="field-label mb-1">Build it from scratch · step {lesson.build_step.number}</p>
+                <p className="text-small">
+                  This lesson prepares step {lesson.build_step.number} of the course build, <strong>{lesson.build_step.title}</strong>.{" "}
+                  <Link to={`/app/datascience/academy/courses/${courseId}#from-scratch`}>See every step of the build</Link>, or open{" "}
+                  <a href={`/notebooks/notebooks/index.html?path=${encodeURIComponent(lesson.build_step.notebook.path)}`} target="_blank" rel="noopener">the build notebook<span className="sr-only"> (opens in a new tab)</span></a>.
+                </p>
+              </section>
+            )}
 
             <section className="mb-6">
               <h2 className="panel-title">Practice</h2>
               <ol className="list-decimal pl-5 text-small space-y-2">{lesson.practice.map((item) => <li key={item}>{item}</li>)}</ol>
             </section>
 
-            <AcademyNotebookLinks path={lesson.notebook.path} title={lesson.notebook.title} />
+            <AcademyNotebookLinks path={lesson.notebook.path} title={lesson.notebook.title} description={lesson.notebook.description} />
 
             <section className="callout my-8" aria-label="Knowledge check">
               <h2 className="text-h3 mb-2">Check your understanding</h2>

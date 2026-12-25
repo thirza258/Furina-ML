@@ -23,7 +23,7 @@ Educational ML Platform (Django REST Framework + React TypeScript Vite + Docker 
     jobs, model registry, deployments, monitoring. See `docs/lifecycle.md`.
   - `datascience/`: The Data Science Studio and Academy — projects, immutable
     dataset versions, profiling, EDA, statistics, wrangling, visualization,
-    reports, Python Lab, jobs and the 50-course Academy. See `docs/datascience.md`.
+    reports, Python Lab, jobs and the 55-course Academy. See `docs/datascience.md`.
   - `furinaml_settings/`: Django settings, ASGI/WSGI configuration.
 - `desktop/`: Native PyQt6 desktop platform. `app/execution/` holds the local and
   remote execution providers; `app/local/` wraps shared `core.ml`; `app/ui/`
