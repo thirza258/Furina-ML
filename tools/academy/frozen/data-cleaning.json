@@ -10,7 +10,7 @@
   ],
   [
    "Missingness mechanisms",
-   "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to observed values, unobserved values or neither.",
+   "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to neither observed nor missing values, to observed values only, or to the missing values themselves.",
    "Checking whether missing income differs by age group separates a random gap from a mechanism that can bias estimates.",
    "Dropping every incomplete row under MNAR can bias the remaining sample toward the values that are easier to observe."
   ],
@@ -18,7 +18,7 @@
    "Duplicate records",
    "Duplicate records are rows that refer to the same real entity, which may be exact copies or near-matches differing in spelling or spacing.",
    "Fuzzy matching on normalised names and dates identifies duplicates that an exact row comparison misses.",
-   "Calling drop_duplicates() without defining the entity and key keeps whichever copy appears first, even when it is the stale one."
+   "Calling drop_duplicates(subset=...) on a key with the default keep='first' keeps whichever copy appears first, even when it is the stale one."
   ],
   [
    "Type conversion",
@@ -29,7 +29,7 @@
   [
    "Text normalisation",
    "Text normalisation applies consistent case, whitespace, punctuation and encoding rules so that equivalent strings compare equal.",
-   "Trimmed and case-folded country names collapse variants such as 'usa', 'USA' and 'United States' into one category.",
+   "Trimmed and case-folded country names collapse variants such as 'usa', ' USA' and 'Usa' into one category, and an alias table then maps 'United States' to the same code.",
    "Stripping all punctuation from identifiers merges distinct codes and destroys information that was meaningful."
   ],
   [
@@ -69,7 +69,7 @@
    "options": [
     "Duplicate records are rows that refer to the same real entity, which may be exact copies or near-matches differing in spelling or spacing.",
     "Profiling summarises a dataset's shape, types, ranges, distinct values and missingness before any transformation.",
-    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to observed values, unobserved values or neither."
+    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to neither observed nor missing values, to observed values only, or to the missing values themselves."
    ],
    "correct_index": 1,
    "question": "Which statement best describes profiling before cleaning?"
@@ -77,7 +77,7 @@
   {
    "id": "missingness-mechanisms",
    "options": [
-    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to observed values, unobserved values or neither.",
+    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to neither observed nor missing values, to observed values only, or to the missing values themselves.",
     "Type conversion parses stored text into the type the values represent, such as integer, float, date or category.",
     "Duplicate records are rows that refer to the same real entity, which may be exact copies or near-matches differing in spelling or spacing."
    ],
@@ -157,7 +157,7 @@
   {
    "id": "validating-the-cleaned-data",
    "options": [
-    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to observed values, unobserved values or neither.",
+    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to neither observed nor missing values, to observed values only, or to the missing values themselves.",
     "Profiling summarises a dataset's shape, types, ranges, distinct values and missingness before any transformation.",
     "Validation checks the cleaned data against explicit constraints such as types, ranges, uniqueness and referential consistency."
    ],
@@ -172,7 +172,7 @@
    [
     "Duplicate records are rows that refer to the same real entity, which may be exact copies or near-matches differing in spelling or spacing.",
     "Profiling summarises a dataset's shape, types, ranges, distinct values and missingness before any transformation.",
-    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to observed values, unobserved values or neither."
+    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to neither observed nor missing values, to observed values only, or to the missing values themselves."
    ],
    1
   ],
@@ -180,7 +180,7 @@
    "exam-2",
    "missingness-mechanisms",
    [
-    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to observed values, unobserved values or neither.",
+    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to neither observed nor missing values, to observed values only, or to the missing values themselves.",
     "Type conversion parses stored text into the type the values represent, such as integer, float, date or category.",
     "Duplicate records are rows that refer to the same real entity, which may be exact copies or near-matches differing in spelling or spacing."
    ],
@@ -260,7 +260,7 @@
    "exam-10",
    "validating-the-cleaned-data",
    [
-    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to observed values, unobserved values or neither.",
+    "Missing data are MCAR, MAR or MNAR depending on whether missingness relates to neither observed nor missing values, to observed values only, or to the missing values themselves.",
     "Profiling summarises a dataset's shape, types, ranges, distinct values and missingness before any transformation.",
     "Validation checks the cleaned data against explicit constraints such as types, ranges, uniqueness and referential consistency."
    ],

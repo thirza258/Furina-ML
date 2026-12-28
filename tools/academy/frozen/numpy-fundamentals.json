@@ -42,7 +42,7 @@
    "Boolean masks",
    "A boolean mask selects elements where a condition is true and can be combined with logical operators.",
    "Filtering rows with df[df.revenue > 0] is a mask operation that preserves the row index.",
-   "Using and/or instead of &/| on arrays evaluates truth values elementwise incorrectly."
+   "Using and/or instead of &/| on arrays raises an error, because Python asks for one truth value for the whole array."
   ],
   [
    "Random numbers, missing values and floating point",

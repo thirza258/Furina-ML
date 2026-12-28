@@ -186,6 +186,7 @@ def check_build(course: dict, skip_notebooks: bool) -> None:
         if not path.is_file():
             problems.append(f"missing notebook {path.relative_to(REPO)}")
     existing = [path for path in paths if path.is_file()]
+    stub_counts = {}
     for path in existing:
         notebook = json.loads(path.read_text(encoding="utf-8"))
         code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
@@ -199,6 +200,7 @@ def check_build(course: dict, skip_notebooks: bool) -> None:
         for cell in code_cells:
             if "reference" in cell.get("metadata", {}).get("tags", []):
                 references += re.findall(r"^(?:def|class) (\w+)_reference\b", "".join(cell["source"]), re.M)
+        stub_counts[path] = len(stubs)
         if sorted(stubs) != sorted(references):
             problems.append(f"{path.name}: stubs {sorted(stubs)} do not match reference cells {sorted(references)}")
         all_code = "\n".join("".join(cell["source"]) for cell in code_cells)
@@ -235,8 +237,9 @@ def check_build(course: dict, skip_notebooks: bool) -> None:
             )
             out = solved.stdout
             ticks, crosses, errors = out.count("✅"), out.count("❌"), len(re.findall(r"^ERROR", out, re.M))
-            if solved.returncode != 0 or crosses or errors or ticks == 0:
-                problems.append(f"solved run of {path.name}: ✅={ticks} ❌={crosses} errors={errors} exit={solved.returncode}")
+            # Every ✍️ stub must be checked at least once by practice() in the solved run.
+            if solved.returncode != 0 or crosses or errors or ticks == 0 or ticks < stub_counts.get(path, 0):
+                problems.append(f"solved run of {path.name}: ✅={ticks} for {stub_counts.get(path, 0)} stubs, ❌={crosses} errors={errors} exit={solved.returncode}")
             else:
                 print(f"solved run of {path.name}: ✅={ticks}")
 

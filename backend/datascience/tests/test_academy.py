@@ -5,6 +5,9 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import math
+import sys
+import types
 from pathlib import Path
 
 from django.conf import settings
@@ -129,12 +132,14 @@ class AcademyCatalogueTests(SimpleTestCase):
     def test_hand_written_notebooks_have_exercises(self):
         root = Path(settings.BASE_DIR).parent / "notebooks"
         authored = [course for course in academy.COURSES if course["notebook_authored"]]
-        self.assertEqual(len(authored), 5)
+        builds = [course for course in academy.COURSES if course["from_scratch"]]
+        # The machine learning courses ship hand-written labs; the rollout adds build notebooks
+        # to the other courses batch by batch (docs/academy-rollout-status.md).
+        self.assertGreaterEqual(len(authored), 5)
+        self.assertGreaterEqual(len(builds), len(authored))
         paths = [(course["id"], course["notebook"]["path"]) for course in authored] + [
-            (course["id"], course["from_scratch"]["notebook"]["path"])
-            for course in academy.COURSES if course["from_scratch"]
+            (course["id"], course["from_scratch"]["notebook"]["path"]) for course in builds
         ]
-        self.assertEqual(len(paths), 10)
         for course_id, path in paths:
             notebook = json.loads((root / path).read_text(encoding="utf-8"))
             self.assertEqual(notebook["metadata"]["furina"]["course"], course_id)
@@ -149,12 +154,20 @@ class AcademyCatalogueTests(SimpleTestCase):
             self.assertEqual(len(stubs), len(references), path)
             self.assertTrue(all(not cell.get("outputs") for cell in notebook["cells"] if cell["cell_type"] == "code"))
 
-    def test_machine_learning_courses_are_detailed(self):
+    def test_detailed_courses_are_complete(self):
+        # The machine learning courses are detailed from the start; every other course that has
+        # gained a build project must be detailed to the same standard, and no course is half done.
         generic_example = "Take a small, real table"
         for course in academy.COURSES[50:]:
+            self.assertIsNotNone(course["from_scratch"], course["id"])
+        for course in academy.COURSES:
+            if not course["from_scratch"]:
+                with self.subTest(course=course["id"]):
+                    self.assertTrue(all(lesson["code"] is None for lesson in course["lessons"]))
+                    self.assertTrue(all(lesson["build_step"] is None for lesson in course["lessons"]))
+                continue
             with self.subTest(course=course["id"]):
                 lessons = course["lessons"]
-                self.assertEqual(len(lessons), 12)
                 for lesson in lessons:
                     titles = [section["title"] for section in lesson["sections"]]
                     self.assertEqual(titles[0], "What it is")
@@ -163,9 +176,10 @@ class AcademyCatalogueTests(SimpleTestCase):
                     self.assertFalse(lesson["example"]["body"].startswith(generic_example), lesson["id"])
                     self.assertEqual(len(lesson["objectives"]), 3, lesson["id"])
                     self.assertTrue(3 <= len(lesson["practice"]) <= 4, lesson["id"])
-                self.assertGreaterEqual(sum(1 for lesson in lessons if lesson["code"]), 8)
-                self.assertGreaterEqual(sum(1 for lesson in lessons if lesson["build_step"]), 6)
-                self.assertTrue(course["notebook"].get("description"))
+                self.assertGreaterEqual(sum(1 for lesson in lessons if lesson["code"]), math.ceil(2 * len(lessons) / 3))
+                self.assertGreaterEqual(sum(1 for lesson in lessons if lesson["build_step"]), math.ceil(len(lessons) / 2))
+                if course["notebook_authored"]:
+                    self.assertTrue(course["notebook"].get("description"))
                 build = course["from_scratch"]
                 self.assertEqual(build["notebook"]["path"], f"{course['id']}/build_from_scratch.ipynb")
                 self.assertTrue(6 <= len(build["steps"]) <= 10)
@@ -175,9 +189,6 @@ class AcademyCatalogueTests(SimpleTestCase):
                     if lesson["build_step"]:
                         step = build["steps"][lesson["build_step"]["number"] - 1]
                         self.assertEqual(lesson["build_step"]["title"], step["title"])
-        for course in academy.COURSES[:50]:
-            self.assertIsNone(course["from_scratch"])
-            self.assertTrue(all(lesson["code"] is None for lesson in course["lessons"]))
 
     def test_lesson_code_snippets_run(self):
         # Every snippet a lesson shows must run as printed and say something.
@@ -187,8 +198,15 @@ class AcademyCatalogueTests(SimpleTestCase):
                     continue
                 with self.subTest(course=course["id"], lesson=lesson["id"]):
                     output = io.StringIO()
-                    with contextlib.redirect_stdout(output):
-                        exec(compile(lesson["code"]["source"], f"<{course['id']}/{lesson['id']}>", "exec"), {"__name__": "__snippet__"})
+                    # Run as a registered module, as a notebook cell or script would, so that
+                    # dataclasses and pickling can find the snippet's module.
+                    module = types.ModuleType("__snippet__")
+                    sys.modules["__snippet__"] = module
+                    try:
+                        with contextlib.redirect_stdout(output):
+                            exec(compile(lesson["code"]["source"], f"<{course['id']}/{lesson['id']}>", "exec"), module.__dict__)
+                    finally:
+                        sys.modules.pop("__snippet__", None)
                     self.assertTrue(output.getvalue().strip())
 
     def test_grading_is_exact_and_explains_each_question(self):

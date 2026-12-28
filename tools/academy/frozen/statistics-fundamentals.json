@@ -36,7 +36,7 @@
    "Standard error",
    "The standard error is the standard deviation of a statistic's sampling distribution.",
    "It quantifies how much an estimate would move across repeated samples, and it shrinks with the square root of sample size.",
-   "Reporting the standard deviation of the data as the standard error overstates precision."
+   "Reporting the standard error as if it were the standard deviation of the data overstates precision."
   ],
   [
    "Sampling distributions",

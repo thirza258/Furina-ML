@@ -85,7 +85,7 @@ def _close(got, want, atol):
         got_array, want_array = np.asarray(got, dtype=float), np.asarray(want, dtype=float)
     except (TypeError, ValueError):
         return got == want
-    return got_array.shape == want_array.shape and np.allclose(got_array, want_array, atol=atol)
+    return got_array.shape == want_array.shape and np.allclose(got_array, want_array, atol=atol, equal_nan=True)
 
 
 def _short(value):
