@@ -484,6 +484,9 @@ def run_training_config(
             run.artifact.save(f"lifecycle_{uuid.uuid4().hex[:8]}.joblib", ContentFile(blob), save=False)
             run.model_size_bytes = len(blob)
             legacy = TrainingRun.objects.create(
+                # The legacy twin belongs to whoever owns the dataset it was trained on.
+                owner=dataset_version.dataset.owner,
+                session_key=dataset_version.dataset.session_key,
                 name=name or f"{experiment.name} trial" if trial_index is not None else name,
                 dataset=dataset_version.dataset,
                 algorithm=run.algorithm,

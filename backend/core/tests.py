@@ -932,3 +932,108 @@ class CoreBugRegressionTests(ApiTestCase):
         )
         msg = _describe_http_error(exc, body=body)
         self.assertIn("Invalid model parameter provided", msg)
+
+
+class WorkbenchOwnershipTests(ApiTestCase):
+    """Each requester sees only their own workbench datasets and runs.
+
+    Records with neither an owner nor a session key predate ownership and stay
+    visible to everyone. Anything else that is not yours looks missing (404).
+    """
+
+    def setUp(self) -> None:
+        from django.contrib.auth import get_user_model
+
+        super().setUp()
+        users = get_user_model()
+        self.alice = users.objects.create_user("alice", password="a-secure-password-1")
+        self.bob = users.objects.create_user("bob", password="a-secure-password-2")
+        self.client.force_authenticate(self.alice)
+        self.dataset = self.upload(classification_csv(), name="alice data")
+        code, self.run = self.train(
+            dataset_id=self.dataset["id"],
+            target_column="churn",
+            feature_columns=["age", "salary", "city"],
+            algorithm="logistic_regression",
+        )
+        self.assertEqual(code, 201, self.run)
+        self.other = APIClient()
+        self.other.force_authenticate(self.bob)
+
+    def test_records_belong_to_their_creator(self) -> None:
+        dataset = Dataset.objects.get(pk=self.dataset["id"])
+        run = TrainingRun.objects.get(pk=self.run["id"])
+        self.assertEqual((dataset.owner, dataset.session_key), (self.alice, ""))
+        self.assertEqual((run.owner, run.session_key), (self.alice, ""))
+
+    def test_another_user_sees_none_of_them(self) -> None:
+        dataset_id, run_id = self.dataset["id"], self.run["id"]
+        self.assertEqual(self.other.get("/api/datasets/").json(), [])
+        self.assertEqual(self.other.get("/api/runs/").json(), [])
+        for url in (
+            f"/api/datasets/{dataset_id}/",
+            f"/api/datasets/{dataset_id}/download/",
+            f"/api/runs/{run_id}/",
+            f"/api/runs/{run_id}/download_model/",
+            f"/api/runs/{run_id}/report/",
+        ):
+            self.assertEqual(self.other.get(url).status_code, 404, url)
+        self.assertEqual(
+            self.other.post(f"/api/datasets/{dataset_id}/preprocess/", {"steps": []}, format="json").status_code, 404
+        )
+        self.assertEqual(self.other.post(f"/api/runs/{run_id}/predict/", {"rows": [{}]}, format="json").status_code, 404)
+        self.assertEqual(self.other.delete(f"/api/datasets/{dataset_id}/").status_code, 404)
+        self.assertEqual(self.other.delete(f"/api/runs/{run_id}/").status_code, 404)
+        response = self.other.post(
+            "/api/train/",
+            {"dataset_id": dataset_id, "target_column": "churn", "algorithm": "logistic_regression"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("does not exist", json.dumps(response.json()))
+        # Alice still has everything.
+        self.assertEqual([row["id"] for row in self.client.get("/api/datasets/").json()], [dataset_id])
+        self.assertEqual([row["id"] for row in self.client.get("/api/runs/").json()], [run_id])
+
+    def test_anonymous_sessions_are_isolated(self) -> None:
+        first, second = APIClient(), APIClient()
+        body = {"file": SimpleUploadedFile("mine.csv", regression_csv(), content_type="text/csv")}
+        created = first.post("/api/datasets/upload/", body, format="multipart")
+        self.assertEqual(created.status_code, 201, created.content)
+        dataset_id = created.json()["id"]
+        stored = Dataset.objects.get(pk=dataset_id)
+        self.assertIsNone(stored.owner)
+        self.assertTrue(stored.session_key)
+        self.assertEqual([row["id"] for row in first.get("/api/datasets/").json()], [dataset_id])
+        self.assertEqual(second.get("/api/datasets/").json(), [])
+        self.assertEqual(second.get(f"/api/datasets/{dataset_id}/").status_code, 404)
+        # Signed-in users do not see anonymous sessions' data either.
+        self.assertEqual(self.other.get(f"/api/datasets/{dataset_id}/").status_code, 404)
+
+    def test_records_without_an_owner_stay_shared(self) -> None:
+        legacy = Dataset.objects.create(name="legacy", n_rows=0, n_cols=0)
+        for client in (self.client, self.other, APIClient()):
+            self.assertIn(str(legacy.id), [row["id"] for row in client.get("/api/datasets/").json()])
+
+    def test_derived_records_belong_to_the_requester(self) -> None:
+        response = self.client.post(
+            f"/api/datasets/{self.dataset['id']}/preprocess/",
+            {"steps": [{"op": "drop_columns", "columns": ["employee_id"]}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        derived = Dataset.objects.get(pk=response.json()["dataset"]["id"])
+        self.assertEqual(derived.owner, self.alice)
+        self.assertEqual(self.other.get(f"/api/datasets/{derived.id}/").status_code, 404)
+
+    def test_lifecycle_cannot_reach_another_users_dataset(self) -> None:
+        url = f"/api/lifecycle/datasets/{self.dataset['id']}/versions/"
+        self.assertEqual(self.other.get(url).status_code, 404)
+        self.assertEqual(self.other.post(url, {}, format="json").status_code, 404)
+        response = self.other.post(
+            "/api/lifecycle/experiments/",
+            {"name": "probe", "dataset_id": self.dataset["id"], "target_column": "churn"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("does not exist", json.dumps(response.json()))

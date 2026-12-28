@@ -3,6 +3,9 @@
 Two tables only: an uploaded (or derived) tabular Dataset, and a TrainingRun
 that records everything needed to reproduce and explain a fitted model.
 
+Both belong to a signed-in user or an anonymous browser session; see
+``core.ownership`` for who may see them.
+
 `core.ml` imports are deliberately function-local so that Django can start,
 and `makemigrations` can run, without pulling pandas/scikit-learn into memory.
 """
@@ -13,7 +16,10 @@ import os
 import uuid
 from typing import TYPE_CHECKING, Any
 
+from django.conf import settings
 from django.db import models
+
+from core.ownership import OwnedQuerySet
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     import pandas
@@ -48,7 +54,19 @@ class Dataset(models.Model):
     n_cols = models.PositiveIntegerField(default=0)
     columns = models.JSONField(default=list)
     size_bytes = models.PositiveBigIntegerField(default=0)
+    # The owner, or for an anonymous visitor the session; neither for records
+    # that predate ownership, which stay visible to everyone.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="workbench_datasets",
+    )
+    session_key = models.CharField(max_length=40, blank=True, default="", db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = OwnedQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]
@@ -110,7 +128,17 @@ class TrainingRun(models.Model):
     input_schema = models.JSONField(default=list)
     warnings = models.JSONField(default=list)
     artifact = models.FileField(upload_to="models/", null=True, blank=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="workbench_runs",
+    )
+    session_key = models.CharField(max_length=40, blank=True, default="", db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = OwnedQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]

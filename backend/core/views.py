@@ -33,6 +33,7 @@ from rest_framework.views import APIView
 
 from core import assistant
 from core.models import Dataset, TrainingRun
+from core.ownership import ownership_for
 from core.ml import registry
 from core.ml.io import DataError, dataframe_preview, json_safe, read_csv, write_csv
 from core.ml.predict import PredictionError, predict as run_prediction
@@ -194,15 +195,18 @@ def _store_dataframe(
     *,
     name: str,
     source: str,
+    ownership: dict,
     parent: Dataset | None = None,
 ) -> tuple[Dataset, "pandas.DataFrame"]:
     """Persist a dataframe as a normalized UTF-8 comma CSV plus its profile.
 
     Returns the saved dataset together with the frame as it will be read back,
-    which is the one every later request sees.
+    which is the one every later request sees. ``ownership`` (from
+    ``core.ownership.ownership_for``) says whom the new dataset belongs to.
     """
     stored, payload = _roundtrip(frame)
     dataset = Dataset(
+        **ownership,
         name=name,
         source=source,
         parent=parent,
@@ -427,7 +431,7 @@ class DatasetUploadView(APIView):
                 "header row and try again."
             )
 
-        dataset, stored = _store_dataframe(frame, name=name, source="upload")
+        dataset, stored = _store_dataframe(frame, name=name, source="upload", ownership=ownership_for(request))
         return Response(
             _dataset_detail(request, dataset, stored),
             status=status.HTTP_201_CREATED,
@@ -439,7 +443,7 @@ class DatasetListView(APIView):
 
     @extend_schema(responses=list)
     def get(self, request) -> Response:
-        datasets = Dataset.objects.all()
+        datasets = Dataset.objects.visible_to(request)
         return Response(DatasetSummarySerializer(datasets, many=True).data)
 
 
@@ -448,12 +452,12 @@ class DatasetDetailView(APIView):
 
     @extend_schema(responses=dict)
     def get(self, request, pk) -> Response:
-        dataset = get_object_or_404(Dataset, pk=pk)
+        dataset = get_object_or_404(Dataset.objects.visible_to(request), pk=pk)
         return Response(_dataset_detail(request, dataset))
 
     @extend_schema(responses=None)
     def delete(self, request, pk) -> Response:
-        dataset = get_object_or_404(Dataset, pk=pk)
+        dataset = get_object_or_404(Dataset.objects.visible_to(request), pk=pk)
         try:
             dataset.delete()
         except ProtectedError:
@@ -469,7 +473,7 @@ class DatasetDownloadView(APIView):
 
     @extend_schema(responses=bytes)
     def get(self, request, pk):
-        dataset = get_object_or_404(Dataset, pk=pk)
+        dataset = get_object_or_404(Dataset.objects.visible_to(request), pk=pk)
         if not dataset.file:
             return bad_request("This dataset has no stored file to download.")
         try:
@@ -489,7 +493,7 @@ class DatasetPreprocessView(APIView):
 
     @extend_schema(request=PreprocessRequestSerializer, responses=dict)
     def post(self, request, pk) -> Response:
-        dataset = get_object_or_404(Dataset, pk=pk)
+        dataset = get_object_or_404(Dataset.objects.visible_to(request), pk=pk)
         serializer = PreprocessRequestSerializer(data=request.data)
         if not serializer.is_valid():
             return invalid(serializer)
@@ -533,6 +537,7 @@ class DatasetPreprocessView(APIView):
             result,
             name=requested_name or f"{dataset.name} (processed)",
             source="preprocessed",
+            ownership=ownership_for(request),
             parent=dataset,
         )
         report["warnings"] = list(report.get("warnings") or []) + _roundtrip_notes(
@@ -578,7 +583,7 @@ class TrainView(APIView):
         data = serializer.validated_data
 
         try:
-            dataset = Dataset.objects.get(pk=data["dataset_id"])
+            dataset = Dataset.objects.visible_to(request).get(pk=data["dataset_id"])
         except Dataset.DoesNotExist:
             return bad_request("That dataset does not exist. Upload it again or pick another one.")
 
@@ -627,6 +632,7 @@ class TrainView(APIView):
         warnings = extra_warnings + list(result.get("warnings") or [])
 
         run = TrainingRun(
+            **ownership_for(request),
             name=(data.get("name") or "").strip(),
             dataset=dataset,
             algorithm=result["algorithm"],
@@ -695,7 +701,7 @@ class RunListView(APIView):
 
     @extend_schema(responses=list)
     def get(self, request) -> Response:
-        runs = TrainingRun.objects.select_related("dataset").all()
+        runs = TrainingRun.objects.visible_to(request).select_related("dataset")
         dataset_id = request.query_params.get("dataset_id")
         if dataset_id:
             try:
@@ -711,12 +717,12 @@ class RunDetailView(APIView):
 
     @extend_schema(responses=dict)
     def get(self, request, pk) -> Response:
-        run = get_object_or_404(TrainingRun.objects.select_related("dataset"), pk=pk)
+        run = get_object_or_404(TrainingRun.objects.visible_to(request).select_related("dataset"), pk=pk)
         return Response(TrainingRunDetailSerializer(run, context={"request": request}).data)
 
     @extend_schema(responses=None)
     def delete(self, request, pk) -> Response:
-        run = get_object_or_404(TrainingRun, pk=pk)
+        run = get_object_or_404(TrainingRun.objects.visible_to(request), pk=pk)
         run.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -728,7 +734,7 @@ class RunPredictView(APIView):
 
     @extend_schema(request=PredictRequestSerializer, responses=dict)
     def post(self, request, pk) -> Response:
-        run = get_object_or_404(TrainingRun, pk=pk)
+        run = get_object_or_404(TrainingRun.objects.visible_to(request), pk=pk)
         serializer = PredictRequestSerializer(data=request.data)
         if not serializer.is_valid():
             return invalid(serializer)
@@ -755,7 +761,7 @@ class RunDownloadModelView(APIView):
 
     @extend_schema(responses=bytes)
     def get(self, request, pk):
-        run = get_object_or_404(TrainingRun, pk=pk)
+        run = get_object_or_404(TrainingRun.objects.visible_to(request), pk=pk)
         if not run.artifact:
             return bad_request("This run has no saved model file to download.")
         try:
@@ -773,7 +779,7 @@ class RunReportView(APIView):
 
     @extend_schema(responses=str)
     def get(self, request, pk):
-        run = get_object_or_404(TrainingRun.objects.select_related("dataset"), pk=pk)
+        run = get_object_or_404(TrainingRun.objects.visible_to(request).select_related("dataset"), pk=pk)
         wanted = (request.query_params.get("format") or "md").strip().lower()
         if wanted not in ("md", "markdown", "json"):
             return bad_request("The report format must be either 'md' or 'json'.")

@@ -29,6 +29,8 @@ from typing import Any
 
 from django.conf import settings
 from django.db import models
+
+from core.ownership import ensure_session_key as _core_ensure_session_key
 from django.utils import timezone
 
 # --------------------------------------------------------------------------- #
@@ -128,16 +130,9 @@ def content_hash_of(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def ensure_session_key(request) -> str:
-    """Return the request's session key, creating the session when needed.
-
-    Anonymous visitors can use the Studio. Their projects are scoped by
-    ``session_key`` rather than by a user row, so creating one must not sign
-    anybody in or require an account.
-    """
-    if not request.session.session_key:
-        request.session.save()
-    return request.session.session_key or ""
+# One implementation for the Studio and the workbench: anonymous visitors are
+# identified by their session in both, and must not be asked to sign in.
+ensure_session_key = _core_ensure_session_key
 
 
 class ProjectQueryset(models.QuerySet):

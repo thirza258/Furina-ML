@@ -269,6 +269,12 @@ class ExperimentRunApiTests(LifecycleApiTestCase):
         response = self.client.get(f"/api/runs/{run.legacy_run_id}/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["algorithm"], "logistic_regression")
+        # The twin belongs to the dataset's owner (here, this session), not to everyone.
+        self.assertEqual(run.legacy_run.session_key, run.legacy_run.dataset.session_key)
+        self.assertTrue(run.legacy_run.session_key)
+        from rest_framework.test import APIClient
+
+        self.assertEqual(APIClient().get(f"/api/runs/{run.legacy_run_id}/").status_code, 404)
 
     def test_objective_tracks_best_run(self):
         dataset = self.upload(classification_csv(), name="churn")

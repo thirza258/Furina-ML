@@ -98,14 +98,14 @@ class DatasetVersionListView(APIView):
 
     @extend_schema(responses=list)
     def get(self, request, dataset_id) -> Response:
-        dataset = get_object_or_404(Dataset, pk=dataset_id)
+        dataset = get_object_or_404(Dataset.objects.visible_to(request), pk=dataset_id)
         versions = DatasetVersion.objects.filter(dataset=dataset)
         return Response(DatasetVersionSerializer(versions, many=True).data)
 
     @extend_schema(request=dict, responses=dict)
     def post(self, request, dataset_id) -> Response:
         """Create a new immutable version from the dataset's current content."""
-        dataset = get_object_or_404(Dataset, pk=dataset_id)
+        dataset = get_object_or_404(Dataset.objects.visible_to(request), pk=dataset_id)
         parent_id = request.data.get("parent_version_id")
         parent = None
         if parent_id:
@@ -249,7 +249,7 @@ class ExperimentListView(APIView):
             return invalid(serializer)
         data = serializer.validated_data
 
-        dataset = Dataset.objects.filter(pk=data["dataset_id"]).first()
+        dataset = Dataset.objects.visible_to(request).filter(pk=data["dataset_id"]).first()
         if dataset is None:
             return bad_request("That dataset does not exist. Upload it again or pick another one.")
 

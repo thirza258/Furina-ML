@@ -233,7 +233,7 @@ All routes are under `/api/datascience/`.
 | GET/POST | `projects/` | List/create projects |
 | GET/PATCH/DELETE | `projects/{id}/` | Project detail/update/delete |
 | POST | `datasets/upload/` | Import a supported file |
-| POST | `datasets/share/` | Open a workbench CSV by reference |
+| POST | `datasets/share/` | Open a workbench CSV by reference (only one the requester can see) |
 | GET | `datasets/`, `datasets/{id}/` | List/detail datasets |
 | GET | `datasets/{id}/versions/` | Version history |
 | GET | `datasets/{id}/preview/`, `profile/` | Latest preview/profile |

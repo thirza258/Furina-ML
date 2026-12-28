@@ -476,6 +476,12 @@ lists the OAuth endpoints JupyterHub uses.
 
 ## Notes
 
+- Workbench datasets and runs belong to whoever created them: the signed-in
+  user, or for an anonymous visitor the browser session. `/api/datasets/`,
+  `/api/runs/` and every endpoint that takes one of their ids show each
+  requester only their own records; anyone else's id answers 404. Records
+  created before ownership existed have no owner and stay visible to
+  everyone. The rule lives in `backend/core/ownership.py`.
 - Uploaded CSVs and fitted models are written under `backend/media/`. The
   development setup uses SQLite; set `DEVELOPMENT_MODE=False` and `DATABASE_URL`
   to use PostgreSQL (which is what `docker compose` does).

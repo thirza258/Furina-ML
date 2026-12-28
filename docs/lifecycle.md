@@ -142,6 +142,14 @@ and the shipping frontend consumes them. History is preserved by
 onto the `ModelVersion`. `manage.py migrate_legacy_runs` backfills existing
 installs idempotently.
 
+Workbench datasets and runs carry an owner (or, for anonymous visitors, a
+session key), and the legacy endpoints show each requester only their own
+records (`core/ownership.py`). The response shapes are unchanged. Lifecycle
+entry points that accept a workbench dataset id (dataset versions, experiment
+creation) apply the same rule, and a run's legacy twin inherits its dataset's
+owner. Lifecycle's own objects (experiments, runs, models, deployments) are
+not yet scoped by owner.
+
 ## Testing
 
 `lifecycle/tests.py` drives the real HTTP endpoints with `run_now=True`, in a

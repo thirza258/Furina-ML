@@ -85,10 +85,10 @@ Legend: `[ ]` to do, `[~]` in progress, `[x]` done (validator PASS re-run by the
 
 | Status | # | Module (`ds_courses/`) | Lessons | Build target and suggested steps |
 |---|---|---|---|---|
-| [ ] | 1 | `introduction_to_data_science` | 8 | **A reproducible mini-investigation pipeline:** load CSV text, profile it, state a question and unit of observation, validation rules, cleaning functions, grouped summaries with counts and spread, one chart, a provenance record (hashes, versions, seed), a generated report. |
-| [ ] | 2 | `mathematics_for_data_science` | 12 | **A linear-algebra and calculus toolkit:** vector operations and norms, matrix multiplication, Gaussian elimination with partial pivoting, determinant and inverse, least squares via normal equations and via QR (Gram-Schmidt), numerical derivatives and gradients, gradient descent, power iteration, PCA, each checked against NumPy. |
-| [ ] | 3 | `probability_fundamentals` | 10 | **A probability simulator:** empirical probability and the law of large numbers, conditional probability and Bayes from counts, binomial and Poisson pmfs, inverse-CDF sampling, expectation and variance by simulation, Monte Carlo with standard errors, the central limit theorem, a Markov chain and its stationary distribution. |
-| [ ] | 4 | `statistics_fundamentals` | 12 | **A descriptive-statistics and estimation library:** streaming mean and variance (Welford), quantiles matching NumPy's default, robust statistics (median, MAD, trimmed mean), correlation and covariance, histogram bin rules, z and t confidence intervals, bootstrap intervals, a coverage simulation, a `describe()` compared with pandas. |
+| [~] | 1 | `introduction_to_data_science` | 8 | **A reproducible mini-investigation pipeline:** load CSV text, profile it, state a question and unit of observation, validation rules, cleaning functions, grouped summaries with counts and spread, one chart, a provenance record (hashes, versions, seed), a generated report. |
+| [~] | 2 | `mathematics_for_data_science` | 12 | **A linear-algebra and calculus toolkit:** vector operations and norms, matrix multiplication, Gaussian elimination with partial pivoting, determinant and inverse, least squares via normal equations and via QR (Gram-Schmidt), numerical derivatives and gradients, gradient descent, power iteration, PCA, each checked against NumPy. |
+| [~] | 3 | `probability_fundamentals` | 10 | **A probability simulator:** empirical probability and the law of large numbers, conditional probability and Bayes from counts, binomial and Poisson pmfs, inverse-CDF sampling, expectation and variance by simulation, Monte Carlo with standard errors, the central limit theorem, a Markov chain and its stationary distribution. |
+| [~] | 4 | `statistics_fundamentals` | 12 | **A descriptive-statistics and estimation library:** streaming mean and variance (Welford), quantiles matching NumPy's default, robust statistics (median, MAD, trimmed mean), correlation and covariance, histogram bin rules, z and t confidence intervals, bootstrap intervals, a coverage simulation, a `describe()` compared with pandas. |
 | [ ] | 5 | `python_for_data_science` | 12 | **A pure-Python data toolkit:** a quote-aware CSV parser checked against `csv`, type inference, missing values, rows to columns, filter and map, group-by with aggregations, sorting with keys, a two-table join, assert-based tests. |
 | [ ] | 6 | `numpy_fundamentals` | 8 | **A mini ndarray:** shapes, strides and flat indexing, broadcasting rules, element-wise operations by broadcasting, reductions along an axis, matrix multiplication by loops vs `@`, boolean masks, seeded sampling, a vectorisation timing study. |
 | [ ] | 7 | `pandas_fundamentals` | 12 | **A tiny DataFrame:** columns as NumPy arrays with an index, label and position selection, boolean filtering, derived columns, group-by aggregation, hash joins (inner and left), pivot, missing-data handling, every result compared with pandas. |
@@ -227,7 +227,7 @@ Run the validator with the notebook environment: `$ACADEMY_NB_PYTHON tools/acade
 
 ## 10. Workstream C: per-user ownership of workbench data
 
-Status: `[ ]` not started. Do this in the coordinating session, not in a content agent.
+Status: `[x]` done on 2026-12-28 (see the checklist below). Lifecycle-wide ownership (point 6 of the design) is still open and needs the user's decision.
 
 ### Current behaviour
 
@@ -263,24 +263,24 @@ Other readers of core data:
 
 ### Tests to add (`core/tests.py`, `datascience/tests/test_api.py`, `lifecycle/tests.py`)
 
-- [ ] User A's dataset and run are absent from user B's lists, and every detail, download, preprocess, predict and report endpoint returns 404 for B.
-- [ ] Two anonymous clients (separate `APIClient`s, so separate sessions) cannot see each other's uploads.
-- [ ] A legacy row (`owner=None, session_key=""`) is visible to everyone.
-- [ ] `POST /api/train/` with someone else's dataset id fails like a missing dataset.
-- [ ] `DatasetShareView` with another user's core dataset returns 404.
-- [ ] Lifecycle dataset-version and experiment creation with another user's dataset id fail.
-- [ ] Existing `core/tests.py` shape assertions still pass unchanged.
+- [x] User A's dataset and run are absent from user B's lists, and every detail, download, preprocess, predict and report endpoint returns 404 for B.
+- [x] Two anonymous clients (separate `APIClient`s, so separate sessions) cannot see each other's uploads.
+- [x] A legacy row (`owner=None, session_key=""`) is visible to everyone.
+- [x] `POST /api/train/` with someone else's dataset id fails like a missing dataset.
+- [x] `DatasetShareView` with another user's core dataset returns 404.
+- [x] Lifecycle dataset-version and experiment creation with another user's dataset id fail.
+- [x] Existing `core/tests.py` shape assertions still pass unchanged.
 
 ### Checklist
 
-- [ ] Model fields and migration
-- [ ] Queryset visibility helper
-- [ ] Core views scoped (table above)
-- [ ] Share view and lifecycle entry points scoped
-- [ ] Ownership on create (upload, preprocess, train, lifecycle mirror runs)
-- [ ] Tests above
-- [ ] Docs
-- [ ] Full gate (section 8), commit, push
+- [x] Model fields and migration (`core/migrations/0002_workbench_ownership.py`)
+- [x] Queryset visibility helper (`core/ownership.py`: `visibility`, `ownership_for`, `ownership_of`, `OwnedQuerySet.visible_to`; `datascience.models.ensure_session_key` now re-uses core's)
+- [x] Core views scoped (table above)
+- [x] Share view and lifecycle entry points scoped (`DatasetShareView`, `DatasetVersionListView` GET/POST, `ExperimentListView.post`)
+- [x] Ownership on create (upload, preprocess, train, Studio "to workbench", lifecycle legacy twin runs)
+- [x] Tests: `core.tests.WorkbenchOwnershipTests` (6 tests), `datascience` share and to-workbench checks, the lifecycle legacy-twin check
+- [x] Docs (`README.md` Notes, `docs/lifecycle.md`, `docs/datascience.md`)
+- [x] Backend gate: 244 tests pass
 
 ## 11. Open items outside these workstreams
 

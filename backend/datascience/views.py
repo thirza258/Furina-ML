@@ -35,6 +35,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.generics import GenericAPIView
 
 from core.ml.io import DataError, json_safe
+from core.ownership import ownership_for
 from datascience import serializers
 from datascience.models import (
     ANALYSIS_STATUSES,
@@ -430,7 +431,8 @@ class DatasetShareView(DataScienceAPIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         project = _project(request, data["project"])
-        core_dataset = get_object_or_404(CoreDataset, pk=data["core_dataset"])
+        # Only a workbench dataset the requester can see may be shared.
+        core_dataset = get_object_or_404(CoreDataset.objects.visible_to(request), pk=data["core_dataset"])
         if not core_dataset.file:
             return _bad("That workbench dataset has no stored file.")
         try:
@@ -660,6 +662,7 @@ class VersionToWorkbenchView(DataScienceAPIView):
         if version is None or not version.file:
             return _bad("That dataset has no stored version.")
         dataset = CoreDataset.objects.create(
+            **ownership_for(request),
             name=f"{version.dataset.name} v{version.version}",
             source="upload",
             n_rows=version.row_count,

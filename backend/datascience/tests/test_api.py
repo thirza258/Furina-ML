@@ -482,6 +482,23 @@ class DataScienceApiTests(TestCase):
             bob_client.get("/api/datascience/projects/").json()["count"], 0
         )
 
+    def test_cannot_share_another_visitors_workbench_dataset(self):
+        # Another anonymous session uploads to the workbench; this session must
+        # not be able to pull it into its own project by guessing the id.
+        stranger = APIClient()
+        upload = stranger.post(
+            "/api/datasets/upload/",
+            {"file": SimpleUploadedFile("theirs.csv", sales_csv(20), content_type="text/csv"), "name": "Theirs"},
+            format="multipart",
+        )
+        self.assertEqual(upload.status_code, 201, upload.content)
+        response = self.client.post(
+            "/api/datascience/datasets/share/",
+            {"project": self.project["id"], "core_dataset": upload.json()["id"]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 404, response.content)
+
     def test_workbench_dataset_is_shared_by_reference(self):
         from core.models import Dataset as CoreDataset
 
@@ -520,6 +537,10 @@ class DataScienceApiTests(TestCase):
         payload = response.json()
         self.assertEqual(payload["dataset"]["n_rows"], 80)
         self.assertIn("same stored CSV", payload["note"])
+        # The workbench copy belongs to this session, not to everyone.
+        workbench_id = payload["dataset"]["id"]
+        self.assertIn(workbench_id, [row["id"] for row in self.client.get("/api/datasets/").json()])
+        self.assertEqual(APIClient().get(f"/api/datasets/{workbench_id}/").status_code, 404)
 
     def test_version_comparison(self):
         self.client.post(
