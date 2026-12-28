@@ -25,3 +25,6 @@ desktop/build/release/
 desktop/resources/icons/*.ico
 desktop/resources/icons/*.icns
 desktop/resources/icons/*.iconset/
+
+# Local work in progress of the Academy rollout (scratch folders of course agents)
+.academy-wip/

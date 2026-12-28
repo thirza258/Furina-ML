@@ -36,7 +36,7 @@
    "Uncertainty visuals",
    "Uncertainty visuals show the range or distribution of plausible values rather than a single estimate, using error bars, bands or intervals whose meaning is stated.",
    "A forecast chart shades an 80 percent prediction interval and labels it, so a reader can see that the recent uptick remains inside normal variation.",
-   "Adding error bars without saying whether they represent standard deviation, standard error or a confidence interval invites readers to assume the narrowest interpretation."
+   "Adding error bars without saying whether they represent standard deviation, standard error or a confidence interval leaves readers unable to judge the uncertainty, because the three can differ several-fold for the same data."
   ],
   [
    "Dashboards as narrative instruments",

@@ -18,7 +18,7 @@
    "Standard error",
    "The standard error is the standard deviation of the sampling distribution of an estimator, estimated in practice from the sample as s divided by the square root of n.",
    "Halving a confidence interval's width for a mean typically requires roughly four times the sample size because the standard error shrinks with the square root of n.",
-   "Reporting the standard deviation as the standard error overstates precision, since the former describes individual variation and the latter describes estimate variation."
+   "Reporting the standard deviation as the standard error understates precision, since the former describes individual variation and the latter describes estimate variation."
   ],
   [
    "Confidence intervals",

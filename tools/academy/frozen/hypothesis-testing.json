@@ -18,7 +18,7 @@
    "Independent t",
    "An independent two-sample t-test compares means from two unrelated groups and comes in pooled and unpooled versions depending on whether equal variances are assumed.",
    "Comparing average order value between a treatment and a control group of different users uses an independent t-test with the group assignment as the exposure.",
-   "The pooled version assumes equal variances, and using it when group sizes and variances differ makes the test anti-conservative in the smaller group."
+   "The pooled version assumes equal variances; when group sizes also differ, it is anti-conservative if the smaller group has the larger variance and conservative if the larger group does."
   ],
   [
    "Welch",
@@ -66,7 +66,7 @@
    "Assumption diagnostics",
    "Assumption diagnostics examine independence, normality, variance homogeneity and outlier influence to judge whether a test's null distribution is a credible reference.",
    "Residual plots, group-level summary statistics and sensitivity analyses with influential points removed reveal whether a t-test or ANOVA result is driven by a few observations.",
-   "Using a normality test on thousands of rows makes trivial skew significant, while on ten rows it has almost no power, so visual and design-based checks matter more."
+   "Using a normality test on thousands of rows makes trivial skew significant, while on ten rows it misses mild skew and catches strong skew only about half the time, so visual and design-based checks matter more."
   ],
   [
    "Multiple-testing corrections",

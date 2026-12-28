@@ -16,13 +16,18 @@ The user knows this costs a lot: courses 51-55 took about 2.8M tokens and hit th
 
 ## 2. Current state of the repository
 
+Last updated 2026-12-28, when the user stopped all course agents and asked for this hand-over.
+
 - Work happens on branch `feat/jupyter` and is pushed to both `feat/jupyter` and `main`. Run `git pull origin main` before starting (the user's standing rule).
-- Commits so far in this rollout (see `git log`):
+- Commits of this rollout (see `git log`):
   - `b2c4a96` prepares the rollout: courses 1-50 split into one module each under `ds_courses/`, the tools in `tools/academy/`, frozen snapshots, this document, and the release workflow pinned to commit SHAs.
   - `41cbfbc` gives workbench datasets and runs an owner (section 10).
-  - `5b61c0e` (batch 1) details the 12 Fundamental courses (1-12), each with a build notebook, makes the academy tests batch-proof (section 7), corrects factually wrong frozen sentences (section 6, "Frozen-text corrections"), makes `practice()` treat NaN as equal to NaN, and makes the validator require a ✅ for every ✍️ stub.
-  - The 56-58 commit adds courses 56-58 (vector search, language models, diffusion models) with detailed lessons, hand-written lab and build notebooks, and wires them into the catalogue, desktop list, docs and frontend counts. It also makes `practice()` reject text where a number is expected, and the stub count in `test_hand_written_notebooks_have_exercises` uses the validator's definition.
-- In progress in the working tree, not committed: batch 2 (13-24) and batch 3 (25 onwards), each course written by its own agent. Section 5 marks a course `[x]` once the coordinator has re-run its validator; the batch is committed when all its courses are `[x]`. Frozen-text corrections listed below for batch 2 courses ship with the batch 2 commit.
+  - `5b61c0e` (batch 1) details the 12 Fundamental courses (1-12), makes the academy tests batch-proof (section 7), corrects wrong frozen sentences, makes `practice()` treat NaN as equal to NaN, and makes the validator require a ✅ for every ✍️ stub.
+  - `58a6a14` adds courses 56-58 (vector search, language models, diffusion models) and wires them in (58 courses, 654 lessons, 8 specializations). `practice()` rejects text where a number is expected.
+  - The batch 2 commit (the one that adds this paragraph) details courses 13-24 and course 26, with their frozen-text corrections, and rewrites `tools/academy/agent_brief.md` with everything learned so far.
+- **Done:** courses 1-24, 26 and 51-58 (37 of 58). **To do:** 25 and 27-50 (24 courses). Section 5 has the status of each.
+- **†** marks courses 20, 21, 24 and 26: their validator passes (re-run by the coordinator), but their agents were stopped before writing the final report, so nobody has checked their frozen sentences or their numeric claims table. Do that first (section 4, "Review of a † course").
+- **No agent is running.** Partial work of the stopped courses is saved locally in the git-ignored folder `.academy-wip/` (section 5, "Resuming"); nothing partial is in the repository.
 
 ## 3. What is finished
 
@@ -60,26 +65,58 @@ All in `tools/academy/` (committed with the first batch):
 | `nbkit.py` | Notebook authoring helpers (`md`, `code`, `reference`, `your_turn`, `HOW_TO`, `PRACTICE`, `write(..., filename=)`). |
 | `run_notebook.py` | Executes a notebook and prints outputs; `--solved` swaps every ✍️ stub for its reference. |
 
-How a course gets done:
+How a course gets done (the coordinator is the agent that reads this document; course agents read `agent_brief.md`):
 
-1. Launch **one general-purpose subagent per course**, at most about four at a time, with a prompt naming the course module, the course id and its build target (section 5 or 6), and telling it to follow `tools/academy/agent_brief.md`.
-2. Agents work in a scratch folder outside the repository and copy their module into place only after `validate_course.py --module-path` passes (the **staging rule**: a broken module breaks every Django import).
-3. When an agent reports, **re-run `validate_course.py <module>` yourself**, and read at least one lesson and the build spec. Do not trust a reported PASS.
-4. If a usage limit stops an agent, resume it with a message once the limit resets; its work is saved.
-5. When every course in the batch passes, update the tests (section 7), run the full gate (section 8), commit and push.
+1. `git pull origin main`, then create the environments (section 9). Check the working tree is clean apart from `.academy-wip/`.
+2. Launch **one general-purpose subagent per course** with the prompt template below. Up to about 15 ran in parallel without trouble; more agents means more frequent usage-limit pauses. Mark the course `[~]` in section 5.
+3. When an agent reports:
+   1. re-run `ACADEMY_NB_PYTHON=$NBPY $NBPY tools/academy/validate_course.py <module>` yourself (it takes one to three minutes); do not trust a reported PASS;
+   2. read the report's first section, frozen sentences. For each one the agent shows to be wrong, unsupported or overstated, decide; if you agree, edit the sentence in the module (keep a definition under 220 characters and not opening with the lesson title), run `python3 tools/academy/freeze_course.py <module> --force`, re-run the validator, and log the change under "Frozen-text corrections" (section 6). Sentences that are loose but still true stay;
+   3. skim one lesson and the build spec; mark the course `[x]` in section 5.
+4. If a usage limit stops an agent, resume it with a message once the limit resets; its work is saved. If an agent is stopped for good, its partial work stays in its scratch folder: move it under `.academy-wip/` and record it in "Resuming".
+5. When every course of a batch is `[x]`, run the gate (section 8) on a clean worktree of the commit, then push.
 
-Lessons learned from courses 51-55:
+**Prompt template for a course agent** (replace `NN`; paths are for the machine that ran the rollout, adjust `NBPY` and the scratch root):
 
-- Agents that kept their lesson text in templates, assembled the module with a script, and computed every worked-example number in a separate script did best. The brief asks for this.
-- Expect honest negative results: the CNN lost narrowly to logistic regression on clean digits; item-item beat BPR on accuracy. Keep them.
-- Some definitions trigger a "first words repeat the title" warning. They are frozen; ignore the warning.
-- About 500-630k subagent tokens and 30-60 minutes per course.
+```text
+Your course: course NN of the Data Science Academy, the row numbered NN in section 5 of
+<REPO>/docs/academy-rollout-status.md (it names the module under
+<REPO>/backend/datascience/academy/ds_courses/, its lesson count and its build target).
+The course id is the module's `id`.
+
+Read <REPO>/tools/academy/agent_brief.md first and follow it exactly. Also read sections
+2-5 of the status document. If section 5 "Resuming" lists saved work for your course,
+read it first and reuse what is sound. Check which earlier courses already build
+overlapping pieces and go beyond them rather than repeat them.
+
+Environment:
+- NBPY (also ACADEMY_NB_PYTHON, absolute path): <notebook venv>/bin/python
+- Your scratch folder (outside the repository): <scratch root>/<course-id>/
+- Validator: ACADEMY_NB_PYTHON=$NBPY $NBPY <REPO>/tools/academy/validate_course.py <module>
+  (add --module-path <draft> --skip-notebooks while drafting, per the staging rule).
+
+Other courses are being written in parallel: touch only your own files. Do not spawn
+sub-agents. If a usage limit interrupts you, your work is saved and you will be resumed.
+The validator must print PASS. Finish with the report described in section 7 of the brief.
+```
+
+Add one or two sentences naming the earlier courses that overlap (as in the prompts used so far: e.g. "Hypothesis Testing and Experimental Design are done; go beyond them"), and the external libraries that are **not** installed if the topic invites them (statsmodels, lifelines, networkx, geopandas, nltk, gensim): the agent must check against scipy, scikit-learn, pandas or hand-worked cases instead.
+
+**Review of a † course** (20, 21, 24, 26). Their agents were stopped after the validator passed but before the final report. For each: read every frozen sentence (`tools/academy/frozen/<course-id>.json`, `topics`) and check it against the lesson prose and, where it makes a testable claim, a quick simulation; correct and re-freeze as in step 3.2. Then read the notebook's "What to notice" and "Expected behaviour" cells against a `run_notebook.py` output, and the build spec's `check` and `outcome` lines. Their scratch scripts are in `.academy-wip/scratch/<course-id>/`. Remove the † when done.
+
+Lessons learned from courses 1-24, 26 and 51-58:
+
+- Agents that kept their lesson text in files, assembled the module with a script that copies the frozen fields, computed every worked-example number in a separate script, and cross-checked every number in their prose against saved outputs did best. The brief asks for this.
+- **Frozen sentences were wrong in about one course in two** (19 sentences in 23 courses): reversed directions, mixed-up null hypotheses, wrong mechanisms, unsupported empirical claims and pandas 3 changes. The brief now tells agents to check them and report, never edit; the coordinator fixes and re-freezes.
+- Expect honest negative results and keep them (a CNN losing to logistic regression on clean digits, seasonal naive beating Holt-Winters on one origin, item-item beating BPR).
+- The backend test executes snippets differently from the validator (exec in a registered module); a `@dataclass` snippet once passed the validator and failed the test. The test now registers the module, and the brief tells agents to test both ways.
+- About 300-500k subagent tokens and 30-60 minutes per course; a full batch of 12 courses with 15 agents in parallel took about an hour of wall-clock time.
 
 ## 5. Workstream A: courses 1-50
 
 Each course needs: every lesson converted to a detailed dict, a `from_scratch` spec, and `notebooks/<course-id>/build_from_scratch.ipynb`. The generated lab notebook stays as it is. "Build target" is a suggestion for the agent: it may refine the steps, but each build must implement the course's core methods from scratch and run in under 60 s with tier-2 libraries.
 
-Legend: `[ ]` to do, `[~]` in progress, `[x]` done (validator PASS re-run by the coordinator).
+Legend: `[ ]` to do, `[~]` in progress, `[x]` done (validator PASS re-run by the coordinator, agent report reviewed), `[x]†` validator PASS but agent report missing (review needed, section 4).
 
 ### Batch 1: Fundamental (courses 1-12)
 
@@ -106,26 +143,26 @@ Legend: `[ ]` to do, `[~]` in progress, `[x]` done (validator PASS re-run by the
 | [x] | 14 | `advanced_pandas` | 12 | **A split-apply-combine and window engine:** tuple MultiIndex keys, aggregate vs transform, rolling and expanding windows, time-bin resampling, `merge_asof`, categorical encoding, compared with pandas. |
 | [x] | 15 | `advanced_sql` | 12 | **Window functions and recursion on SQLite:** ROW_NUMBER, RANK and running totals in Python vs SQLite, recursive CTEs for hierarchies, gaps-and-islands, semi and anti joins, reading EXPLAIN QUERY PLAN, index timing, a query test harness. |
 | [x] | 16 | `statistical_inference` | 12 | **An inference toolkit:** sampling distributions by simulation, standard errors, confidence-interval coverage, maximum likelihood for Bernoulli, normal and Poisson models, likelihood-ratio tests, the delta method, percentile and basic bootstrap. |
-| [~] | 17 | `hypothesis_testing` | 12 | **A hypothesis-testing library:** one- and two-sample (Welch) t-tests vs SciPy, permutation tests, chi-square independence, Mann-Whitney U, Bonferroni, Holm and Benjamini-Hochberg, effect sizes, power by simulation, p-value calibration under the null. |
-| [~] | 18 | `advanced_eda` | 10 | **A multivariate EDA engine:** PCA by SVD with explained variance, k-means from scratch, Mahalanobis outliers, stratified summaries, a Simpson's-paradox detector, a report. |
-| [~] | 19 | `data_visualization_storytelling` | 12 | **A narrative chart builder:** data-to-channel encodings, aspect-ratio banking, annotation placement without overlap, sequential and diverging palettes with contrast checks, small multiples, a slide sequence of Matplotlib figures. |
-| [~] | 20 | `feature_engineering` | 10 | **A leakage-safe feature pipeline:** fit/transform scalers, one-hot and out-of-fold target encoding, binning, date features, interactions, bag-of-words, a pipeline object, leakage-free cross-validation, compared with scikit-learn. |
-| [~] | 21 | `business_analytics` | 12 | **A KPI and cohort engine:** an event-log simulator, KPI definitions (active users, conversion, ARPU), funnels, a cohort retention matrix, lifetime value, churn, segmentation, bootstrap uncertainty on KPIs. |
-| [~] | 22 | `experimental_design` | 10 | **An experiment-design toolkit:** simple, blocked and stratified randomisation, sample size and power, an A/A simulation, difference-in-means analysis, CUPED, a peeking simulation, factorial effects. |
-| [~] | 23 | `time_series_analysis` | 12 | **A forecasting toolkit:** moving-average decomposition, ACF and PACF, differencing and stationarity checks, simple, Holt and Holt-Winters smoothing, AR by least squares, rolling-origin backtests, prediction intervals, MASE. |
-| [~] | 24 | `web_scraping` | 10 | **A polite scraper on local fixtures:** URL normalisation, `robots.txt` with `urllib.robotparser`, HTML parsing, pagination, rate limiting with backoff on a simulated clock, response caching, validated extraction, change detection, a provenance and licence log. No network. |
+| [x] | 17 | `hypothesis_testing` | 12 | **A hypothesis-testing library:** one- and two-sample (Welch) t-tests vs SciPy, permutation tests, chi-square independence, Mann-Whitney U, Bonferroni, Holm and Benjamini-Hochberg, effect sizes, power by simulation, p-value calibration under the null. |
+| [x] | 18 | `advanced_eda` | 10 | **A multivariate EDA engine:** PCA by SVD with explained variance, k-means from scratch, Mahalanobis outliers, stratified summaries, a Simpson's-paradox detector, a report. |
+| [x] | 19 | `data_visualization_storytelling` | 12 | **A narrative chart builder:** data-to-channel encodings, aspect-ratio banking, annotation placement without overlap, sequential and diverging palettes with contrast checks, small multiples, a slide sequence of Matplotlib figures. |
+| [x]† | 20 | `feature_engineering` | 10 | **A leakage-safe feature pipeline:** fit/transform scalers, one-hot and out-of-fold target encoding, binning, date features, interactions, bag-of-words, a pipeline object, leakage-free cross-validation, compared with scikit-learn. |
+| [x]† | 21 | `business_analytics` | 12 | **A KPI and cohort engine:** an event-log simulator, KPI definitions (active users, conversion, ARPU), funnels, a cohort retention matrix, lifetime value, churn, segmentation, bootstrap uncertainty on KPIs. |
+| [x] | 22 | `experimental_design` | 10 | **An experiment-design toolkit:** simple, blocked and stratified randomisation, sample size and power, an A/A simulation, difference-in-means analysis, CUPED, a peeking simulation, factorial effects. |
+| [x] | 23 | `time_series_analysis` | 12 | **A forecasting toolkit:** moving-average decomposition, ACF and PACF, differencing and stationarity checks, simple, Holt and Holt-Winters smoothing, AR by least squares, rolling-origin backtests, prediction intervals, MASE. |
+| [x]† | 24 | `web_scraping` | 10 | **A polite scraper on local fixtures:** URL normalisation, `robots.txt` with `urllib.robotparser`, HTML parsing, pagination, rate limiting with backoff on a simulated clock, response caching, validated extraction, change detection, a provenance and licence log. No network. |
 
 ### Batch 3: Advanced (courses 25-36)
 
 | Status | # | Module | Lessons | Build target and suggested steps |
 |---|---|---|---|---|
-| [~] | 25 | `advanced_statistical_modeling` | 12 | **A GLM fitter:** linear regression via QR with standard errors, logistic regression via IRLS, Poisson regression, deviance and AIC, residual diagnostics, ridge in closed form, cross-validation. |
-| [~] | 26 | `bayesian_statistics` | 12 | **A Bayesian inference engine:** conjugate updates (Beta-Binomial, Normal-Normal), grid approximation, a Metropolis sampler, R-hat and effective sample size, posterior predictive checks, prior sensitivity. |
-| [~] | 27 | `multivariate_statistics` | 12 | **A multivariate analysis library:** covariance matrices, PCA by eigendecomposition, Hotelling's T², LDA, canonical correlation, classical MDS, compared with scikit-learn. |
-| [~] | 28 | `causal_inference` | 12 | **A causal estimation toolkit:** data from a confounded DAG, naive vs adjusted regression, propensity scores, IPW, matching, AIPW, difference-in-differences, sensitivity analysis, bootstrap intervals. |
-| [~] | 29 | `advanced_time_series` | 12 | **ARIMA and state space from scratch:** Yule-Walker AR estimation, a local-level Kalman filter, ARMA likelihood, GARCH(1,1) by maximum likelihood, forecast intervals, backtests against baselines. |
-| [~] | 30 | `survival_analysis` | 10 | **A survival-analysis library:** censored-data simulation, Kaplan-Meier with Greenwood intervals, Nelson-Aalen, the log-rank test, Cox partial likelihood by Newton's method, a proportional-hazards check, the concordance index. |
-| [~] | 31 | `geospatial_data_science` | 12 | **A geospatial toolkit:** haversine distances, equirectangular and Web Mercator projections, point-in-polygon, a grid spatial index, spatial joins, Moran's I, kernel density, IDW interpolation. |
+| [ ] | 25 | `advanced_statistical_modeling` | 12 | **A GLM fitter:** linear regression via QR with standard errors, logistic regression via IRLS, Poisson regression, deviance and AIC, residual diagnostics, ridge in closed form, cross-validation. |
+| [x]† | 26 | `bayesian_statistics` | 12 | **A Bayesian inference engine:** conjugate updates (Beta-Binomial, Normal-Normal), grid approximation, a Metropolis sampler, R-hat and effective sample size, posterior predictive checks, prior sensitivity. |
+| [ ] | 27 | `multivariate_statistics` | 12 | **A multivariate analysis library:** covariance matrices, PCA by eigendecomposition, Hotelling's T², LDA, canonical correlation, classical MDS, compared with scikit-learn. |
+| [ ] | 28 | `causal_inference` | 12 | **A causal estimation toolkit:** data from a confounded DAG, naive vs adjusted regression, propensity scores, IPW, matching, AIPW, difference-in-differences, sensitivity analysis, bootstrap intervals. |
+| [ ] | 29 | `advanced_time_series` | 12 | **ARIMA and state space from scratch:** Yule-Walker AR estimation, a local-level Kalman filter, ARMA likelihood, GARCH(1,1) by maximum likelihood, forecast intervals, backtests against baselines. |
+| [ ] | 30 | `survival_analysis` | 10 | **A survival-analysis library:** censored-data simulation, Kaplan-Meier with Greenwood intervals, Nelson-Aalen, the log-rank test, Cox partial likelihood by Newton's method, a proportional-hazards check, the concordance index. |
+| [ ] | 31 | `geospatial_data_science` | 12 | **A geospatial toolkit:** haversine distances, equirectangular and Web Mercator projections, point-in-polygon, a grid spatial index, spatial joins, Moran's I, kernel density, IDW interpolation. |
 | [ ] | 32 | `text_analytics` | 12 | **A text-analysis pipeline:** a tokeniser, normalisation, bag-of-words, TF-IDF, cosine search, naive Bayes, NMF topics by multiplicative updates, evaluation, a group bias audit. |
 | [ ] | 33 | `network_analytics` | 10 | **A network-analysis library:** adjacency structures, BFS shortest paths, degree and Brandes betweenness centrality, PageRank, label-propagation communities, assortativity, a configuration-model null. |
 | [ ] | 34 | `advanced_visualization` | 10 | **A grammar-of-graphics compiler:** a chart spec to marks, scales, faceting, linked selections as data, alt-text generation and contrast checks, SVG or Vega-Lite JSON output with validation. |
@@ -150,6 +187,25 @@ Legend: `[ ]` to do, `[~]` in progress, `[x]` done (validator PASS re-run by the
 | [ ] | 48 | `scientific_computing` | 12 | **A numerical-methods library:** floating-point error, bisection and Newton, trapezoid, Simpson and adaptive quadrature, Euler, RK4 and adaptive ODE steps, LU and conjugate gradient, a radix-2 FFT vs NumPy, convergence-order checks. |
 | [ ] | 49 | `prescriptive_analytics` | 12 | **A decision-optimisation toolkit:** LP formulation with `linprog` plus a small simplex, branch and bound, sample-average approximation, the newsvendor, robust optimisation, decision simulation, value of information. |
 | [ ] | 50 | `research_methods` | 10 | **A reproducible research pipeline:** a pre-registration record, power analysis, a simulated study, a seeded analysis with environment capture, a multiverse analysis, a replication check, provenance hashing, an uncertainty-first report. |
+
+### Resuming the stopped courses
+
+The user stopped all agents on 2026-12-28. What each unfinished course had reached, and where it is (paths relative to the repository root; `.academy-wip/` is git-ignored and exists only on the machine that ran the rollout):
+
+| # | Module | State when stopped | Saved work |
+|---|---|---|---|
+| 25 | `advanced_statistical_modeling` | snippets and worked-example numbers written; lesson prose not started | `.academy-wip/scratch/advanced-statistical-modeling/`, partial notebook in `.academy-wip/partial-notebooks/advanced-statistical-modeling/` |
+| 27 | `multivariate_statistics` | snippets written; lesson prose being written | `.academy-wip/scratch/multivariate-statistics/`, partial notebook in `.academy-wip/partial-notebooks/multivariate-statistics/` |
+| 28 | `causal_inference` | early prototypes | `.academy-wip/scratch/causal-inference/` |
+| 29 | `advanced_time_series` | early prototypes, partial notebook | `.academy-wip/scratch/advanced-time-series/`, `.academy-wip/partial-notebooks/advanced-time-series/` |
+| 30 | `survival_analysis` | early prototypes, partial notebook | `.academy-wip/scratch/survival-analysis/`, `.academy-wip/partial-notebooks/survival-analysis/` |
+| 31 | `geospatial_data_science` | early prototypes | `.academy-wip/scratch/geospatial-data-science/` |
+| 32 | `text_analytics` | reading only | `.academy-wip/scratch/text-analytics/` (almost empty) |
+| 33-36 | `network_analytics`, `advanced_visualization`, `data_mining_patterns`, course 36 | not started | none |
+
+None of this partial work has been validated or reviewed. An agent resuming one of these courses may read and reuse its saved scripts (the brief allows it), but must still meet every rule of the brief. Restarting from scratch is also fine.
+
+`.academy-wip/scratch/` also keeps the generator and assembler scripts of every finished course, so their notebooks and modules can be regenerated.
 
 ## 6. Workstream B: new courses 56-58
 
@@ -193,6 +249,10 @@ Frozen sentences are changed only to fix a factual error, then re-frozen with `f
 - 2026-12-28, `data_cleaning`: "Missingness mechanisms" definition paired MCAR/MAR/MNAR with the conditions in the wrong order; "Duplicate records" pitfall blamed bare `drop_duplicates()` (which only drops exact copies) instead of `subset=` with `keep='first'`; "Text normalisation" application claimed case-folding merges 'United States' with 'usa' (it needs an alias table).
 - 2026-12-28, `advanced_pandas` pitfalls for pandas 3: "Aggregation pipelines" (only a dictionary spec overwrites a repeated output name silently; repeated keywords are a SyntaxError), "Reshaping between wide and long" (`stack` keeps missing values since pandas 3), "Window operations" (only integer windows default `min_periods` to the window size).
 - 2026-12-28, `statistical_inference`, lesson "Standard error", pitfall: same direction error as Statistics Fundamentals; "overstates" is now "understates".
+- 2026-12-28, `experimental_design` pitfalls, both checked by simulation: "Randomisation" blamed assigning by session for an understated standard error (it biases the estimate through carry-over; the understated SE comes from analysing sessions when customers were randomised); the allocation-ratio pitfall blamed peeking (the bias comes from pooling periods while the outcome drifts, and a pre-declared ramp-up has it too).
+- 2026-12-28, `data_visualization_storytelling`, "Uncertainty visuals" pitfall: the claim that readers assume the narrowest reading of unlabelled error bars had no support; it now says readers cannot judge the uncertainty because SD, SE and CI can differ several-fold. `advanced_eda`, "Conditional distributions" pitfall: per-group histograms are conditional, not marginal; now "raw-count histograms".
+- 2026-12-28, `time_series_analysis`, "Stationarity" pitfall: a unit-root test's null is the unit root, so failing to reject is "not proof of a unit root" (was "not proof of stationarity").
+- 2026-12-28, `hypothesis_testing`: "Independent t" pitfall said the pooled test is anti-conservative "in the smaller group"; the direction depends on which group has the larger variance (checked by simulation). "Assumption diagnostics" pitfall overstated Shapiro-Wilk's lack of power at n = 10; it misses mild skew but catches strong skew about half the time.
 
 ## 7. Tests that change as batches land
 
@@ -205,16 +265,28 @@ Frozen sentences are changed only to fix a factual error, then re-frozen with `f
 
 ## 8. Verification gate and commit protocol (every batch)
 
-1. `python tools/academy/validate_course.py <module>` → `PASS` for every course in the batch, re-run by the coordinator (with `ACADEMY_NB_PYTHON` set).
-2. `python backend/manage.py test lifecycle core academy datascience` passes (set `SQLITE_PATH` to a scratch file to run without PostgreSQL).
-3. `python backend/manage.py generate_datascience_notebooks`, then `git status notebooks/` shows no change to generated notebooks.
-4. `python notebooks/tools/check_notebooks.py` passes for all notebooks, and with `--execute` for the batch's new notebooks.
-5. `npm run build --prefix frontend`, `npm run lint --prefix frontend` and `npm run check:i18n --prefix frontend` pass.
-6. Desktop tests: `cd desktop && python -m unittest discover -s tests -t .`.
-7. Optionally `jupyter/grader/tests/check_course_notebooks.py --only <course-id>` (the agents used it; it writes only to temporary folders).
-8. Optionally check one detailed lesson and the course page in a browser: Django `runserver` plus `npm run dev`; run `npm run notebooks --prefix frontend` first so the local JupyterLite includes the new notebooks.
-9. Commit on `feat/jupyter`, push to `main` and `feat/jupyter`.
-10. Update this document's checklists in the same commit.
+Commit only courses whose validator passes; leave partial work out (it lives in `.academy-wip/` or in agents' scratch folders, never untracked under `notebooks/`).
+
+1. `ACADEMY_NB_PYTHON=$NBPY $NBPY tools/academy/validate_course.py <module>` → `PASS` for every course in the batch, re-run by the coordinator.
+2. `python backend/manage.py generate_datascience_notebooks` in the working tree; `git status notebooks/` must show changes only where a corrected frozen **definition** appears in a generated lab notebook (stage those).
+3. Stage exactly the batch: each course's `ds_courses/<module>.py`, `notebooks/<course-id>/build_from_scratch.ipynb`, its changed `tools/academy/frozen/<course-id>.json`, any regenerated `notebook.ipynb`, plus shared changes (tests, tools, this document). Commit on `feat/jupyter`.
+4. **Gate the commit, not the working tree.** Create a clean worktree of the commit and run everything there, so untracked or unstaged files cannot hide a problem:
+
+   ```sh
+   G=<scratch>/gate; git worktree add --detach "$G" HEAD
+   ln -s "$PWD/frontend/node_modules" "$G/frontend/node_modules"; mkdir -p "$G/backend/media"
+   cd "$G"
+   SQLITE_PATH=<scratch>/gate.sqlite3 <backend venv>/bin/python backend/manage.py test lifecycle core academy datascience
+   $NBPY notebooks/tools/check_notebooks.py && $NBPY notebooks/tools/check_notebooks.py --execute notebooks/<new ones>
+   SQLITE_PATH=<scratch>/gate2.sqlite3 <backend venv>/bin/python backend/manage.py generate_datascience_notebooks; git status --short   # must be empty
+   npm run build --prefix frontend && npm run lint --prefix frontend && npm run check:i18n --prefix frontend
+   ```
+
+   `backend/media/` is git-ignored, so a fresh worktree lacks it and `lifecycle.tests.HealthProbeTests.test_readiness_checks_dependencies` returns 503 without the `mkdir`.
+5. Desktop tests (`cd desktop && python -m unittest discover -s tests -t .`) when the desktop list changes (new courses).
+6. Optionally `jupyter/grader/tests/check_course_notebooks.py --only <course-id>`, and a browser check of one lesson and course page (Django `runserver` plus `npm run dev`; run `npm run notebooks --prefix frontend` first so the local JupyterLite includes new notebooks).
+7. Fix anything the gate finds, amend the (unpushed) commit, re-run the gate, then push: `git push origin feat/jupyter && git push origin HEAD:main`. Remove the worktree.
+8. Update this document (sections 2 and 5) in the same commit.
 
 ## 9. Environments
 

@@ -30,7 +30,7 @@
    "Aggregation pipelines",
    "An aggregation pipeline applies several functions to selected columns and names the outputs in one groupby call.",
    "Named aggregation with agg(revenue_sum=('revenue', 'sum'), orders=('order_id', 'nunique')) produces a clean report table in one pass.",
-   "Reusing the same output name for two aggregations overwrites one silently, and aggregating a string column with sum concatenates text instead of counting."
+   "Reusing the same output name for two aggregations in a dictionary spec overwrites one silently, and aggregating a string column with sum concatenates text instead of counting."
   ],
   [
    "Pivoting tables",
@@ -42,13 +42,13 @@
    "Reshaping between wide and long",
    "melt converts columns into key-value rows, and stack and unstack move data between index levels and columns.",
    "Plotting libraries and groupby usually expect long data, so melt is used before faceting a wide monthly table.",
-   "stack drops missing values by default, which changes row counts and can make a complete table look sparse unless dropna=False is set."
+   "stack dropped missing values by default before pandas 3, so the same reshape can give different row counts across versions and make a complete table look sparse."
   ],
   [
    "Window operations",
    "rolling, expanding and exponentially weighted windows compute statistics over a moving or cumulative subset of ordered rows.",
    "A seven-day rolling average smooths daily demand, and an expanding maximum tracks a customer's cumulative record high.",
-   "rolling uses a window-sized default min_periods, so the first rows are missing unless min_periods is set deliberately."
+   "An integer rolling window defaults min_periods to the window size, so the first rows are missing unless min_periods is set deliberately."
   ],
   [
    "Categorical data type",

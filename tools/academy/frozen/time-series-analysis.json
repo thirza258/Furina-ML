@@ -30,7 +30,7 @@
    "Stationarity",
    "A stationary series has statistical properties such as mean, variance and autocorrelation that do not depend on the time origin.",
    "Differencing a series whose level drifts stabilises its mean before an ARIMA model is fitted, while a variance-stabilising transform handles changing spread.",
-   "A unit-root test that fails to reject is not proof of stationarity, and differencing an already stationary series introduces unnecessary dependence."
+   "A unit-root test that fails to reject is not proof of a unit root, and differencing an already stationary series introduces unnecessary dependence."
   ],
   [
    "Autocorrelation",

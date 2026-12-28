@@ -42,7 +42,7 @@
    "Conditional distributions",
    "A conditional distribution describes one variable's distribution within levels of another, revealing changes in centre, spread and shape that a marginal summary averages away.",
    "Comparing income distributions within education levels shows whether a national shift comes from changing composition or changing pay within groups.",
-   "Overlaying marginal histograms by group and declaring the groups similar ignores differing sample sizes and can hide a spread difference that matters more than the mean."
+   "Overlaying raw-count histograms by group and declaring the groups similar ignores differing sample sizes and can hide a spread difference that matters more than the mean."
   ],
   [
    "Simpson's paradox",

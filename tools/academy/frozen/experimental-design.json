@@ -6,7 +6,7 @@
    "Randomisation",
    "Randomisation assigns experimental units to conditions by chance, so treatment and control groups differ only by the realised random draw and unmeasured confounders are balanced in expectation.",
    "Randomising at the customer level in an A/B test lets the difference in mean conversion estimate the average treatment effect for that population.",
-   "Randomising at the wrong level, such as assigning by session when the treatment is applied to customers, breaks independence and understates the standard error."
+   "Assigning by session when the treatment acts on customers lets its effect leak into control sessions and biases the estimate, while analysing sessions when customers were randomised understates the standard error."
   ],
   [
    "Control groups",
@@ -36,7 +36,7 @@
    "Allocation ratios",
    "The allocation ratio fixes how many units enter each arm, trading per-arm precision against the cost or risk of the intervention.",
    "A two-to-one allocation to a promising treatment can provide more treated experience while retaining a control estimate, at the cost of a wider comparison interval than equal allocation.",
-   "Changing an allocation ratio after looking at early results breaks the randomisation and biases the comparison, unlike a ratio declared in advance."
+   "Changing the allocation ratio part-way through and pooling the periods biases the comparison whenever the outcome drifts over time, so such an experiment must be analysed period by period."
   ],
   [
    "Blinding",
