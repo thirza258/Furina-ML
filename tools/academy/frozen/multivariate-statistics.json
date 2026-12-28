@@ -1,0 +1,302 @@
+{
+ "course_id": "multivariate-statistics",
+ "number": 27,
+ "topics": [
+  [
+   "Multivariate data",
+   "Multivariate data record several correlated variables on each unit, so the unit of analysis, the joint distribution and the pattern of missingness govern what can be estimated.",
+   "Customer profiles, questionnaire batteries and repeated measurements all require methods that treat variables jointly.",
+   "Running a separate univariate analysis for each variable and reporting the collection as if it were a multivariate conclusion."
+  ],
+  [
+   "Covariance structure",
+   "The covariance matrix contains variances on its diagonal and pairwise covariances off it, and its eigenvalues determine how well-conditioned multivariate calculations are.",
+   "Inspecting the correlation matrix and condition number before PCA, factor analysis or discriminant analysis prevents unstable results.",
+   "Inverting a near-singular covariance matrix without checking its condition number or dropping redundant variables."
+  ],
+  [
+   "Principal components analysis",
+   "Principal components analysis finds orthogonal linear combinations of the observed variables that maximise explained variance, which are not necessarily the directions that separate groups.",
+   "It reduces dimension, diagnoses collinearity and produces scores for exploration when variables are measured on comparable scales.",
+   "Choosing components by the eigenvalue-greater-than-one rule on unscaled variables or in a sample too small for the correlations to be stable."
+  ],
+  [
+   "Factor analysis",
+   "Factor analysis models each observed variable as a linear function of a smaller number of latent factors plus independent errors, and the factors are identified only up to rotation and sign.",
+   "It is used to measure a latent construct from a battery of questionnaire items and to assess convergent structure.",
+   "Interpreting one rotation of the factors as the unique true structure without checking alternative rotations or split-sample stability."
+  ],
+  [
+   "MANOVA",
+   "MANOVA tests whether mean vectors differ across groups under multivariate normality and a common covariance matrix, using a statistic based on between- and within-group covariance.",
+   "It compares several correlated outcomes across treatment arms while controlling the family-wise error rate.",
+   "Following a significant MANOVA with univariate tests and treating their p-values as if no multiplicity remained."
+  ],
+  [
+   "Canonical correlation",
+   "Canonical correlation finds pairs of linear combinations, one from each variable set, that maximise their sample correlation, with later pairs constrained to be orthogonal.",
+   "It relates a battery of cognitive measures to a set of imaging measures when both sides are multidimensional.",
+   "Interpreting the first canonical variate as a causal pathway rather than as a fitted linear combination that may not replicate."
+  ],
+  [
+   "Discriminant analysis",
+   "Linear discriminant analysis assumes class-conditional multivariate normality with a shared covariance matrix and classifies units by posterior probability.",
+   "It works well for classification with few classes, roughly balanced priors and more observations than variables.",
+   "Using linear discriminant analysis when classes have very different covariance matrices, where quadratic discriminant analysis or a regularised method is required."
+  ],
+  [
+   "Clustering",
+   "Clustering partitions units by similarity without observed labels, and each algorithm encodes a different notion of cluster shape, scale and noise.",
+   "It supports exploratory segmentation and hypothesis generation before any confirmatory test.",
+   "Presenting a k-means partition as a discovered natural grouping rather than one solution under one algorithm and one choice of k."
+  ],
+  [
+   "Distance metrics",
+   "A distance metric is non-negative, symmetric and satisfies the triangle inequality, while a dissimilarity only needs to order pairs.",
+   "Mahalanobis distance accounts for correlation and scale, making it suitable for multivariate outlier screening.",
+   "Computing Euclidean distance on raw variables whose units differ, so the largest-variance column dominates the result."
+  ],
+  [
+   "Dimension selection",
+   "Dimension selection balances explained variance against model complexity using criteria such as parallel analysis, cross-validated reconstruction error or information criteria.",
+   "Deciding how many components or factors to retain before interpreting loadings prevents reading noise as structure.",
+   "Retaining components until an arbitrary 80% variance threshold without considering sample size or the intended use."
+  ],
+  [
+   "Interpretation",
+   "Interpreting a multivariate solution means attaching domain meaning to loadings, scores or canonical variates while acknowledging rotation, sign and sampling indeterminacy.",
+   "Naming a factor from its highest-loading variables and checking that the name survives a split-sample refit keeps interpretation honest.",
+   "Naming a factor after a single variable with a modest loading while ignoring larger cross-loadings on other factors."
+  ],
+  [
+   "Common misuse",
+   "Multivariate methods are descriptive unless their sampling assumptions and pre-specified hypotheses support inference, and post-hoc naming of components inflates apparent structure.",
+   "Separating exploratory dimension reduction from confirmatory hypothesis tests keeps each claim at its proper strength.",
+   "Reporting p-values for components or clusters that were selected after inspecting the same data."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "multivariate-data",
+   "options": [
+    "Multivariate data record several correlated variables on each unit, so the unit of analysis, the joint distribution and the pattern of missingness govern what can be estimated.",
+    "Principal components analysis finds orthogonal linear combinations of the observed variables that maximise explained variance, which are not necessarily the directions that separate groups.",
+    "The covariance matrix contains variances on its diagonal and pairwise covariances off it, and its eigenvalues determine how well-conditioned multivariate calculations are."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes multivariate data?"
+  },
+  {
+   "id": "covariance-structure",
+   "options": [
+    "Principal components analysis finds orthogonal linear combinations of the observed variables that maximise explained variance, which are not necessarily the directions that separate groups.",
+    "Factor analysis models each observed variable as a linear function of a smaller number of latent factors plus independent errors, and the factors are identified only up to rotation and sign.",
+    "The covariance matrix contains variances on its diagonal and pairwise covariances off it, and its eigenvalues determine how well-conditioned multivariate calculations are."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes covariance structure?"
+  },
+  {
+   "id": "principal-components-analysis",
+   "options": [
+    "Principal components analysis finds orthogonal linear combinations of the observed variables that maximise explained variance, which are not necessarily the directions that separate groups.",
+    "Factor analysis models each observed variable as a linear function of a smaller number of latent factors plus independent errors, and the factors are identified only up to rotation and sign.",
+    "MANOVA tests whether mean vectors differ across groups under multivariate normality and a common covariance matrix, using a statistic based on between- and within-group covariance."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes principal components analysis?"
+  },
+  {
+   "id": "factor-analysis",
+   "options": [
+    "MANOVA tests whether mean vectors differ across groups under multivariate normality and a common covariance matrix, using a statistic based on between- and within-group covariance.",
+    "Factor analysis models each observed variable as a linear function of a smaller number of latent factors plus independent errors, and the factors are identified only up to rotation and sign.",
+    "Canonical correlation finds pairs of linear combinations, one from each variable set, that maximise their sample correlation, with later pairs constrained to be orthogonal."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes factor analysis?"
+  },
+  {
+   "id": "manova",
+   "options": [
+    "MANOVA tests whether mean vectors differ across groups under multivariate normality and a common covariance matrix, using a statistic based on between- and within-group covariance.",
+    "Linear discriminant analysis assumes class-conditional multivariate normality with a shared covariance matrix and classifies units by posterior probability.",
+    "Canonical correlation finds pairs of linear combinations, one from each variable set, that maximise their sample correlation, with later pairs constrained to be orthogonal."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes MANOVA?"
+  },
+  {
+   "id": "canonical-correlation",
+   "options": [
+    "Canonical correlation finds pairs of linear combinations, one from each variable set, that maximise their sample correlation, with later pairs constrained to be orthogonal.",
+    "Linear discriminant analysis assumes class-conditional multivariate normality with a shared covariance matrix and classifies units by posterior probability.",
+    "Clustering partitions units by similarity without observed labels, and each algorithm encodes a different notion of cluster shape, scale and noise."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes canonical correlation?"
+  },
+  {
+   "id": "discriminant-analysis",
+   "options": [
+    "Clustering partitions units by similarity without observed labels, and each algorithm encodes a different notion of cluster shape, scale and noise.",
+    "A distance metric is non-negative, symmetric and satisfies the triangle inequality, while a dissimilarity only needs to order pairs.",
+    "Linear discriminant analysis assumes class-conditional multivariate normality with a shared covariance matrix and classifies units by posterior probability."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes discriminant analysis?"
+  },
+  {
+   "id": "clustering",
+   "options": [
+    "A distance metric is non-negative, symmetric and satisfies the triangle inequality, while a dissimilarity only needs to order pairs.",
+    "Dimension selection balances explained variance against model complexity using criteria such as parallel analysis, cross-validated reconstruction error or information criteria.",
+    "Clustering partitions units by similarity without observed labels, and each algorithm encodes a different notion of cluster shape, scale and noise."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes clustering?"
+  },
+  {
+   "id": "distance-metrics",
+   "options": [
+    "A distance metric is non-negative, symmetric and satisfies the triangle inequality, while a dissimilarity only needs to order pairs.",
+    "Interpreting a multivariate solution means attaching domain meaning to loadings, scores or canonical variates while acknowledging rotation, sign and sampling indeterminacy.",
+    "Dimension selection balances explained variance against model complexity using criteria such as parallel analysis, cross-validated reconstruction error or information criteria."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes distance metrics?"
+  },
+  {
+   "id": "dimension-selection",
+   "options": [
+    "Multivariate methods are descriptive unless their sampling assumptions and pre-specified hypotheses support inference, and post-hoc naming of components inflates apparent structure.",
+    "Interpreting a multivariate solution means attaching domain meaning to loadings, scores or canonical variates while acknowledging rotation, sign and sampling indeterminacy.",
+    "Dimension selection balances explained variance against model complexity using criteria such as parallel analysis, cross-validated reconstruction error or information criteria."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes dimension selection?"
+  },
+  {
+   "id": "interpretation",
+   "options": [
+    "Multivariate methods are descriptive unless their sampling assumptions and pre-specified hypotheses support inference, and post-hoc naming of components inflates apparent structure.",
+    "Interpreting a multivariate solution means attaching domain meaning to loadings, scores or canonical variates while acknowledging rotation, sign and sampling indeterminacy.",
+    "Multivariate data record several correlated variables on each unit, so the unit of analysis, the joint distribution and the pattern of missingness govern what can be estimated."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes interpretation?"
+  },
+  {
+   "id": "common-misuse",
+   "options": [
+    "The covariance matrix contains variances on its diagonal and pairwise covariances off it, and its eigenvalues determine how well-conditioned multivariate calculations are.",
+    "Multivariate data record several correlated variables on each unit, so the unit of analysis, the joint distribution and the pattern of missingness govern what can be estimated.",
+    "Multivariate methods are descriptive unless their sampling assumptions and pre-specified hypotheses support inference, and post-hoc naming of components inflates apparent structure."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes common misuse?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "multivariate-data",
+   [
+    "Multivariate data record several correlated variables on each unit, so the unit of analysis, the joint distribution and the pattern of missingness govern what can be estimated.",
+    "Principal components analysis finds orthogonal linear combinations of the observed variables that maximise explained variance, which are not necessarily the directions that separate groups.",
+    "The covariance matrix contains variances on its diagonal and pairwise covariances off it, and its eigenvalues determine how well-conditioned multivariate calculations are."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "covariance-structure",
+   [
+    "Principal components analysis finds orthogonal linear combinations of the observed variables that maximise explained variance, which are not necessarily the directions that separate groups.",
+    "Factor analysis models each observed variable as a linear function of a smaller number of latent factors plus independent errors, and the factors are identified only up to rotation and sign.",
+    "The covariance matrix contains variances on its diagonal and pairwise covariances off it, and its eigenvalues determine how well-conditioned multivariate calculations are."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "principal-components-analysis",
+   [
+    "Principal components analysis finds orthogonal linear combinations of the observed variables that maximise explained variance, which are not necessarily the directions that separate groups.",
+    "Factor analysis models each observed variable as a linear function of a smaller number of latent factors plus independent errors, and the factors are identified only up to rotation and sign.",
+    "MANOVA tests whether mean vectors differ across groups under multivariate normality and a common covariance matrix, using a statistic based on between- and within-group covariance."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "manova",
+   [
+    "MANOVA tests whether mean vectors differ across groups under multivariate normality and a common covariance matrix, using a statistic based on between- and within-group covariance.",
+    "Linear discriminant analysis assumes class-conditional multivariate normality with a shared covariance matrix and classifies units by posterior probability.",
+    "Canonical correlation finds pairs of linear combinations, one from each variable set, that maximise their sample correlation, with later pairs constrained to be orthogonal."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "canonical-correlation",
+   [
+    "Canonical correlation finds pairs of linear combinations, one from each variable set, that maximise their sample correlation, with later pairs constrained to be orthogonal.",
+    "Linear discriminant analysis assumes class-conditional multivariate normality with a shared covariance matrix and classifies units by posterior probability.",
+    "Clustering partitions units by similarity without observed labels, and each algorithm encodes a different notion of cluster shape, scale and noise."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "discriminant-analysis",
+   [
+    "Clustering partitions units by similarity without observed labels, and each algorithm encodes a different notion of cluster shape, scale and noise.",
+    "A distance metric is non-negative, symmetric and satisfies the triangle inequality, while a dissimilarity only needs to order pairs.",
+    "Linear discriminant analysis assumes class-conditional multivariate normality with a shared covariance matrix and classifies units by posterior probability."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "clustering",
+   [
+    "A distance metric is non-negative, symmetric and satisfies the triangle inequality, while a dissimilarity only needs to order pairs.",
+    "Dimension selection balances explained variance against model complexity using criteria such as parallel analysis, cross-validated reconstruction error or information criteria.",
+    "Clustering partitions units by similarity without observed labels, and each algorithm encodes a different notion of cluster shape, scale and noise."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "dimension-selection",
+   [
+    "Multivariate methods are descriptive unless their sampling assumptions and pre-specified hypotheses support inference, and post-hoc naming of components inflates apparent structure.",
+    "Interpreting a multivariate solution means attaching domain meaning to loadings, scores or canonical variates while acknowledging rotation, sign and sampling indeterminacy.",
+    "Dimension selection balances explained variance against model complexity using criteria such as parallel analysis, cross-validated reconstruction error or information criteria."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "interpretation",
+   [
+    "Multivariate methods are descriptive unless their sampling assumptions and pre-specified hypotheses support inference, and post-hoc naming of components inflates apparent structure.",
+    "Interpreting a multivariate solution means attaching domain meaning to loadings, scores or canonical variates while acknowledging rotation, sign and sampling indeterminacy.",
+    "Multivariate data record several correlated variables on each unit, so the unit of analysis, the joint distribution and the pattern of missingness govern what can be estimated."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "common-misuse",
+   [
+    "The covariance matrix contains variances on its diagonal and pairwise covariances off it, and its eigenvalues determine how well-conditioned multivariate calculations are.",
+    "Multivariate data record several correlated variables on each unit, so the unit of analysis, the joint distribution and the pattern of missingness govern what can be estimated.",
+    "Multivariate methods are descriptive unless their sampling assumptions and pre-specified hypotheses support inference, and post-hoc naming of components inflates apparent structure."
+   ],
+   2
+  ]
+ ]
+}

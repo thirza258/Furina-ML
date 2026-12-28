@@ -1,0 +1,270 @@
+{
+ "course_id": "feature-engineering",
+ "number": 20,
+ "topics": [
+  [
+   "Feature types and model assumptions",
+   "A feature is a measurable input to a model, and its type, whether numeric, categorical, ordinal, temporal, text or derived, determines which transformations and models are valid.",
+   "Separating a customer's tenure in months, plan tier and signup weekday highlights that only the first is continuous and the other two need encoding.",
+   "Treating an ordinal rating or a postal code as a continuous number imposes an order or distance the values do not have."
+  ],
+  [
+   "Encoding categorical variables",
+   "Categorical encoding converts labels into numeric representations, such as one-hot columns for unordered categories or ordinal codes for a defined order.",
+   "One-hot encoding a payment method with four levels lets a linear model estimate a separate effect per method, while target encoding suits a high-cardinality merchant identifier.",
+   "One-hot encoding thousands of unique values creates a sparse matrix that overfits, and target encoding computed on the training rows without out-of-fold statistics leaks the target."
+  ],
+  [
+   "Scaling and normalisation",
+   "Scaling puts numeric features on comparable ranges, using standardisation to zero mean and unit variance or min-max scaling to a fixed interval.",
+   "Distance-based models such as k-nearest neighbours and regularised linear models need standardisation so a revenue column in thousands does not dominate a ratio bounded by one.",
+   "Fitting the scaler on the full dataset before splitting leaks test-set information into training, and tree-based models usually do not need scaling at all."
+  ],
+  [
+   "Transformations for shape",
+   "A transformation reshapes a feature's distribution or its relationship with the target, such as a logarithm for skew, a square for curvature or a binning rule for non-linearity.",
+   "Applying log1p to a heavily right-skewed claim amount reduces the influence of a few large claims and makes a linear model's errors closer to symmetric.",
+   "Taking a log of a variable that contains zeros or negatives produces invalid values, and adding an arbitrary constant changes the interpretation of the coefficient."
+  ],
+  [
+   "Interaction features",
+   "An interaction feature encodes the combined effect of two or more variables when their joint influence differs from the sum of their separate effects.",
+   "Multiplying price by a promotion flag lets a model capture that discounts lift demand far more in the premium segment than in the budget segment.",
+   "Adding many pairwise interactions without regularisation inflates dimensionality and fits noise, and a ratio whose denominator can be zero produces undefined values."
+  ],
+  [
+   "Temporal features",
+   "Temporal features convert timestamps into model inputs such as elapsed time, calendar components, lags, rolling aggregates and time since a prior event.",
+   "For churn prediction, days since last login, login count in the past 28 days and whether the account was created on a weekend carry more signal than the raw timestamp.",
+   "A random train-test split on time-ordered events leaks future information, so the split must respect time and every lag must be built only from data available at the prediction moment."
+  ],
+  [
+   "Text features",
+   "Text features turn documents into numeric representations, from bag-of-words and TF-IDF counts to embeddings and task-specific token statistics.",
+   "TF-IDF weighted unigrams and bigrams on support tickets separate billing complaints from technical faults before a classifier is trained.",
+   "Fitting a vectorizer before the train-test split leaks vocabulary and document frequencies, and stripping negation during preprocessing can reverse the meaning of a review."
+  ],
+  [
+   "Preventing leakage",
+   "Leakage occurs when a feature or preprocessing step uses information that will not be available at prediction time or that comes from the evaluation period.",
+   "Recalculating a customer's average order value only from orders placed before the prediction date prevents future purchases from inflating the feature's apparent power.",
+   "High cross-validated accuracy that collapses in production is a classic leakage symptom, often caused by target-derived aggregates or by fitting imputers on the full dataset."
+  ],
+  [
+   "Feature selection",
+   "Feature selection keeps a subset of inputs chosen for predictive value, stability, cost or interpretability, using filter, wrapper or embedded methods.",
+   "Recursive feature elimination or L1 regularisation can trim hundreds of engineered columns to a manageable set before a model is deployed to a latency-sensitive service.",
+   "Selecting features on the full dataset and then reporting cross-validated performance overstates accuracy, because selection must sit inside the resampling loop."
+  ],
+  [
+   "Documenting a feature set",
+   "A feature set is a versioned contract describing each feature's definition, source, transformation, freshness and ownership.",
+   "A feature dictionary records that days_since_last_login is computed nightly from the authentication log, excludes admin accounts and is owned by the growth team.",
+   "Leaving feature definitions in notebook cells lets a retrained model silently use a different calculation, so training and serving pipelines must share one definition."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "feature-types-and-model-assumptions",
+   "options": [
+    "A feature is a measurable input to a model, and its type, whether numeric, categorical, ordinal, temporal, text or derived, determines which transformations and models are valid.",
+    "Categorical encoding converts labels into numeric representations, such as one-hot columns for unordered categories or ordinal codes for a defined order.",
+    "Scaling puts numeric features on comparable ranges, using standardisation to zero mean and unit variance or min-max scaling to a fixed interval."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes feature types and model assumptions?"
+  },
+  {
+   "id": "encoding-categorical-variables",
+   "options": [
+    "A transformation reshapes a feature's distribution or its relationship with the target, such as a logarithm for skew, a square for curvature or a binning rule for non-linearity.",
+    "Categorical encoding converts labels into numeric representations, such as one-hot columns for unordered categories or ordinal codes for a defined order.",
+    "Scaling puts numeric features on comparable ranges, using standardisation to zero mean and unit variance or min-max scaling to a fixed interval."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes encoding categorical variables?"
+  },
+  {
+   "id": "scaling-and-normalisation",
+   "options": [
+    "An interaction feature encodes the combined effect of two or more variables when their joint influence differs from the sum of their separate effects.",
+    "A transformation reshapes a feature's distribution or its relationship with the target, such as a logarithm for skew, a square for curvature or a binning rule for non-linearity.",
+    "Scaling puts numeric features on comparable ranges, using standardisation to zero mean and unit variance or min-max scaling to a fixed interval."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes scaling and normalisation?"
+  },
+  {
+   "id": "transformations-for-shape",
+   "options": [
+    "Temporal features convert timestamps into model inputs such as elapsed time, calendar components, lags, rolling aggregates and time since a prior event.",
+    "A transformation reshapes a feature's distribution or its relationship with the target, such as a logarithm for skew, a square for curvature or a binning rule for non-linearity.",
+    "An interaction feature encodes the combined effect of two or more variables when their joint influence differs from the sum of their separate effects."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes transformations for shape?"
+  },
+  {
+   "id": "interaction-features",
+   "options": [
+    "Text features turn documents into numeric representations, from bag-of-words and TF-IDF counts to embeddings and task-specific token statistics.",
+    "Temporal features convert timestamps into model inputs such as elapsed time, calendar components, lags, rolling aggregates and time since a prior event.",
+    "An interaction feature encodes the combined effect of two or more variables when their joint influence differs from the sum of their separate effects."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes interaction features?"
+  },
+  {
+   "id": "temporal-features",
+   "options": [
+    "Leakage occurs when a feature or preprocessing step uses information that will not be available at prediction time or that comes from the evaluation period.",
+    "Temporal features convert timestamps into model inputs such as elapsed time, calendar components, lags, rolling aggregates and time since a prior event.",
+    "Text features turn documents into numeric representations, from bag-of-words and TF-IDF counts to embeddings and task-specific token statistics."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes temporal features?"
+  },
+  {
+   "id": "text-features",
+   "options": [
+    "Feature selection keeps a subset of inputs chosen for predictive value, stability, cost or interpretability, using filter, wrapper or embedded methods.",
+    "Text features turn documents into numeric representations, from bag-of-words and TF-IDF counts to embeddings and task-specific token statistics.",
+    "Leakage occurs when a feature or preprocessing step uses information that will not be available at prediction time or that comes from the evaluation period."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes text features?"
+  },
+  {
+   "id": "preventing-leakage",
+   "options": [
+    "A feature set is a versioned contract describing each feature's definition, source, transformation, freshness and ownership.",
+    "Leakage occurs when a feature or preprocessing step uses information that will not be available at prediction time or that comes from the evaluation period.",
+    "Feature selection keeps a subset of inputs chosen for predictive value, stability, cost or interpretability, using filter, wrapper or embedded methods."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes preventing leakage?"
+  },
+  {
+   "id": "feature-selection",
+   "options": [
+    "A feature set is a versioned contract describing each feature's definition, source, transformation, freshness and ownership.",
+    "Feature selection keeps a subset of inputs chosen for predictive value, stability, cost or interpretability, using filter, wrapper or embedded methods.",
+    "A feature is a measurable input to a model, and its type, whether numeric, categorical, ordinal, temporal, text or derived, determines which transformations and models are valid."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes feature selection?"
+  },
+  {
+   "id": "documenting-a-feature-set",
+   "options": [
+    "Categorical encoding converts labels into numeric representations, such as one-hot columns for unordered categories or ordinal codes for a defined order.",
+    "A feature is a measurable input to a model, and its type, whether numeric, categorical, ordinal, temporal, text or derived, determines which transformations and models are valid.",
+    "A feature set is a versioned contract describing each feature's definition, source, transformation, freshness and ownership."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes documenting a feature set?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "feature-types-and-model-assumptions",
+   [
+    "A feature is a measurable input to a model, and its type, whether numeric, categorical, ordinal, temporal, text or derived, determines which transformations and models are valid.",
+    "Categorical encoding converts labels into numeric representations, such as one-hot columns for unordered categories or ordinal codes for a defined order.",
+    "Scaling puts numeric features on comparable ranges, using standardisation to zero mean and unit variance or min-max scaling to a fixed interval."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "encoding-categorical-variables",
+   [
+    "A transformation reshapes a feature's distribution or its relationship with the target, such as a logarithm for skew, a square for curvature or a binning rule for non-linearity.",
+    "Categorical encoding converts labels into numeric representations, such as one-hot columns for unordered categories or ordinal codes for a defined order.",
+    "Scaling puts numeric features on comparable ranges, using standardisation to zero mean and unit variance or min-max scaling to a fixed interval."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "scaling-and-normalisation",
+   [
+    "An interaction feature encodes the combined effect of two or more variables when their joint influence differs from the sum of their separate effects.",
+    "A transformation reshapes a feature's distribution or its relationship with the target, such as a logarithm for skew, a square for curvature or a binning rule for non-linearity.",
+    "Scaling puts numeric features on comparable ranges, using standardisation to zero mean and unit variance or min-max scaling to a fixed interval."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "transformations-for-shape",
+   [
+    "Temporal features convert timestamps into model inputs such as elapsed time, calendar components, lags, rolling aggregates and time since a prior event.",
+    "A transformation reshapes a feature's distribution or its relationship with the target, such as a logarithm for skew, a square for curvature or a binning rule for non-linearity.",
+    "An interaction feature encodes the combined effect of two or more variables when their joint influence differs from the sum of their separate effects."
+   ],
+   1
+  ],
+  [
+   "exam-5",
+   "interaction-features",
+   [
+    "Text features turn documents into numeric representations, from bag-of-words and TF-IDF counts to embeddings and task-specific token statistics.",
+    "Temporal features convert timestamps into model inputs such as elapsed time, calendar components, lags, rolling aggregates and time since a prior event.",
+    "An interaction feature encodes the combined effect of two or more variables when their joint influence differs from the sum of their separate effects."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "temporal-features",
+   [
+    "Leakage occurs when a feature or preprocessing step uses information that will not be available at prediction time or that comes from the evaluation period.",
+    "Temporal features convert timestamps into model inputs such as elapsed time, calendar components, lags, rolling aggregates and time since a prior event.",
+    "Text features turn documents into numeric representations, from bag-of-words and TF-IDF counts to embeddings and task-specific token statistics."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "text-features",
+   [
+    "Feature selection keeps a subset of inputs chosen for predictive value, stability, cost or interpretability, using filter, wrapper or embedded methods.",
+    "Text features turn documents into numeric representations, from bag-of-words and TF-IDF counts to embeddings and task-specific token statistics.",
+    "Leakage occurs when a feature or preprocessing step uses information that will not be available at prediction time or that comes from the evaluation period."
+   ],
+   1
+  ],
+  [
+   "exam-8",
+   "preventing-leakage",
+   [
+    "A feature set is a versioned contract describing each feature's definition, source, transformation, freshness and ownership.",
+    "Leakage occurs when a feature or preprocessing step uses information that will not be available at prediction time or that comes from the evaluation period.",
+    "Feature selection keeps a subset of inputs chosen for predictive value, stability, cost or interpretability, using filter, wrapper or embedded methods."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "feature-selection",
+   [
+    "A feature set is a versioned contract describing each feature's definition, source, transformation, freshness and ownership.",
+    "Feature selection keeps a subset of inputs chosen for predictive value, stability, cost or interpretability, using filter, wrapper or embedded methods.",
+    "A feature is a measurable input to a model, and its type, whether numeric, categorical, ordinal, temporal, text or derived, determines which transformations and models are valid."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "documenting-a-feature-set",
+   [
+    "Categorical encoding converts labels into numeric representations, such as one-hot columns for unordered categories or ordinal codes for a defined order.",
+    "A feature is a measurable input to a model, and its type, whether numeric, categorical, ordinal, temporal, text or derived, determines which transformations and models are valid.",
+    "A feature set is a versioned contract describing each feature's definition, source, transformation, freshness and ownership."
+   ],
+   2
+  ]
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "course_id": "reinforcement-learning",
+ "number": 53,
+ "topics": [
+  [
+   "Agents, rewards and returns",
+   "An agent observes a state, acts, then receives a reward and the next state, and seeks behaviour that maximises expected discounted return G = Σ γ^k r_(t+k+1), not immediate reward.",
+   "The reward, the discount and the episode boundaries are the design decisions: γ near 1 values long-term consequences, while dense intermediate rewards make credit assignment easier.",
+   "Rewarding a proxy that the agent can exploit, such as points instead of progress, produces behaviour that scores well and fails the real goal: reward hacking."
+  ],
+  [
+   "Markov decision processes",
+   "A tuple (S, A, P, R, γ) in which transition probabilities and rewards depend only on the current state and action, so the state summarises all the history that matters for the future.",
+   "Writing the problem down this way makes explicit what the agent observes; partially observed problems need memory, stacked observations or a belief state.",
+   "Calling a problem Markov when the observation omits something the future depends on, such as velocity in a single image, which no memoryless policy can recover."
+  ],
+  [
+   "Bellman equations and value functions",
+   "Recursive identities expressing the value of a state or state-action pair as expected immediate reward plus the discounted value of the successor, with a max over actions in the optimal form.",
+   "Policy evaluation solves the expectation form for V^π; the optimality form defines Q*(s, a), and acting greedily with respect to Q* is optimal.",
+   "Confusing V with Q: improving a policy from V alone needs a model of the transitions, whereas Q lets the agent choose actions without one."
+  ],
+  [
+   "Dynamic programming",
+   "Computing values exactly from a known model by repeated backups over all states: one scheme alternates full evaluation and greedy improvement, another applies the optimality backup until convergence.",
+   "Policy and value iteration solve small tabular problems exactly and provide the reference answer against which sampling methods are checked; with γ < 1 each backup is a contraction.",
+   "Assuming the model is known: most real problems have unknown transition probabilities, and sweeping every state is infeasible for large state spaces."
+  ],
+  [
+   "Monte Carlo methods",
+   "Estimating values by averaging complete sampled returns observed after visiting a state or state-action pair, which needs no model and no bootstrapping but only works for episodic tasks.",
+   "Estimates are unbiased but high-variance; first-visit or every-visit averaging with exploring starts or ε-soft policies ensures every action is tried.",
+   "Off-policy evaluation with ordinary importance sampling can have unbounded variance; weighted importance sampling trades a little bias for stability."
+  ],
+  [
+   "Temporal-difference learning",
+   "Updating a value estimate towards a bootstrapped target r + γ·V(s′) after every step, combining sampling as in Monte Carlo with backups from current estimates as in dynamic programming.",
+   "TD(0) learns online and from incomplete episodes; n-step and λ-returns interpolate between TD and Monte Carlo to tune the bias-variance trade-off.",
+   "Bootstrapping from poor estimates propagates their errors, and a learning rate that is too large makes values oscillate instead of converging."
+  ],
+  [
+   "Q-learning and SARSA",
+   "Tabular control updates towards r + γ·Q(s′, a′): one uses the action the agent actually takes next (on-policy), the other the maximum over next actions (off-policy, learning the greedy policy).",
+   "With ε-greedy exploration near a hazard, the on-policy method learns a safer route that accounts for its own exploration, while the off-policy method learns the optimal but riskier one.",
+   "Never decaying exploration keeps the agent acting randomly, and decaying it too fast freezes the agent on a poor early estimate."
+  ],
+  [
+   "Function approximation",
+   "Representing values or policies with parameterised functions, from linear features to neural networks, so experience generalises across states too numerous to tabulate.",
+   "Semi-gradient TD moves the parameters towards bootstrapped targets; the features or architecture decide which states the agent treats as similar.",
+   "Combining approximation, bootstrapping and off-policy learning, the so-called deadly triad, can make values diverge even on small problems."
+  ],
+  [
+   "Deep Q-networks",
+   "Q-learning with a neural network over raw observations, stabilised by a replay buffer that breaks the correlation between consecutive samples and a target network refreshed only periodically.",
+   "Double Q-learning reduces the overestimation caused by the max operator; prioritised replay and dueling value and advantage heads improve sample efficiency.",
+   "Reporting one random seed: deep RL results vary widely between seeds, so report the distribution over several runs with intervals."
+  ],
+  [
+   "Policy gradient methods",
+   "Adjusting the parameters of a stochastic action-selection rule along ∇J(θ) = E[∇ log π_θ(a|s) · G], which raises the probability of actions that were followed by high returns.",
+   "They handle continuous actions and stochastic policies naturally; subtracting a baseline such as V(s) reduces variance without biasing the gradient.",
+   "Without a baseline and enough episodes per update the estimate is so noisy that learning stalls or collapses; normalise advantages and batch episodes."
+  ],
+  [
+   "Actor-critic and PPO",
+   "A policy updated with advantage estimates from a learned value function, where a clipped probability-ratio objective keeps each update close to the previous policy.",
+   "Generalised advantage estimation with the clipped surrogate makes PPO a robust default for simulated control and for fine-tuning language models from human feedback.",
+   "Treating its hyperparameters as universal: the clip range, epochs per batch and normalisation details change results as much as the choice of algorithm."
+  ],
+  [
+   "Offline and model-based RL",
+   "Learning a policy from a fixed log of past decisions without new interaction, or learning a dynamics model and planning or generating simulated experience with it.",
+   "Offline methods suit healthcare, recommendation and robotics logs where exploration is unsafe, and conservative variants penalise actions the data never shows; learned models reduce costly real interaction.",
+   "Applying off-policy algorithms naively to logged data overestimates actions the data never contains, and model errors compound over long planning horizons."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "agents-rewards-and-returns",
+   "options": [
+    "Recursive identities expressing the value of a state or state-action pair as expected immediate reward plus the discounted value of the successor, with a max over actions in the optimal form.",
+    "A tuple (S, A, P, R, γ) in which transition probabilities and rewards depend only on the current state and action, so the state summarises all the history that matters for the future.",
+    "An agent observes a state, acts, then receives a reward and the next state, and seeks behaviour that maximises expected discounted return G = Σ γ^k r_(t+k+1), not immediate reward."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes agents, rewards and returns?"
+  },
+  {
+   "id": "markov-decision-processes",
+   "options": [
+    "Computing values exactly from a known model by repeated backups over all states: one scheme alternates full evaluation and greedy improvement, another applies the optimality backup until convergence.",
+    "Recursive identities expressing the value of a state or state-action pair as expected immediate reward plus the discounted value of the successor, with a max over actions in the optimal form.",
+    "A tuple (S, A, P, R, γ) in which transition probabilities and rewards depend only on the current state and action, so the state summarises all the history that matters for the future."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes Markov decision processes?"
+  },
+  {
+   "id": "bellman-equations-and-value-functions",
+   "options": [
+    "Estimating values by averaging complete sampled returns observed after visiting a state or state-action pair, which needs no model and no bootstrapping but only works for episodic tasks.",
+    "Computing values exactly from a known model by repeated backups over all states: one scheme alternates full evaluation and greedy improvement, another applies the optimality backup until convergence.",
+    "Recursive identities expressing the value of a state or state-action pair as expected immediate reward plus the discounted value of the successor, with a max over actions in the optimal form."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes Bellman equations and value functions?"
+  },
+  {
+   "id": "dynamic-programming",
+   "options": [
+    "Computing values exactly from a known model by repeated backups over all states: one scheme alternates full evaluation and greedy improvement, another applies the optimality backup until convergence.",
+    "Estimating values by averaging complete sampled returns observed after visiting a state or state-action pair, which needs no model and no bootstrapping but only works for episodic tasks.",
+    "Updating a value estimate towards a bootstrapped target r + γ·V(s′) after every step, combining sampling as in Monte Carlo with backups from current estimates as in dynamic programming."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes dynamic programming?"
+  },
+  {
+   "id": "monte-carlo-methods",
+   "options": [
+    "Updating a value estimate towards a bootstrapped target r + γ·V(s′) after every step, combining sampling as in Monte Carlo with backups from current estimates as in dynamic programming.",
+    "Tabular control updates towards r + γ·Q(s′, a′): one uses the action the agent actually takes next (on-policy), the other the maximum over next actions (off-policy, learning the greedy policy).",
+    "Estimating values by averaging complete sampled returns observed after visiting a state or state-action pair, which needs no model and no bootstrapping but only works for episodic tasks."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes Monte Carlo methods?"
+  },
+  {
+   "id": "temporal-difference-learning",
+   "options": [
+    "Representing values or policies with parameterised functions, from linear features to neural networks, so experience generalises across states too numerous to tabulate.",
+    "Tabular control updates towards r + γ·Q(s′, a′): one uses the action the agent actually takes next (on-policy), the other the maximum over next actions (off-policy, learning the greedy policy).",
+    "Updating a value estimate towards a bootstrapped target r + γ·V(s′) after every step, combining sampling as in Monte Carlo with backups from current estimates as in dynamic programming."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes temporal-difference learning?"
+  },
+  {
+   "id": "q-learning-and-sarsa",
+   "options": [
+    "Representing values or policies with parameterised functions, from linear features to neural networks, so experience generalises across states too numerous to tabulate.",
+    "Tabular control updates towards r + γ·Q(s′, a′): one uses the action the agent actually takes next (on-policy), the other the maximum over next actions (off-policy, learning the greedy policy).",
+    "Q-learning with a neural network over raw observations, stabilised by a replay buffer that breaks the correlation between consecutive samples and a target network refreshed only periodically."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes Q-learning and SARSA?"
+  },
+  {
+   "id": "function-approximation",
+   "options": [
+    "Q-learning with a neural network over raw observations, stabilised by a replay buffer that breaks the correlation between consecutive samples and a target network refreshed only periodically.",
+    "Adjusting the parameters of a stochastic action-selection rule along ∇J(θ) = E[∇ log π_θ(a|s) · G], which raises the probability of actions that were followed by high returns.",
+    "Representing values or policies with parameterised functions, from linear features to neural networks, so experience generalises across states too numerous to tabulate."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes function approximation?"
+  },
+  {
+   "id": "deep-q-networks",
+   "options": [
+    "A policy updated with advantage estimates from a learned value function, where a clipped probability-ratio objective keeps each update close to the previous policy.",
+    "Adjusting the parameters of a stochastic action-selection rule along ∇J(θ) = E[∇ log π_θ(a|s) · G], which raises the probability of actions that were followed by high returns.",
+    "Q-learning with a neural network over raw observations, stabilised by a replay buffer that breaks the correlation between consecutive samples and a target network refreshed only periodically."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes deep Q-networks?"
+  },
+  {
+   "id": "policy-gradient-methods",
+   "options": [
+    "A policy updated with advantage estimates from a learned value function, where a clipped probability-ratio objective keeps each update close to the previous policy.",
+    "Adjusting the parameters of a stochastic action-selection rule along ∇J(θ) = E[∇ log π_θ(a|s) · G], which raises the probability of actions that were followed by high returns.",
+    "Learning a policy from a fixed log of past decisions without new interaction, or learning a dynamics model and planning or generating simulated experience with it."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes policy gradient methods?"
+  },
+  {
+   "id": "actor-critic-and-ppo",
+   "options": [
+    "An agent observes a state, acts, then receives a reward and the next state, and seeks behaviour that maximises expected discounted return G = Σ γ^k r_(t+k+1), not immediate reward.",
+    "A policy updated with advantage estimates from a learned value function, where a clipped probability-ratio objective keeps each update close to the previous policy.",
+    "Learning a policy from a fixed log of past decisions without new interaction, or learning a dynamics model and planning or generating simulated experience with it."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes actor-critic and PPO?"
+  },
+  {
+   "id": "offline-and-model-based-rl",
+   "options": [
+    "Learning a policy from a fixed log of past decisions without new interaction, or learning a dynamics model and planning or generating simulated experience with it.",
+    "An agent observes a state, acts, then receives a reward and the next state, and seeks behaviour that maximises expected discounted return G = Σ γ^k r_(t+k+1), not immediate reward.",
+    "A tuple (S, A, P, R, γ) in which transition probabilities and rewards depend only on the current state and action, so the state summarises all the history that matters for the future."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes offline and model-based RL?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "agents-rewards-and-returns",
+   [
+    "Recursive identities expressing the value of a state or state-action pair as expected immediate reward plus the discounted value of the successor, with a max over actions in the optimal form.",
+    "A tuple (S, A, P, R, γ) in which transition probabilities and rewards depend only on the current state and action, so the state summarises all the history that matters for the future.",
+    "An agent observes a state, acts, then receives a reward and the next state, and seeks behaviour that maximises expected discounted return G = Σ γ^k r_(t+k+1), not immediate reward."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "markov-decision-processes",
+   [
+    "Computing values exactly from a known model by repeated backups over all states: one scheme alternates full evaluation and greedy improvement, another applies the optimality backup until convergence.",
+    "Recursive identities expressing the value of a state or state-action pair as expected immediate reward plus the discounted value of the successor, with a max over actions in the optimal form.",
+    "A tuple (S, A, P, R, γ) in which transition probabilities and rewards depend only on the current state and action, so the state summarises all the history that matters for the future."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "bellman-equations-and-value-functions",
+   [
+    "Estimating values by averaging complete sampled returns observed after visiting a state or state-action pair, which needs no model and no bootstrapping but only works for episodic tasks.",
+    "Computing values exactly from a known model by repeated backups over all states: one scheme alternates full evaluation and greedy improvement, another applies the optimality backup until convergence.",
+    "Recursive identities expressing the value of a state or state-action pair as expected immediate reward plus the discounted value of the successor, with a max over actions in the optimal form."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "monte-carlo-methods",
+   [
+    "Updating a value estimate towards a bootstrapped target r + γ·V(s′) after every step, combining sampling as in Monte Carlo with backups from current estimates as in dynamic programming.",
+    "Tabular control updates towards r + γ·Q(s′, a′): one uses the action the agent actually takes next (on-policy), the other the maximum over next actions (off-policy, learning the greedy policy).",
+    "Estimating values by averaging complete sampled returns observed after visiting a state or state-action pair, which needs no model and no bootstrapping but only works for episodic tasks."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "temporal-difference-learning",
+   [
+    "Representing values or policies with parameterised functions, from linear features to neural networks, so experience generalises across states too numerous to tabulate.",
+    "Tabular control updates towards r + γ·Q(s′, a′): one uses the action the agent actually takes next (on-policy), the other the maximum over next actions (off-policy, learning the greedy policy).",
+    "Updating a value estimate towards a bootstrapped target r + γ·V(s′) after every step, combining sampling as in Monte Carlo with backups from current estimates as in dynamic programming."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "q-learning-and-sarsa",
+   [
+    "Representing values or policies with parameterised functions, from linear features to neural networks, so experience generalises across states too numerous to tabulate.",
+    "Tabular control updates towards r + γ·Q(s′, a′): one uses the action the agent actually takes next (on-policy), the other the maximum over next actions (off-policy, learning the greedy policy).",
+    "Q-learning with a neural network over raw observations, stabilised by a replay buffer that breaks the correlation between consecutive samples and a target network refreshed only periodically."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "function-approximation",
+   [
+    "Q-learning with a neural network over raw observations, stabilised by a replay buffer that breaks the correlation between consecutive samples and a target network refreshed only periodically.",
+    "Adjusting the parameters of a stochastic action-selection rule along ∇J(θ) = E[∇ log π_θ(a|s) · G], which raises the probability of actions that were followed by high returns.",
+    "Representing values or policies with parameterised functions, from linear features to neural networks, so experience generalises across states too numerous to tabulate."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "policy-gradient-methods",
+   [
+    "A policy updated with advantage estimates from a learned value function, where a clipped probability-ratio objective keeps each update close to the previous policy.",
+    "Adjusting the parameters of a stochastic action-selection rule along ∇J(θ) = E[∇ log π_θ(a|s) · G], which raises the probability of actions that were followed by high returns.",
+    "Learning a policy from a fixed log of past decisions without new interaction, or learning a dynamics model and planning or generating simulated experience with it."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "actor-critic-and-ppo",
+   [
+    "An agent observes a state, acts, then receives a reward and the next state, and seeks behaviour that maximises expected discounted return G = Σ γ^k r_(t+k+1), not immediate reward.",
+    "A policy updated with advantage estimates from a learned value function, where a clipped probability-ratio objective keeps each update close to the previous policy.",
+    "Learning a policy from a fixed log of past decisions without new interaction, or learning a dynamics model and planning or generating simulated experience with it."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "offline-and-model-based-rl",
+   [
+    "Learning a policy from a fixed log of past decisions without new interaction, or learning a dynamics model and planning or generating simulated experience with it.",
+    "An agent observes a state, acts, then receives a reward and the next state, and seeks behaviour that maximises expected discounted return G = Σ γ^k r_(t+k+1), not immediate reward.",
+    "A tuple (S, A, P, R, γ) in which transition probabilities and rewards depend only on the current state and action, so the state summarises all the history that matters for the future."
+   ],
+   0
+  ]
+ ]
+}

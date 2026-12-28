@@ -1,0 +1,302 @@
+{
+ "course_id": "python-for-data-science",
+ "number": 5,
+ "topics": [
+  [
+   "Variables and types",
+   "A variable binds a name to an object, and the object's type determines which operations are valid.",
+   "Checking type and value at the boundary of a dataset catches silent string-versus-number errors early.",
+   "Relying on implicit coercion hides bugs such as concatenating text and numbers."
+  ],
+  [
+   "Strings and formatting",
+   "Strings are immutable sequences of characters with methods for searching, splitting and formatting.",
+   "Cleaning column names and parsing labels are string operations that often determine whether a join succeeds.",
+   "String comparison is case- and whitespace-sensitive unless explicitly normalised."
+  ],
+  [
+   "Lists, tuples and dictionaries",
+   "Lists hold ordered mutable sequences, tuples hold fixed sequences and dictionaries map keys to values.",
+   "A dictionary is the natural structure for column metadata or parameter settings.",
+   "Mutating a list while iterating over it skips elements in hard-to-see ways."
+  ],
+  [
+   "Conditionals",
+   "Conditional statements choose a branch based on a boolean expression.",
+   "Guard clauses make data validation explicit before the main analysis runs.",
+   "Comparing floats for exact equality fails because of binary representation."
+  ],
+  [
+   "Loops and iteration",
+   "Loops repeat an operation over a sequence, and iteration protocols let any object define what it yields.",
+   "Row-wise loops are sometimes necessary but are often slower and clearer as vectorised operations.",
+   "Appending to a DataFrame inside a loop is quadratic and becomes unusable on real data."
+  ],
+  [
+   "Functions and arguments",
+   "A function packages a reusable computation with named inputs, a return value and a local scope.",
+   "Small pure functions are easier to test and reuse across notebooks.",
+   "Functions that mutate their arguments surprise callers and make results order-dependent."
+  ],
+  [
+   "Comprehensions and generators",
+   "A comprehension builds a collection from an iterable, and a generator yields values lazily.",
+   "Generators keep memory bounded when processing a large file line by line.",
+   "A generator can be consumed only once, so reusing it silently produces empty results."
+  ],
+  [
+   "Errors and exceptions",
+   "Exceptions signal that an operation could not be completed, and handlers decide whether to recover or fail.",
+   "Catching a specific exception with a useful message turns a silent data problem into a visible one.",
+   "A bare except swallows programming errors and makes debugging nearly impossible."
+  ],
+  [
+   "Modules and imports",
+   "A module is a file of definitions that other code can import, with a namespace that prevents name collisions.",
+   "Moving repeated notebook code into a module makes it testable and versionable.",
+   "Importing a module for its side effects makes behaviour depend on import order."
+  ],
+  [
+   "Classes and objects",
+   "A class bundles data with the operations that act on it, and an instance holds one object's state.",
+   "A small class can represent a dataset version or an analysis configuration with validation.",
+   "Inheritance used for code reuse without a real is-a relationship creates fragile hierarchies."
+  ],
+  [
+   "Reading and writing files",
+   "File handling opens a resource, reads or writes content and closes it deterministically.",
+   "A with-block guarantees closure even when an exception occurs.",
+   "Assuming a file is UTF-8 without checking causes silent corruption on legacy exports."
+  ],
+  [
+   "Testing and debugging",
+   "A test asserts a property of code on a known input, and debugging narrows a failure to its smallest cause.",
+   "A few high-value tests on data preparation catch regressions before they reach a report.",
+   "Testing only the happy path leaves error handling unverified."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "variables-and-types",
+   "options": [
+    "Lists hold ordered mutable sequences, tuples hold fixed sequences and dictionaries map keys to values.",
+    "Strings are immutable sequences of characters with methods for searching, splitting and formatting.",
+    "A variable binds a name to an object, and the object's type determines which operations are valid."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes variables and types?"
+  },
+  {
+   "id": "strings-and-formatting",
+   "options": [
+    "Strings are immutable sequences of characters with methods for searching, splitting and formatting.",
+    "Lists hold ordered mutable sequences, tuples hold fixed sequences and dictionaries map keys to values.",
+    "Conditional statements choose a branch based on a boolean expression."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes strings and formatting?"
+  },
+  {
+   "id": "lists-tuples-and-dictionaries",
+   "options": [
+    "Conditional statements choose a branch based on a boolean expression.",
+    "Loops repeat an operation over a sequence, and iteration protocols let any object define what it yields.",
+    "Lists hold ordered mutable sequences, tuples hold fixed sequences and dictionaries map keys to values."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes lists, tuples and dictionaries?"
+  },
+  {
+   "id": "conditionals",
+   "options": [
+    "Loops repeat an operation over a sequence, and iteration protocols let any object define what it yields.",
+    "A function packages a reusable computation with named inputs, a return value and a local scope.",
+    "Conditional statements choose a branch based on a boolean expression."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes conditionals?"
+  },
+  {
+   "id": "loops-and-iteration",
+   "options": [
+    "A function packages a reusable computation with named inputs, a return value and a local scope.",
+    "Loops repeat an operation over a sequence, and iteration protocols let any object define what it yields.",
+    "A comprehension builds a collection from an iterable, and a generator yields values lazily."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes loops and iteration?"
+  },
+  {
+   "id": "functions-and-arguments",
+   "options": [
+    "A function packages a reusable computation with named inputs, a return value and a local scope.",
+    "Exceptions signal that an operation could not be completed, and handlers decide whether to recover or fail.",
+    "A comprehension builds a collection from an iterable, and a generator yields values lazily."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes functions and arguments?"
+  },
+  {
+   "id": "comprehensions-and-generators",
+   "options": [
+    "A module is a file of definitions that other code can import, with a namespace that prevents name collisions.",
+    "A comprehension builds a collection from an iterable, and a generator yields values lazily.",
+    "Exceptions signal that an operation could not be completed, and handlers decide whether to recover or fail."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes comprehensions and generators?"
+  },
+  {
+   "id": "errors-and-exceptions",
+   "options": [
+    "Exceptions signal that an operation could not be completed, and handlers decide whether to recover or fail.",
+    "A class bundles data with the operations that act on it, and an instance holds one object's state.",
+    "A module is a file of definitions that other code can import, with a namespace that prevents name collisions."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes errors and exceptions?"
+  },
+  {
+   "id": "modules-and-imports",
+   "options": [
+    "File handling opens a resource, reads or writes content and closes it deterministically.",
+    "A class bundles data with the operations that act on it, and an instance holds one object's state.",
+    "A module is a file of definitions that other code can import, with a namespace that prevents name collisions."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes modules and imports?"
+  },
+  {
+   "id": "classes-and-objects",
+   "options": [
+    "A test asserts a property of code on a known input, and debugging narrows a failure to its smallest cause.",
+    "File handling opens a resource, reads or writes content and closes it deterministically.",
+    "A class bundles data with the operations that act on it, and an instance holds one object's state."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes classes and objects?"
+  },
+  {
+   "id": "reading-and-writing-files",
+   "options": [
+    "A test asserts a property of code on a known input, and debugging narrows a failure to its smallest cause.",
+    "A variable binds a name to an object, and the object's type determines which operations are valid.",
+    "File handling opens a resource, reads or writes content and closes it deterministically."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes reading and writing files?"
+  },
+  {
+   "id": "testing-and-debugging",
+   "options": [
+    "A test asserts a property of code on a known input, and debugging narrows a failure to its smallest cause.",
+    "A variable binds a name to an object, and the object's type determines which operations are valid.",
+    "Strings are immutable sequences of characters with methods for searching, splitting and formatting."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes testing and debugging?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "variables-and-types",
+   [
+    "Lists hold ordered mutable sequences, tuples hold fixed sequences and dictionaries map keys to values.",
+    "Strings are immutable sequences of characters with methods for searching, splitting and formatting.",
+    "A variable binds a name to an object, and the object's type determines which operations are valid."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "strings-and-formatting",
+   [
+    "Strings are immutable sequences of characters with methods for searching, splitting and formatting.",
+    "Lists hold ordered mutable sequences, tuples hold fixed sequences and dictionaries map keys to values.",
+    "Conditional statements choose a branch based on a boolean expression."
+   ],
+   0
+  ],
+  [
+   "exam-3",
+   "lists-tuples-and-dictionaries",
+   [
+    "Conditional statements choose a branch based on a boolean expression.",
+    "Loops repeat an operation over a sequence, and iteration protocols let any object define what it yields.",
+    "Lists hold ordered mutable sequences, tuples hold fixed sequences and dictionaries map keys to values."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "loops-and-iteration",
+   [
+    "A function packages a reusable computation with named inputs, a return value and a local scope.",
+    "Loops repeat an operation over a sequence, and iteration protocols let any object define what it yields.",
+    "A comprehension builds a collection from an iterable, and a generator yields values lazily."
+   ],
+   1
+  ],
+  [
+   "exam-5",
+   "functions-and-arguments",
+   [
+    "A function packages a reusable computation with named inputs, a return value and a local scope.",
+    "Exceptions signal that an operation could not be completed, and handlers decide whether to recover or fail.",
+    "A comprehension builds a collection from an iterable, and a generator yields values lazily."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "comprehensions-and-generators",
+   [
+    "A module is a file of definitions that other code can import, with a namespace that prevents name collisions.",
+    "A comprehension builds a collection from an iterable, and a generator yields values lazily.",
+    "Exceptions signal that an operation could not be completed, and handlers decide whether to recover or fail."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "errors-and-exceptions",
+   [
+    "Exceptions signal that an operation could not be completed, and handlers decide whether to recover or fail.",
+    "A class bundles data with the operations that act on it, and an instance holds one object's state.",
+    "A module is a file of definitions that other code can import, with a namespace that prevents name collisions."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "classes-and-objects",
+   [
+    "A test asserts a property of code on a known input, and debugging narrows a failure to its smallest cause.",
+    "File handling opens a resource, reads or writes content and closes it deterministically.",
+    "A class bundles data with the operations that act on it, and an instance holds one object's state."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "reading-and-writing-files",
+   [
+    "A test asserts a property of code on a known input, and debugging narrows a failure to its smallest cause.",
+    "A variable binds a name to an object, and the object's type determines which operations are valid.",
+    "File handling opens a resource, reads or writes content and closes it deterministically."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "testing-and-debugging",
+   [
+    "A test asserts a property of code on a known input, and debugging narrows a failure to its smallest cause.",
+    "A variable binds a name to an object, and the object's type determines which operations are valid.",
+    "Strings are immutable sequences of characters with methods for searching, splitting and formatting."
+   ],
+   0
+  ]
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "course_id": "computer-vision",
+ "number": 51,
+ "topics": [
+  [
+   "Convolution",
+   "Sliding a small kernel over an image and taking a weighted sum at every position, so the same weights detect the same local pattern wherever it appears: weight sharing and translation equivariance.",
+   "A k × k layer with C_in input and C_out output channels has k²·C_in·C_out weights whatever the image size, and its output side is ⌊(n + 2p − k)/s⌋ + 1 for input side n, padding p and stride s.",
+   "Deep-learning libraries compute cross-correlation and call it convolution: the kernel is not flipped, which matters when porting hand-designed filters or comparing with signal-processing code."
+  ],
+  [
+   "Receptive fields and feature hierarchies",
+   "The input region that can influence one unit, which grows as layers and pooling stack, so early units respond to edges and colour, middle ones to textures and parts, and deep ones to whole objects.",
+   "Max or average pooling and strided convolutions widen the receptive field cheaply and add tolerance to small shifts; early features transfer across tasks because they are generic.",
+   "Equating the theoretical receptive field with the effective one: influence decays towards its border, so a unit may ignore context that the arithmetic says it can see."
+  ],
+  [
+   "Residual networks",
+   "Blocks that learn a correction F(x) added to an identity shortcut, y = x + F(x), so gradients flow through very deep stacks and an unneeded block can default to doing nothing.",
+   "Skip connections made 50- to 150-layer networks trainable; bottleneck blocks (1 × 1, 3 × 3, 1 × 1) and batch normalisation keep their cost manageable, and they remain the default backbone.",
+   "Attributing the gains to depth alone: without shortcuts, deeper plain networks reach higher training error, a degradation problem that is not overfitting."
+  ],
+  [
+   "Efficient architecture scaling",
+   "Growing a network's depth, width and input resolution together under a compute budget, as compound scaling does, rather than enlarging one dimension until accuracy saturates.",
+   "Compound scaling and depthwise-separable convolutions give good accuracy per operation for deployment; report parameters, FLOPs and latency measured on the target device together.",
+   "Treating FLOPs as latency: depthwise and memory-bound operations can run slower on a given accelerator than their FLOP count predicts, so measure on the hardware that will serve the model."
+  ],
+  [
+   "Vision transformers",
+   "Cutting an image into fixed-size patches, embedding each patch as a token with a position embedding, and processing the sequence with self-attention, so any region can attend to any other from the first layer.",
+   "With large-scale pretraining or strong augmentation they match or beat CNNs and scale smoothly; hierarchical variants with shifted windows restore locality for detection and segmentation.",
+   "Training one from scratch on a small dataset: without convolution's built-in locality it overfits, so start from pretrained weights or use a CNN."
+  ],
+  [
+   "Transfer learning and fine-tuning",
+   "Reusing a network pretrained on a large dataset as a frozen feature extractor or as the starting point for further training, replacing its head and updating weights on the target task with a small learning rate.",
+   "A linear probe on frozen features is the fast baseline; full fine-tuning usually wins when the target domain differs, such as medical or satellite images, with lower learning rates for earlier layers.",
+   "Preprocessing images differently from pretraining, with another mean and scale, BGR instead of RGB or a different resize, silently degrades accuracy without raising any error."
+  ],
+  [
+   "Object detection",
+   "Predicting a class and a bounding box for every object instance, either in two stages that propose regions and then classify and refine them, or in a single dense pass over a grid of anchors or points.",
+   "Two-stage detectors such as Faster R-CNN favour accuracy and single-stage ones such as YOLO favour speed; compare them by COCO mAP over IoU thresholds 0.5 to 0.95 and by frames per second on stated hardware.",
+   "Reporting mAP at one loose IoU threshold, or tuning score and suppression thresholds on the test set, makes a detector look more accurate than it is."
+  ],
+  [
+   "IoU and non-maximum suppression",
+   "The overlap ratio |A ∩ B| / |A ∪ B| between two regions, and the greedy pass that keeps the highest-scoring box and discards the others that overlap it beyond a threshold.",
+   "Overlap decides whether a prediction counts as a true positive at a given threshold, and suppression turns many overlapping candidates into one detection per object before evaluation.",
+   "A single global suppression threshold deletes genuinely overlapping objects such as people in a crowd; class-aware or soft suppression and a recall check on crowded images avoid it."
+  ],
+  [
+   "Semantic and instance segmentation",
+   "Labelling every pixel with a class, or additionally separating each object instance, usually with encoder-decoder networks whose skip connections restore spatial detail lost by downsampling.",
+   "U-Net-style networks dominate medical and satellite imagery, and Mask R-CNN adds a mask head to a detector; evaluate with per-class IoU averaged over classes (mIoU) or Dice, and inspect boundaries separately.",
+   "Reporting pixel accuracy on images that are mostly background: a model that predicts background everywhere scores highly while segmenting nothing."
+  ],
+  [
+   "Image retrieval and metric learning",
+   "Training an embedding in which visually or semantically similar images lie close together, with contrastive or triplet losses, so search becomes nearest-neighbour lookup in that space.",
+   "Product search, deduplication and face verification index the embeddings with approximate nearest-neighbour structures and report recall@k and mean average precision over queries.",
+   "Random triplets are mostly too easy to teach anything; mine hard and semi-hard negatives, and keep query identities out of training to measure generalisation."
+  ],
+  [
+   "Self-supervised visual learning",
+   "Learning representations from unlabelled images with pretext tasks, such as pulling together two augmented views of one image while pushing apart others, or reconstructing masked patches.",
+   "Contrastive and masked-image pretraining produce backbones that fine-tune well with few labels; the choice of augmentations decides which invariances the representation learns.",
+   "Evaluating a self-supervised model only by fine-tuning on the pretraining domain; linear-probe and few-shot results on other datasets reveal what the features actually encode."
+  ],
+  [
+   "Robustness and spurious features",
+   "The gap between benchmark accuracy and performance under shifts in lighting, viewpoint, sensor or population, often caused by models relying on background or texture correlated with the label.",
+   "Test on held-out sites and conditions, compare accuracy by subgroup, use saliency and counterfactual edits to see what the model looks at, and augment or rebalance data to break shortcuts.",
+   "Allowing near-duplicate images, frames of one video or one patient's scans on both sides of the split, which rewards memorisation and hides poor generalisation."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "convolution",
+   "options": [
+    "Sliding a small kernel over an image and taking a weighted sum at every position, so the same weights detect the same local pattern wherever it appears: weight sharing and translation equivariance.",
+    "The input region that can influence one unit, which grows as layers and pooling stack, so early units respond to edges and colour, middle ones to textures and parts, and deep ones to whole objects.",
+    "Blocks that learn a correction F(x) added to an identity shortcut, y = x + F(x), so gradients flow through very deep stacks and an unneeded block can default to doing nothing."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes convolution?"
+  },
+  {
+   "id": "receptive-fields-and-feature-hierarchies",
+   "options": [
+    "The input region that can influence one unit, which grows as layers and pooling stack, so early units respond to edges and colour, middle ones to textures and parts, and deep ones to whole objects.",
+    "Growing a network's depth, width and input resolution together under a compute budget, as compound scaling does, rather than enlarging one dimension until accuracy saturates.",
+    "Blocks that learn a correction F(x) added to an identity shortcut, y = x + F(x), so gradients flow through very deep stacks and an unneeded block can default to doing nothing."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes receptive fields and feature hierarchies?"
+  },
+  {
+   "id": "residual-networks",
+   "options": [
+    "Blocks that learn a correction F(x) added to an identity shortcut, y = x + F(x), so gradients flow through very deep stacks and an unneeded block can default to doing nothing.",
+    "Cutting an image into fixed-size patches, embedding each patch as a token with a position embedding, and processing the sequence with self-attention, so any region can attend to any other from the first layer.",
+    "Growing a network's depth, width and input resolution together under a compute budget, as compound scaling does, rather than enlarging one dimension until accuracy saturates."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes residual networks?"
+  },
+  {
+   "id": "efficient-architecture-scaling",
+   "options": [
+    "Reusing a network pretrained on a large dataset as a frozen feature extractor or as the starting point for further training, replacing its head and updating weights on the target task with a small learning rate.",
+    "Cutting an image into fixed-size patches, embedding each patch as a token with a position embedding, and processing the sequence with self-attention, so any region can attend to any other from the first layer.",
+    "Growing a network's depth, width and input resolution together under a compute budget, as compound scaling does, rather than enlarging one dimension until accuracy saturates."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes efficient architecture scaling?"
+  },
+  {
+   "id": "vision-transformers",
+   "options": [
+    "Predicting a class and a bounding box for every object instance, either in two stages that propose regions and then classify and refine them, or in a single dense pass over a grid of anchors or points.",
+    "Reusing a network pretrained on a large dataset as a frozen feature extractor or as the starting point for further training, replacing its head and updating weights on the target task with a small learning rate.",
+    "Cutting an image into fixed-size patches, embedding each patch as a token with a position embedding, and processing the sequence with self-attention, so any region can attend to any other from the first layer."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes vision transformers?"
+  },
+  {
+   "id": "transfer-learning-and-fine-tuning",
+   "options": [
+    "Reusing a network pretrained on a large dataset as a frozen feature extractor or as the starting point for further training, replacing its head and updating weights on the target task with a small learning rate.",
+    "The overlap ratio |A ∩ B| / |A ∪ B| between two regions, and the greedy pass that keeps the highest-scoring box and discards the others that overlap it beyond a threshold.",
+    "Predicting a class and a bounding box for every object instance, either in two stages that propose regions and then classify and refine them, or in a single dense pass over a grid of anchors or points."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes transfer learning and fine-tuning?"
+  },
+  {
+   "id": "object-detection",
+   "options": [
+    "The overlap ratio |A ∩ B| / |A ∪ B| between two regions, and the greedy pass that keeps the highest-scoring box and discards the others that overlap it beyond a threshold.",
+    "Labelling every pixel with a class, or additionally separating each object instance, usually with encoder-decoder networks whose skip connections restore spatial detail lost by downsampling.",
+    "Predicting a class and a bounding box for every object instance, either in two stages that propose regions and then classify and refine them, or in a single dense pass over a grid of anchors or points."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes object detection?"
+  },
+  {
+   "id": "iou-and-non-maximum-suppression",
+   "options": [
+    "Labelling every pixel with a class, or additionally separating each object instance, usually with encoder-decoder networks whose skip connections restore spatial detail lost by downsampling.",
+    "Training an embedding in which visually or semantically similar images lie close together, with contrastive or triplet losses, so search becomes nearest-neighbour lookup in that space.",
+    "The overlap ratio |A ∩ B| / |A ∪ B| between two regions, and the greedy pass that keeps the highest-scoring box and discards the others that overlap it beyond a threshold."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes IoU and non-maximum suppression?"
+  },
+  {
+   "id": "semantic-and-instance-segmentation",
+   "options": [
+    "Training an embedding in which visually or semantically similar images lie close together, with contrastive or triplet losses, so search becomes nearest-neighbour lookup in that space.",
+    "Learning representations from unlabelled images with pretext tasks, such as pulling together two augmented views of one image while pushing apart others, or reconstructing masked patches.",
+    "Labelling every pixel with a class, or additionally separating each object instance, usually with encoder-decoder networks whose skip connections restore spatial detail lost by downsampling."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes semantic and instance segmentation?"
+  },
+  {
+   "id": "image-retrieval-and-metric-learning",
+   "options": [
+    "Learning representations from unlabelled images with pretext tasks, such as pulling together two augmented views of one image while pushing apart others, or reconstructing masked patches.",
+    "Training an embedding in which visually or semantically similar images lie close together, with contrastive or triplet losses, so search becomes nearest-neighbour lookup in that space.",
+    "The gap between benchmark accuracy and performance under shifts in lighting, viewpoint, sensor or population, often caused by models relying on background or texture correlated with the label."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes image retrieval and metric learning?"
+  },
+  {
+   "id": "self-supervised-visual-learning",
+   "options": [
+    "Sliding a small kernel over an image and taking a weighted sum at every position, so the same weights detect the same local pattern wherever it appears: weight sharing and translation equivariance.",
+    "Learning representations from unlabelled images with pretext tasks, such as pulling together two augmented views of one image while pushing apart others, or reconstructing masked patches.",
+    "The gap between benchmark accuracy and performance under shifts in lighting, viewpoint, sensor or population, often caused by models relying on background or texture correlated with the label."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes self-supervised visual learning?"
+  },
+  {
+   "id": "robustness-and-spurious-features",
+   "options": [
+    "The gap between benchmark accuracy and performance under shifts in lighting, viewpoint, sensor or population, often caused by models relying on background or texture correlated with the label.",
+    "The input region that can influence one unit, which grows as layers and pooling stack, so early units respond to edges and colour, middle ones to textures and parts, and deep ones to whole objects.",
+    "Sliding a small kernel over an image and taking a weighted sum at every position, so the same weights detect the same local pattern wherever it appears: weight sharing and translation equivariance."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes robustness and spurious features?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "convolution",
+   [
+    "Sliding a small kernel over an image and taking a weighted sum at every position, so the same weights detect the same local pattern wherever it appears: weight sharing and translation equivariance.",
+    "The input region that can influence one unit, which grows as layers and pooling stack, so early units respond to edges and colour, middle ones to textures and parts, and deep ones to whole objects.",
+    "Blocks that learn a correction F(x) added to an identity shortcut, y = x + F(x), so gradients flow through very deep stacks and an unneeded block can default to doing nothing."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "receptive-fields-and-feature-hierarchies",
+   [
+    "The input region that can influence one unit, which grows as layers and pooling stack, so early units respond to edges and colour, middle ones to textures and parts, and deep ones to whole objects.",
+    "Growing a network's depth, width and input resolution together under a compute budget, as compound scaling does, rather than enlarging one dimension until accuracy saturates.",
+    "Blocks that learn a correction F(x) added to an identity shortcut, y = x + F(x), so gradients flow through very deep stacks and an unneeded block can default to doing nothing."
+   ],
+   0
+  ],
+  [
+   "exam-3",
+   "residual-networks",
+   [
+    "Blocks that learn a correction F(x) added to an identity shortcut, y = x + F(x), so gradients flow through very deep stacks and an unneeded block can default to doing nothing.",
+    "Cutting an image into fixed-size patches, embedding each patch as a token with a position embedding, and processing the sequence with self-attention, so any region can attend to any other from the first layer.",
+    "Growing a network's depth, width and input resolution together under a compute budget, as compound scaling does, rather than enlarging one dimension until accuracy saturates."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "vision-transformers",
+   [
+    "Predicting a class and a bounding box for every object instance, either in two stages that propose regions and then classify and refine them, or in a single dense pass over a grid of anchors or points.",
+    "Reusing a network pretrained on a large dataset as a frozen feature extractor or as the starting point for further training, replacing its head and updating weights on the target task with a small learning rate.",
+    "Cutting an image into fixed-size patches, embedding each patch as a token with a position embedding, and processing the sequence with self-attention, so any region can attend to any other from the first layer."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "transfer-learning-and-fine-tuning",
+   [
+    "Reusing a network pretrained on a large dataset as a frozen feature extractor or as the starting point for further training, replacing its head and updating weights on the target task with a small learning rate.",
+    "The overlap ratio |A ∩ B| / |A ∪ B| between two regions, and the greedy pass that keeps the highest-scoring box and discards the others that overlap it beyond a threshold.",
+    "Predicting a class and a bounding box for every object instance, either in two stages that propose regions and then classify and refine them, or in a single dense pass over a grid of anchors or points."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "object-detection",
+   [
+    "The overlap ratio |A ∩ B| / |A ∪ B| between two regions, and the greedy pass that keeps the highest-scoring box and discards the others that overlap it beyond a threshold.",
+    "Labelling every pixel with a class, or additionally separating each object instance, usually with encoder-decoder networks whose skip connections restore spatial detail lost by downsampling.",
+    "Predicting a class and a bounding box for every object instance, either in two stages that propose regions and then classify and refine them, or in a single dense pass over a grid of anchors or points."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "iou-and-non-maximum-suppression",
+   [
+    "Labelling every pixel with a class, or additionally separating each object instance, usually with encoder-decoder networks whose skip connections restore spatial detail lost by downsampling.",
+    "Training an embedding in which visually or semantically similar images lie close together, with contrastive or triplet losses, so search becomes nearest-neighbour lookup in that space.",
+    "The overlap ratio |A ∩ B| / |A ∪ B| between two regions, and the greedy pass that keeps the highest-scoring box and discards the others that overlap it beyond a threshold."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "image-retrieval-and-metric-learning",
+   [
+    "Learning representations from unlabelled images with pretext tasks, such as pulling together two augmented views of one image while pushing apart others, or reconstructing masked patches.",
+    "Training an embedding in which visually or semantically similar images lie close together, with contrastive or triplet losses, so search becomes nearest-neighbour lookup in that space.",
+    "The gap between benchmark accuracy and performance under shifts in lighting, viewpoint, sensor or population, often caused by models relying on background or texture correlated with the label."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "self-supervised-visual-learning",
+   [
+    "Sliding a small kernel over an image and taking a weighted sum at every position, so the same weights detect the same local pattern wherever it appears: weight sharing and translation equivariance.",
+    "Learning representations from unlabelled images with pretext tasks, such as pulling together two augmented views of one image while pushing apart others, or reconstructing masked patches.",
+    "The gap between benchmark accuracy and performance under shifts in lighting, viewpoint, sensor or population, often caused by models relying on background or texture correlated with the label."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "robustness-and-spurious-features",
+   [
+    "The gap between benchmark accuracy and performance under shifts in lighting, viewpoint, sensor or population, often caused by models relying on background or texture correlated with the label.",
+    "The input region that can influence one unit, which grows as layers and pooling stack, so early units respond to edges and colour, middle ones to textures and parts, and deep ones to whole objects.",
+    "Sliding a small kernel over an image and taking a weighted sum at every position, so the same weights detect the same local pattern wherever it appears: weight sharing and translation equivariance."
+   ],
+   0
+  ]
+ ]
+}

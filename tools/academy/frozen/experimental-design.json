@@ -1,0 +1,270 @@
+{
+ "course_id": "experimental-design",
+ "number": 22,
+ "topics": [
+  [
+   "Randomisation",
+   "Randomisation assigns experimental units to conditions by chance, so treatment and control groups differ only by the realised random draw and unmeasured confounders are balanced in expectation.",
+   "Randomising at the customer level in an A/B test lets the difference in mean conversion estimate the average treatment effect for that population.",
+   "Randomising at the wrong level, such as assigning by session when the treatment is applied to customers, breaks independence and understates the standard error."
+  ],
+  [
+   "Control groups",
+   "A control group receives no treatment or an active comparator, providing the counterfactual against which the treated group's outcome is compared.",
+   "An active control that matches current practice distinguishes the new intervention's incremental effect from the effect of simply being observed.",
+   "A control that changes other conditions, such as different onboarding or measurement, confounds the treatment effect with those differences."
+  ],
+  [
+   "Blocking",
+   "Blocking groups similar experimental units and randomises treatments within each block, so known nuisance variation is removed from treatment comparisons.",
+   "Blocking by site or baseline severity in a clinical trial prevents an uneven site mix from masquerading as a treatment effect.",
+   "Analysing a blocked design as if it were completely randomised ignores the block structure, inflating the residual variance and losing the precision the design was built to gain."
+  ],
+  [
+   "Factorial designs",
+   "A factorial design crosses two or more factors so every combination of their levels is observed, allowing main effects and interactions to be estimated in one experiment.",
+   "A two-by-two test of two recommendation algorithms and two message tones can reveal whether the best message depends on the algorithm.",
+   "Interpreting a main effect in the presence of a strong interaction averages over conditions where the factor helps and conditions where it hurts."
+  ],
+  [
+   "Power and sample size",
+   "Power is the probability of rejecting the null hypothesis when a specified true effect exists, and it determines the sample size needed to detect that effect reliably.",
+   "An A/B test sized for a two-point lift in conversion with 80 percent power avoids a misleading null result that only reflects a short experiment.",
+   "Plugging in an effect size from a small pilot as if it were known with certainty produces an optimistic sample size, because small pilots overstate effects that happened to look large."
+  ],
+  [
+   "Allocation ratios",
+   "The allocation ratio fixes how many units enter each arm, trading per-arm precision against the cost or risk of the intervention.",
+   "A two-to-one allocation to a promising treatment can provide more treated experience while retaining a control estimate, at the cost of a wider comparison interval than equal allocation.",
+   "Changing an allocation ratio after looking at early results breaks the randomisation and biases the comparison, unlike a ratio declared in advance."
+  ],
+  [
+   "Blinding",
+   "Blinding withholds treatment assignment from participants, assessors or analysts so their expectations cannot influence outcomes or measurements.",
+   "Blinding the assessor who scores pain or image quality prevents knowledge of the arm from shifting borderline judgements in favour of the new treatment.",
+   "Blinding only the analyst is insufficient when the participant's own expectations change the outcome being measured."
+  ],
+  [
+   "Pre-registration",
+   "Pre-registration deposits the research question, design, primary outcome and analysis plan in a time-stamped record before data collection or inspection.",
+   "Registering the primary metric and stopping rule before an A/B test makes clear whether the reported result was planned or chosen after peeking.",
+   "A registration that lists several primary outcomes without priorities leaves room for selective reporting while appearing rigorous."
+  ],
+  [
+   "Validity threats",
+   "Validity threats are specific ways a design can fail, including confounding, selection, attrition, measurement drift, spillovers and demand effects.",
+   "Checking for differential attrition between arms in a retention experiment reveals whether the surviving samples are still comparable.",
+   "Calling an experiment internally valid without checking whether the treatment could affect units assigned to control through interference misses a failure the randomisation cannot repair."
+  ],
+  [
+   "Analysis plans",
+   "An analysis plan specifies the estimand, model, covariates, exclusions, missing-data handling, subgroup analyses and decision rule before outcomes are seen.",
+   "Declaring a covariate-adjusted model and the handling of late conversions prevents a post-hoc model choice from manufacturing a significant result.",
+   "Fitting many models and reporting the one that crosses significance inflates the false-positive rate despite a pre-registered outcome."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "randomisation",
+   "options": [
+    "Blocking groups similar experimental units and randomises treatments within each block, so known nuisance variation is removed from treatment comparisons.",
+    "Randomisation assigns experimental units to conditions by chance, so treatment and control groups differ only by the realised random draw and unmeasured confounders are balanced in expectation.",
+    "A control group receives no treatment or an active comparator, providing the counterfactual against which the treated group's outcome is compared."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes randomisation?"
+  },
+  {
+   "id": "control-groups",
+   "options": [
+    "Blocking groups similar experimental units and randomises treatments within each block, so known nuisance variation is removed from treatment comparisons.",
+    "A factorial design crosses two or more factors so every combination of their levels is observed, allowing main effects and interactions to be estimated in one experiment.",
+    "A control group receives no treatment or an active comparator, providing the counterfactual against which the treated group's outcome is compared."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes control groups?"
+  },
+  {
+   "id": "blocking",
+   "options": [
+    "Power is the probability of rejecting the null hypothesis when a specified true effect exists, and it determines the sample size needed to detect that effect reliably.",
+    "A factorial design crosses two or more factors so every combination of their levels is observed, allowing main effects and interactions to be estimated in one experiment.",
+    "Blocking groups similar experimental units and randomises treatments within each block, so known nuisance variation is removed from treatment comparisons."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes blocking?"
+  },
+  {
+   "id": "factorial-designs",
+   "options": [
+    "A factorial design crosses two or more factors so every combination of their levels is observed, allowing main effects and interactions to be estimated in one experiment.",
+    "The allocation ratio fixes how many units enter each arm, trading per-arm precision against the cost or risk of the intervention.",
+    "Power is the probability of rejecting the null hypothesis when a specified true effect exists, and it determines the sample size needed to detect that effect reliably."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes factorial designs?"
+  },
+  {
+   "id": "power-and-sample-size",
+   "options": [
+    "Power is the probability of rejecting the null hypothesis when a specified true effect exists, and it determines the sample size needed to detect that effect reliably.",
+    "The allocation ratio fixes how many units enter each arm, trading per-arm precision against the cost or risk of the intervention.",
+    "Blinding withholds treatment assignment from participants, assessors or analysts so their expectations cannot influence outcomes or measurements."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes power and sample size?"
+  },
+  {
+   "id": "allocation-ratios",
+   "options": [
+    "Blinding withholds treatment assignment from participants, assessors or analysts so their expectations cannot influence outcomes or measurements.",
+    "Pre-registration deposits the research question, design, primary outcome and analysis plan in a time-stamped record before data collection or inspection.",
+    "The allocation ratio fixes how many units enter each arm, trading per-arm precision against the cost or risk of the intervention."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes allocation ratios?"
+  },
+  {
+   "id": "blinding",
+   "options": [
+    "Pre-registration deposits the research question, design, primary outcome and analysis plan in a time-stamped record before data collection or inspection.",
+    "Validity threats are specific ways a design can fail, including confounding, selection, attrition, measurement drift, spillovers and demand effects.",
+    "Blinding withholds treatment assignment from participants, assessors or analysts so their expectations cannot influence outcomes or measurements."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes blinding?"
+  },
+  {
+   "id": "pre-registration",
+   "options": [
+    "An analysis plan specifies the estimand, model, covariates, exclusions, missing-data handling, subgroup analyses and decision rule before outcomes are seen.",
+    "Validity threats are specific ways a design can fail, including confounding, selection, attrition, measurement drift, spillovers and demand effects.",
+    "Pre-registration deposits the research question, design, primary outcome and analysis plan in a time-stamped record before data collection or inspection."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes pre-registration?"
+  },
+  {
+   "id": "validity-threats",
+   "options": [
+    "An analysis plan specifies the estimand, model, covariates, exclusions, missing-data handling, subgroup analyses and decision rule before outcomes are seen.",
+    "Randomisation assigns experimental units to conditions by chance, so treatment and control groups differ only by the realised random draw and unmeasured confounders are balanced in expectation.",
+    "Validity threats are specific ways a design can fail, including confounding, selection, attrition, measurement drift, spillovers and demand effects."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes validity threats?"
+  },
+  {
+   "id": "analysis-plans",
+   "options": [
+    "A control group receives no treatment or an active comparator, providing the counterfactual against which the treated group's outcome is compared.",
+    "Randomisation assigns experimental units to conditions by chance, so treatment and control groups differ only by the realised random draw and unmeasured confounders are balanced in expectation.",
+    "An analysis plan specifies the estimand, model, covariates, exclusions, missing-data handling, subgroup analyses and decision rule before outcomes are seen."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes analysis plans?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "randomisation",
+   [
+    "Blocking groups similar experimental units and randomises treatments within each block, so known nuisance variation is removed from treatment comparisons.",
+    "Randomisation assigns experimental units to conditions by chance, so treatment and control groups differ only by the realised random draw and unmeasured confounders are balanced in expectation.",
+    "A control group receives no treatment or an active comparator, providing the counterfactual against which the treated group's outcome is compared."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "control-groups",
+   [
+    "Blocking groups similar experimental units and randomises treatments within each block, so known nuisance variation is removed from treatment comparisons.",
+    "A factorial design crosses two or more factors so every combination of their levels is observed, allowing main effects and interactions to be estimated in one experiment.",
+    "A control group receives no treatment or an active comparator, providing the counterfactual against which the treated group's outcome is compared."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "blocking",
+   [
+    "Power is the probability of rejecting the null hypothesis when a specified true effect exists, and it determines the sample size needed to detect that effect reliably.",
+    "A factorial design crosses two or more factors so every combination of their levels is observed, allowing main effects and interactions to be estimated in one experiment.",
+    "Blocking groups similar experimental units and randomises treatments within each block, so known nuisance variation is removed from treatment comparisons."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "factorial-designs",
+   [
+    "A factorial design crosses two or more factors so every combination of their levels is observed, allowing main effects and interactions to be estimated in one experiment.",
+    "The allocation ratio fixes how many units enter each arm, trading per-arm precision against the cost or risk of the intervention.",
+    "Power is the probability of rejecting the null hypothesis when a specified true effect exists, and it determines the sample size needed to detect that effect reliably."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "power-and-sample-size",
+   [
+    "Power is the probability of rejecting the null hypothesis when a specified true effect exists, and it determines the sample size needed to detect that effect reliably.",
+    "The allocation ratio fixes how many units enter each arm, trading per-arm precision against the cost or risk of the intervention.",
+    "Blinding withholds treatment assignment from participants, assessors or analysts so their expectations cannot influence outcomes or measurements."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "allocation-ratios",
+   [
+    "Blinding withholds treatment assignment from participants, assessors or analysts so their expectations cannot influence outcomes or measurements.",
+    "Pre-registration deposits the research question, design, primary outcome and analysis plan in a time-stamped record before data collection or inspection.",
+    "The allocation ratio fixes how many units enter each arm, trading per-arm precision against the cost or risk of the intervention."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "blinding",
+   [
+    "Pre-registration deposits the research question, design, primary outcome and analysis plan in a time-stamped record before data collection or inspection.",
+    "Validity threats are specific ways a design can fail, including confounding, selection, attrition, measurement drift, spillovers and demand effects.",
+    "Blinding withholds treatment assignment from participants, assessors or analysts so their expectations cannot influence outcomes or measurements."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "pre-registration",
+   [
+    "An analysis plan specifies the estimand, model, covariates, exclusions, missing-data handling, subgroup analyses and decision rule before outcomes are seen.",
+    "Validity threats are specific ways a design can fail, including confounding, selection, attrition, measurement drift, spillovers and demand effects.",
+    "Pre-registration deposits the research question, design, primary outcome and analysis plan in a time-stamped record before data collection or inspection."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "validity-threats",
+   [
+    "An analysis plan specifies the estimand, model, covariates, exclusions, missing-data handling, subgroup analyses and decision rule before outcomes are seen.",
+    "Randomisation assigns experimental units to conditions by chance, so treatment and control groups differ only by the realised random draw and unmeasured confounders are balanced in expectation.",
+    "Validity threats are specific ways a design can fail, including confounding, selection, attrition, measurement drift, spillovers and demand effects."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "analysis-plans",
+   [
+    "A control group receives no treatment or an active comparator, providing the counterfactual against which the treated group's outcome is compared.",
+    "Randomisation assigns experimental units to conditions by chance, so treatment and control groups differ only by the realised random draw and unmeasured confounders are balanced in expectation.",
+    "An analysis plan specifies the estimand, model, covariates, exclusions, missing-data handling, subgroup analyses and decision rule before outcomes are seen."
+   ],
+   2
+  ]
+ ]
+}

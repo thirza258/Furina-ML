@@ -1,0 +1,302 @@
+{
+ "course_id": "advanced-optimization",
+ "number": 44,
+ "topics": [
+  [
+   "Convex sets and functions",
+   "A set is convex when it contains every segment between its points, and a function is convex when f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y) on a convex domain, which implies every local minimum is global.",
+   "Convexity turns an optimisation problem into one with reliable algorithms and certificates, as in lasso, logistic regression and support vector machines.",
+   "A function can look convex on a plot while failing the definition in a region that matters, and non-convexity is not cured by using a convex solver."
+  ],
+  [
+   "Duality",
+   "The Lagrangian dual maximises the infimum of the Lagrangian over primal variables, giving a lower bound on the primal optimum that equals it under strong duality, guaranteed for convex problems satisfying a constraint qualification.",
+   "Duality supplies certificates of optimality, sensitivity prices and dual formulations such as the SVM dual.",
+   "Weak duality always holds but strong duality does not, and a positive duality gap indicates either non-convexity or a violated qualification condition."
+  ],
+  [
+   "KKT conditions",
+   "The Karush-Kuhn-Tucker conditions require primal feasibility, dual feasibility, complementary slackness and stationarity of the Lagrangian for a local optimum under constraint qualifications.",
+   "They characterise solutions of constrained estimation problems and underlie active-set and interior-point algorithms.",
+   "KKT conditions are necessary but not sufficient without convexity, and complementary slackness says nothing about which inactive constraints are nearly active."
+  ],
+  [
+   "Constrained optimisation",
+   "Constrained optimisation locates an optimum over a feasible set defined by equalities and inequalities, using projections, penalties or barrier methods when the constraint set is simple or structured.",
+   "Constraints encode physical limits, budgets, fairness requirements and calibration conditions that a penalty alone cannot enforce exactly.",
+   "Penalty methods only satisfy constraints in the limit, and projecting onto a non-convex feasible set can destroy the convergence guarantees of the underlying method."
+  ],
+  [
+   "Proximal methods",
+   "Proximal methods minimise a smooth term plus a nonsmooth regulariser by iterating x_{k+1} = prox_{ηg}(x_k − η∇f(x_k)), where the proximal operator solves a small strongly convex subproblem.",
+   "They handle l1, group and total-variation penalties while retaining convergence guarantees for composite objectives.",
+   "The proximal operator must be computed accurately for the stated penalty, and using a generic solver inside each step can erase the method's advantage."
+  ],
+  [
+   "Coordinate descent",
+   "Coordinate descent updates one block of variables at a time while holding the others fixed, and it converges for convex separable problems under conditions such as strong convexity or unique minimisers per block.",
+   "It is highly effective for lasso and generalised linear models with sparse design matrices.",
+   "Cyclic coordinate descent can stall on nonseparable nonsmooth problems, and random or greedy selection changes the convergence behaviour."
+  ],
+  [
+   "Stochastic gradients",
+   "Stochastic gradient descent uses an unbiased mini-batch estimate of the gradient and converges at rate O(1/k) for strongly convex objectives with decaying step sizes, with variance controlled by batch size and averaging.",
+   "It is the workhorse for large-scale and streaming estimation, where each pass over the data is expensive.",
+   "A constant step size leaves a noise floor proportional to the gradient variance, and reporting the last iterate as if it were the optimum ignores that floor."
+  ],
+  [
+   "Acceleration",
+   "Nesterov acceleration combines the current gradient step with an extrapolated point and improves the convergence rate for smooth convex objectives from O(1/k) to O(1/k²).",
+   "It is used in large-scale convex regression and in proximal variants for sparse recovery.",
+   "Acceleration is not monotone, so the objective can rise between iterates, and the momentum parameter depends on the objective's strong-convexity constant being known or estimated."
+  ],
+  [
+   "Second-order methods",
+   "Second-order methods use curvature information through the Hessian or a quasi-Newton approximation, giving local quadratic convergence near an optimum for smooth strongly convex objectives.",
+   "They reduce iteration counts for ill-conditioned problems, and limited-memory BFGS makes them feasible when the Hessian is too large to store.",
+   "Forming and inverting a Hessian costs O(p³), and for stochastic objectives the Hessian estimate can be too noisy for the convergence theory to apply."
+  ],
+  [
+   "Nonsmooth optimisation",
+   "Nonsmooth objectives require subgradients, proximal operators or smoothing, because the gradient may not exist at the optimum and a subgradient method can converge arbitrarily slowly.",
+   "It covers l1 regularisation, quantile regression, hinge loss and constrained problems with active constraints.",
+   "A subgradient is not a descent direction in general, so combining subgradient steps with a line search based on the directional derivative can fail."
+  ],
+  [
+   "Optimisation for statistics",
+   "Statistical optimisation must account for the fact that the objective is random: the relevant guarantee is excess risk or parameter error, not only the optimisation gap on the observed sample.",
+   "It connects early stopping, regularisation and algorithm stability to generalisation, and explains why a perfectly optimised empirical risk can overfit.",
+   "Converging the training objective to machine precision can harm test performance, and an optimisation guarantee does not imply a statistical one without a uniform-convergence or stability argument."
+  ],
+  [
+   "Convergence rates",
+   "A convergence rate describes how fast an algorithm's error decreases with iterations under assumptions such as L-smoothness, μ-strong convexity or bounded gradient noise, and the constants depend on condition number L/μ.",
+   "Rates guide the choice between first-order, accelerated and second-order methods and predict the iteration budget needed for a target accuracy.",
+   "A rate that assumes strong convexity can be meaningless for a flat or non-convex objective, and comparing rates without matching assumptions is not a fair comparison."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "convex-sets-and-functions",
+   "options": [
+    "The Lagrangian dual maximises the infimum of the Lagrangian over primal variables, giving a lower bound on the primal optimum that equals it under strong duality, guaranteed for convex problems satisfying a constraint q…",
+    "A set is convex when it contains every segment between its points, and a function is convex when f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y) on a convex domain, which implies every local minimum is global.",
+    "The Karush-Kuhn-Tucker conditions require primal feasibility, dual feasibility, complementary slackness and stationarity of the Lagrangian for a local optimum under constraint qualifications."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes convex sets and functions?"
+  },
+  {
+   "id": "duality",
+   "options": [
+    "The Karush-Kuhn-Tucker conditions require primal feasibility, dual feasibility, complementary slackness and stationarity of the Lagrangian for a local optimum under constraint qualifications.",
+    "Constrained optimisation locates an optimum over a feasible set defined by equalities and inequalities, using projections, penalties or barrier methods when the constraint set is simple or structured.",
+    "The Lagrangian dual maximises the infimum of the Lagrangian over primal variables, giving a lower bound on the primal optimum that equals it under strong duality, guaranteed for convex problems satisfying a constraint q…"
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes duality?"
+  },
+  {
+   "id": "kkt-conditions",
+   "options": [
+    "Proximal methods minimise a smooth term plus a nonsmooth regulariser by iterating x_{k+1} = prox_{ηg}(x_k − η∇f(x_k)), where the proximal operator solves a small strongly convex subproblem.",
+    "Constrained optimisation locates an optimum over a feasible set defined by equalities and inequalities, using projections, penalties or barrier methods when the constraint set is simple or structured.",
+    "The Karush-Kuhn-Tucker conditions require primal feasibility, dual feasibility, complementary slackness and stationarity of the Lagrangian for a local optimum under constraint qualifications."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes KKT conditions?"
+  },
+  {
+   "id": "constrained-optimisation",
+   "options": [
+    "Coordinate descent updates one block of variables at a time while holding the others fixed, and it converges for convex separable problems under conditions such as strong convexity or unique minimisers per block.",
+    "Constrained optimisation locates an optimum over a feasible set defined by equalities and inequalities, using projections, penalties or barrier methods when the constraint set is simple or structured.",
+    "Proximal methods minimise a smooth term plus a nonsmooth regulariser by iterating x_{k+1} = prox_{ηg}(x_k − η∇f(x_k)), where the proximal operator solves a small strongly convex subproblem."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes constrained optimisation?"
+  },
+  {
+   "id": "proximal-methods",
+   "options": [
+    "Coordinate descent updates one block of variables at a time while holding the others fixed, and it converges for convex separable problems under conditions such as strong convexity or unique minimisers per block.",
+    "Stochastic gradient descent uses an unbiased mini-batch estimate of the gradient and converges at rate O(1/k) for strongly convex objectives with decaying step sizes, with variance controlled by batch size and averaging.",
+    "Proximal methods minimise a smooth term plus a nonsmooth regulariser by iterating x_{k+1} = prox_{ηg}(x_k − η∇f(x_k)), where the proximal operator solves a small strongly convex subproblem."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes proximal methods?"
+  },
+  {
+   "id": "coordinate-descent",
+   "options": [
+    "Nesterov acceleration combines the current gradient step with an extrapolated point and improves the convergence rate for smooth convex objectives from O(1/k) to O(1/k²).",
+    "Stochastic gradient descent uses an unbiased mini-batch estimate of the gradient and converges at rate O(1/k) for strongly convex objectives with decaying step sizes, with variance controlled by batch size and averaging.",
+    "Coordinate descent updates one block of variables at a time while holding the others fixed, and it converges for convex separable problems under conditions such as strong convexity or unique minimisers per block."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes coordinate descent?"
+  },
+  {
+   "id": "stochastic-gradients",
+   "options": [
+    "Stochastic gradient descent uses an unbiased mini-batch estimate of the gradient and converges at rate O(1/k) for strongly convex objectives with decaying step sizes, with variance controlled by batch size and averaging.",
+    "Nesterov acceleration combines the current gradient step with an extrapolated point and improves the convergence rate for smooth convex objectives from O(1/k) to O(1/k²).",
+    "Second-order methods use curvature information through the Hessian or a quasi-Newton approximation, giving local quadratic convergence near an optimum for smooth strongly convex objectives."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes stochastic gradients?"
+  },
+  {
+   "id": "acceleration",
+   "options": [
+    "Nesterov acceleration combines the current gradient step with an extrapolated point and improves the convergence rate for smooth convex objectives from O(1/k) to O(1/k²).",
+    "Nonsmooth objectives require subgradients, proximal operators or smoothing, because the gradient may not exist at the optimum and a subgradient method can converge arbitrarily slowly.",
+    "Second-order methods use curvature information through the Hessian or a quasi-Newton approximation, giving local quadratic convergence near an optimum for smooth strongly convex objectives."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes acceleration?"
+  },
+  {
+   "id": "second-order-methods",
+   "options": [
+    "Statistical optimisation must account for the fact that the objective is random: the relevant guarantee is excess risk or parameter error, not only the optimisation gap on the observed sample.",
+    "Nonsmooth objectives require subgradients, proximal operators or smoothing, because the gradient may not exist at the optimum and a subgradient method can converge arbitrarily slowly.",
+    "Second-order methods use curvature information through the Hessian or a quasi-Newton approximation, giving local quadratic convergence near an optimum for smooth strongly convex objectives."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes second-order methods?"
+  },
+  {
+   "id": "nonsmooth-optimisation",
+   "options": [
+    "Statistical optimisation must account for the fact that the objective is random: the relevant guarantee is excess risk or parameter error, not only the optimisation gap on the observed sample.",
+    "A convergence rate describes how fast an algorithm's error decreases with iterations under assumptions such as L-smoothness, μ-strong convexity or bounded gradient noise, and the constants depend on condition number L/μ.",
+    "Nonsmooth objectives require subgradients, proximal operators or smoothing, because the gradient may not exist at the optimum and a subgradient method can converge arbitrarily slowly."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes nonsmooth optimisation?"
+  },
+  {
+   "id": "optimisation-for-statistics",
+   "options": [
+    "Statistical optimisation must account for the fact that the objective is random: the relevant guarantee is excess risk or parameter error, not only the optimisation gap on the observed sample.",
+    "A convergence rate describes how fast an algorithm's error decreases with iterations under assumptions such as L-smoothness, μ-strong convexity or bounded gradient noise, and the constants depend on condition number L/μ.",
+    "A set is convex when it contains every segment between its points, and a function is convex when f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y) on a convex domain, which implies every local minimum is global."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes optimisation for statistics?"
+  },
+  {
+   "id": "convergence-rates",
+   "options": [
+    "A convergence rate describes how fast an algorithm's error decreases with iterations under assumptions such as L-smoothness, μ-strong convexity or bounded gradient noise, and the constants depend on condition number L/μ.",
+    "The Lagrangian dual maximises the infimum of the Lagrangian over primal variables, giving a lower bound on the primal optimum that equals it under strong duality, guaranteed for convex problems satisfying a constraint q…",
+    "A set is convex when it contains every segment between its points, and a function is convex when f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y) on a convex domain, which implies every local minimum is global."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes convergence rates?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "convex-sets-and-functions",
+   [
+    "The Lagrangian dual maximises the infimum of the Lagrangian over primal variables, giving a lower bound on the primal optimum that equals it under strong duality, guaranteed for convex problems satisfying a constraint q…",
+    "A set is convex when it contains every segment between its points, and a function is convex when f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y) on a convex domain, which implies every local minimum is global.",
+    "The Karush-Kuhn-Tucker conditions require primal feasibility, dual feasibility, complementary slackness and stationarity of the Lagrangian for a local optimum under constraint qualifications."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "duality",
+   [
+    "The Karush-Kuhn-Tucker conditions require primal feasibility, dual feasibility, complementary slackness and stationarity of the Lagrangian for a local optimum under constraint qualifications.",
+    "Constrained optimisation locates an optimum over a feasible set defined by equalities and inequalities, using projections, penalties or barrier methods when the constraint set is simple or structured.",
+    "The Lagrangian dual maximises the infimum of the Lagrangian over primal variables, giving a lower bound on the primal optimum that equals it under strong duality, guaranteed for convex problems satisfying a constraint q…"
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "kkt-conditions",
+   [
+    "Proximal methods minimise a smooth term plus a nonsmooth regulariser by iterating x_{k+1} = prox_{ηg}(x_k − η∇f(x_k)), where the proximal operator solves a small strongly convex subproblem.",
+    "Constrained optimisation locates an optimum over a feasible set defined by equalities and inequalities, using projections, penalties or barrier methods when the constraint set is simple or structured.",
+    "The Karush-Kuhn-Tucker conditions require primal feasibility, dual feasibility, complementary slackness and stationarity of the Lagrangian for a local optimum under constraint qualifications."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "proximal-methods",
+   [
+    "Coordinate descent updates one block of variables at a time while holding the others fixed, and it converges for convex separable problems under conditions such as strong convexity or unique minimisers per block.",
+    "Stochastic gradient descent uses an unbiased mini-batch estimate of the gradient and converges at rate O(1/k) for strongly convex objectives with decaying step sizes, with variance controlled by batch size and averaging.",
+    "Proximal methods minimise a smooth term plus a nonsmooth regulariser by iterating x_{k+1} = prox_{ηg}(x_k − η∇f(x_k)), where the proximal operator solves a small strongly convex subproblem."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "coordinate-descent",
+   [
+    "Nesterov acceleration combines the current gradient step with an extrapolated point and improves the convergence rate for smooth convex objectives from O(1/k) to O(1/k²).",
+    "Stochastic gradient descent uses an unbiased mini-batch estimate of the gradient and converges at rate O(1/k) for strongly convex objectives with decaying step sizes, with variance controlled by batch size and averaging.",
+    "Coordinate descent updates one block of variables at a time while holding the others fixed, and it converges for convex separable problems under conditions such as strong convexity or unique minimisers per block."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "stochastic-gradients",
+   [
+    "Stochastic gradient descent uses an unbiased mini-batch estimate of the gradient and converges at rate O(1/k) for strongly convex objectives with decaying step sizes, with variance controlled by batch size and averaging.",
+    "Nesterov acceleration combines the current gradient step with an extrapolated point and improves the convergence rate for smooth convex objectives from O(1/k) to O(1/k²).",
+    "Second-order methods use curvature information through the Hessian or a quasi-Newton approximation, giving local quadratic convergence near an optimum for smooth strongly convex objectives."
+   ],
+   0
+  ],
+  [
+   "exam-7",
+   "acceleration",
+   [
+    "Nesterov acceleration combines the current gradient step with an extrapolated point and improves the convergence rate for smooth convex objectives from O(1/k) to O(1/k²).",
+    "Nonsmooth objectives require subgradients, proximal operators or smoothing, because the gradient may not exist at the optimum and a subgradient method can converge arbitrarily slowly.",
+    "Second-order methods use curvature information through the Hessian or a quasi-Newton approximation, giving local quadratic convergence near an optimum for smooth strongly convex objectives."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "nonsmooth-optimisation",
+   [
+    "Statistical optimisation must account for the fact that the objective is random: the relevant guarantee is excess risk or parameter error, not only the optimisation gap on the observed sample.",
+    "A convergence rate describes how fast an algorithm's error decreases with iterations under assumptions such as L-smoothness, μ-strong convexity or bounded gradient noise, and the constants depend on condition number L/μ.",
+    "Nonsmooth objectives require subgradients, proximal operators or smoothing, because the gradient may not exist at the optimum and a subgradient method can converge arbitrarily slowly."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "optimisation-for-statistics",
+   [
+    "Statistical optimisation must account for the fact that the objective is random: the relevant guarantee is excess risk or parameter error, not only the optimisation gap on the observed sample.",
+    "A convergence rate describes how fast an algorithm's error decreases with iterations under assumptions such as L-smoothness, μ-strong convexity or bounded gradient noise, and the constants depend on condition number L/μ.",
+    "A set is convex when it contains every segment between its points, and a function is convex when f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y) on a convex domain, which implies every local minimum is global."
+   ],
+   0
+  ],
+  [
+   "exam-10",
+   "convergence-rates",
+   [
+    "A convergence rate describes how fast an algorithm's error decreases with iterations under assumptions such as L-smoothness, μ-strong convexity or bounded gradient noise, and the constants depend on condition number L/μ.",
+    "The Lagrangian dual maximises the infimum of the Lagrangian over primal variables, giving a lower bound on the primal optimum that equals it under strong duality, guaranteed for convex problems satisfying a constraint q…",
+    "A set is convex when it contains every segment between its points, and a function is convex when f(λx + (1−λ)y) ≤ λf(x) + (1−λ)f(y) on a convex domain, which implies every local minimum is global."
+   ],
+   0
+  ]
+ ]
+}

@@ -1,0 +1,218 @@
+{
+ "course_id": "introduction-to-data-science",
+ "number": 1,
+ "topics": [
+  [
+   "What data science is",
+   "Data science is the practice of answering a question with data using transparent, reproducible methods and explicit uncertainty.",
+   "It combines statistical reasoning, programming, domain knowledge and communication, and the question decides which of these dominates.",
+   "Treating data science as only model fitting ignores the question, the measurement process and the audience."
+  ],
+  [
+   "The data science lifecycle",
+   "The lifecycle is a loop of question framing, data acquisition, cleaning, exploration, analysis, communication and review.",
+   "Naming the current stage keeps an investigation honest: exploratory charts are not confirmatory tests, and a cleaned file is not the original evidence.",
+   "Skipping straight to modelling hides data-quality problems and makes results impossible to reproduce."
+  ],
+  [
+   "Types of data and measurement scales",
+   "Data can be numeric, categorical, ordinal, text, temporal or spatial, and each type supports different summaries.",
+   "Averaging an identifier or treating an unordered category as a number produces meaningless results.",
+   "Assuming every numeric column is a measurement ignores encoded labels, zip codes and identifiers."
+  ],
+  [
+   "Asking an answerable question",
+   "An answerable question names the population, the outcome, the comparison or estimand, and the decision it informs.",
+   "Turning a vague request such as “improve retention” into “is churn lower among customers who used feature X?” makes the data requirements concrete.",
+   "A question written after seeing the results is exploratory, not confirmatory, and must be labelled that way."
+  ],
+  [
+   "Roles and collaboration",
+   "Data work is collaborative: domain experts, engineers, analysts, modellers and decision-makers each hold part of the context.",
+   "Recording who defined a metric and who approved a transformation prevents later disagreements about what a number means.",
+   "Treating the analyst as the only source of truth lets technical choices override domain knowledge."
+  ],
+  [
+   "Ethics, privacy and consent",
+   "Ethical data work minimises harm, respects consent, protects identities and considers who bears the consequences of a conclusion.",
+   "Before sharing a table, ask whether small groups could be re-identified and whether the data were collected for this purpose.",
+   "Removing a name column is not anonymisation; combinations of quasi-identifiers can still identify people."
+  ],
+  [
+   "Reproducibility and versioning",
+   "Reproducibility means another person can rerun the analysis on the same data and obtain the same result.",
+   "Save the dataset version, the transformation recipe, the software versions and the random seeds with every result.",
+   "A screenshot of a chart is not evidence of an analysis; without the code and data version it cannot be checked."
+  ],
+  [
+   "The analyst's toolkit",
+   "The core toolkit is a language for data manipulation, a notebook or IDE, a version control system and a way to share results.",
+   "Python with pandas and NumPy covers most tabular work, while SQL handles data that lives in a database; choose the tool that fits the data's location.",
+   "Collecting tools without understanding the workflow adds complexity without improving the answer."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "what-data-science-is",
+   "options": [
+    "Data science is the practice of answering a question with data using transparent, reproducible methods and explicit uncertainty.",
+    "The lifecycle is a loop of question framing, data acquisition, cleaning, exploration, analysis, communication and review.",
+    "Data can be numeric, categorical, ordinal, text, temporal or spatial, and each type supports different summaries."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes what data science is?"
+  },
+  {
+   "id": "the-data-science-lifecycle",
+   "options": [
+    "An answerable question names the population, the outcome, the comparison or estimand, and the decision it informs.",
+    "Data can be numeric, categorical, ordinal, text, temporal or spatial, and each type supports different summaries.",
+    "The lifecycle is a loop of question framing, data acquisition, cleaning, exploration, analysis, communication and review."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes the data science lifecycle?"
+  },
+  {
+   "id": "types-of-data-and-measurement-scales",
+   "options": [
+    "Data work is collaborative: domain experts, engineers, analysts, modellers and decision-makers each hold part of the context.",
+    "An answerable question names the population, the outcome, the comparison or estimand, and the decision it informs.",
+    "Data can be numeric, categorical, ordinal, text, temporal or spatial, and each type supports different summaries."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes types of data and measurement scales?"
+  },
+  {
+   "id": "asking-an-answerable-question",
+   "options": [
+    "Data work is collaborative: domain experts, engineers, analysts, modellers and decision-makers each hold part of the context.",
+    "An answerable question names the population, the outcome, the comparison or estimand, and the decision it informs.",
+    "Ethical data work minimises harm, respects consent, protects identities and considers who bears the consequences of a conclusion."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes asking an answerable question?"
+  },
+  {
+   "id": "roles-and-collaboration",
+   "options": [
+    "Reproducibility means another person can rerun the analysis on the same data and obtain the same result.",
+    "Ethical data work minimises harm, respects consent, protects identities and considers who bears the consequences of a conclusion.",
+    "Data work is collaborative: domain experts, engineers, analysts, modellers and decision-makers each hold part of the context."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes roles and collaboration?"
+  },
+  {
+   "id": "ethics-privacy-and-consent",
+   "options": [
+    "Ethical data work minimises harm, respects consent, protects identities and considers who bears the consequences of a conclusion.",
+    "The core toolkit is a language for data manipulation, a notebook or IDE, a version control system and a way to share results.",
+    "Reproducibility means another person can rerun the analysis on the same data and obtain the same result."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes ethics, privacy and consent?"
+  },
+  {
+   "id": "reproducibility-and-versioning",
+   "options": [
+    "Reproducibility means another person can rerun the analysis on the same data and obtain the same result.",
+    "The core toolkit is a language for data manipulation, a notebook or IDE, a version control system and a way to share results.",
+    "Data science is the practice of answering a question with data using transparent, reproducible methods and explicit uncertainty."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes reproducibility and versioning?"
+  },
+  {
+   "id": "the-analyst-s-toolkit",
+   "options": [
+    "The core toolkit is a language for data manipulation, a notebook or IDE, a version control system and a way to share results.",
+    "Data science is the practice of answering a question with data using transparent, reproducible methods and explicit uncertainty.",
+    "The lifecycle is a loop of question framing, data acquisition, cleaning, exploration, analysis, communication and review."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes the analyst's toolkit?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "what-data-science-is",
+   [
+    "Data science is the practice of answering a question with data using transparent, reproducible methods and explicit uncertainty.",
+    "The lifecycle is a loop of question framing, data acquisition, cleaning, exploration, analysis, communication and review.",
+    "Data can be numeric, categorical, ordinal, text, temporal or spatial, and each type supports different summaries."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "the-data-science-lifecycle",
+   [
+    "An answerable question names the population, the outcome, the comparison or estimand, and the decision it informs.",
+    "Data can be numeric, categorical, ordinal, text, temporal or spatial, and each type supports different summaries.",
+    "The lifecycle is a loop of question framing, data acquisition, cleaning, exploration, analysis, communication and review."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "types-of-data-and-measurement-scales",
+   [
+    "Data work is collaborative: domain experts, engineers, analysts, modellers and decision-makers each hold part of the context.",
+    "An answerable question names the population, the outcome, the comparison or estimand, and the decision it informs.",
+    "Data can be numeric, categorical, ordinal, text, temporal or spatial, and each type supports different summaries."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "asking-an-answerable-question",
+   [
+    "Data work is collaborative: domain experts, engineers, analysts, modellers and decision-makers each hold part of the context.",
+    "An answerable question names the population, the outcome, the comparison or estimand, and the decision it informs.",
+    "Ethical data work minimises harm, respects consent, protects identities and considers who bears the consequences of a conclusion."
+   ],
+   1
+  ],
+  [
+   "exam-5",
+   "roles-and-collaboration",
+   [
+    "Reproducibility means another person can rerun the analysis on the same data and obtain the same result.",
+    "Ethical data work minimises harm, respects consent, protects identities and considers who bears the consequences of a conclusion.",
+    "Data work is collaborative: domain experts, engineers, analysts, modellers and decision-makers each hold part of the context."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "ethics-privacy-and-consent",
+   [
+    "Ethical data work minimises harm, respects consent, protects identities and considers who bears the consequences of a conclusion.",
+    "The core toolkit is a language for data manipulation, a notebook or IDE, a version control system and a way to share results.",
+    "Reproducibility means another person can rerun the analysis on the same data and obtain the same result."
+   ],
+   0
+  ],
+  [
+   "exam-7",
+   "reproducibility-and-versioning",
+   [
+    "Reproducibility means another person can rerun the analysis on the same data and obtain the same result.",
+    "The core toolkit is a language for data manipulation, a notebook or IDE, a version control system and a way to share results.",
+    "Data science is the practice of answering a question with data using transparent, reproducible methods and explicit uncertainty."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "the-analyst-s-toolkit",
+   [
+    "The core toolkit is a language for data manipulation, a notebook or IDE, a version control system and a way to share results.",
+    "Data science is the practice of answering a question with data using transparent, reproducible methods and explicit uncertainty.",
+    "The lifecycle is a loop of question framing, data acquisition, cleaning, exploration, analysis, communication and review."
+   ],
+   0
+  ]
+ ]
+}

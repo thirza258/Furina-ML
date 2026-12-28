@@ -1,0 +1,302 @@
+{
+ "course_id": "advanced-time-series",
+ "number": 29,
+ "topics": [
+  [
+   "ARIMA models",
+   "An ARIMA(p,d,q) model combines p autoregressive terms, q moving-average terms and d differences to represent a series whose differenced form is stationary.",
+   "It is a workhorse for short-horizon forecasting of a single series with autocorrelation and trend.",
+   "Differencing an already stationary series and inducing an overdifferenced, non-invertible moving-average structure."
+  ],
+  [
+   "SARIMA models",
+   "A SARIMA model adds seasonal autoregressive, differencing and moving-average terms at a specified period to the non-seasonal ARIMA structure.",
+   "It handles monthly, quarterly or weekly series with recurring seasonal patterns that persist across years.",
+   "Setting the seasonal period from the calendar rather than the sampling frequency, such as using 12 for weekly data."
+  ],
+  [
+   "Vector autoregressions",
+   "A vector autoregression models each series as a linear function of its own lags and the lags of every other series in the system.",
+   "It captures dynamic feedback among a small set of interacting series such as prices, demand and inventory.",
+   "Interpreting individual VAR coefficients as effects rather than using impulse responses, forecasts or Granger-causality tests."
+  ],
+  [
+   "Cointegration",
+   "Two or more integrated series are cointegrated when a linear combination of them is stationary, implying a stable long-run relationship despite individually wandering levels.",
+   "It justifies an error-correction model for paired prices or for consumption and income.",
+   "Regressing one integrated series on another without a cointegration test and reporting the resulting spurious relationship."
+  ],
+  [
+   "GARCH models",
+   "GARCH models the conditional variance of a series as a function of past squared shocks and past conditional variances, producing volatility clustering.",
+   "It is used in financial risk and any series where the mean is stable but the variance changes over time.",
+   "Fitting GARCH to a series with an unmodelled trend or strong mean dynamics, so the volatility model absorbs the mean misspecification."
+  ],
+  [
+   "State-space models",
+   "A state-space model represents an observed series as a measurement of a latent state that evolves according to a transition equation.",
+   "It decomposes trend, seasonality and noise and handles missing observations and nowcasting naturally.",
+   "Fixing variance parameters at arbitrary constants instead of estimating or profiling them, which distorts the extracted components."
+  ],
+  [
+   "Kalman filtering",
+   "The Kalman filter recursively updates the distribution of a latent state from its prior and the latest observation, and it is exact under linear dynamics and Gaussian errors.",
+   "It supports online tracking, signal extraction and forecasting with partial or noisy observations.",
+   "Applying a linear-Gaussian filter to a process with regime switches or nonlinear dynamics and treating the output as exact."
+  ],
+  [
+   "Structural breaks",
+   "A structural break is a change in one or more parameters of the data-generating process at an unknown date, which invalidates pooling across the break.",
+   "Break tests guide whether to shorten the estimation window, add a regressor or model regimes explicitly.",
+   "Fitting one model across a break and interpreting the average relationship as though it were stable throughout."
+  ],
+  [
+   "Spectral intuition",
+   "The spectral density decomposes the variance of a stationary series across frequencies, with peaks identifying periodic components and a slowly decaying spectrum indicating persistence.",
+   "It helps detect seasonality and business-cycle components before committing to a parametric model.",
+   "Reading a spectral peak from a short, detrended or windowed series as a genuine cycle without checking resolution and leakage."
+  ],
+  [
+   "Hierarchical forecasting",
+   "Hierarchical forecasting produces forecasts at several aggregation levels and reconciles them so that the levels add up consistently.",
+   "Retail planning needs store, region and national forecasts that agree rather than contradictory totals.",
+   "Forecasting each level independently and publishing totals that do not equal the sum of their components."
+  ],
+  [
+   "Forecast combination",
+   "Combining forecasts from several models reduces expected error when their errors are not perfectly correlated and no single model dominates at every horizon.",
+   "Simple averages or estimated weights often beat selecting one model, especially across horizons and series.",
+   "Estimating combination weights on the same observations used to report forecast accuracy."
+  ],
+  [
+   "Uncertainty and evaluation",
+   "Forecast uncertainty is summarised by a predictive distribution whose calibration and sharpness are assessed out of sample with proper scoring rules such as CRPS.",
+   "Rolling-origin evaluation and interval coverage reveal whether a model is useful beyond its point forecasts.",
+   "Evaluating on a single train-test split and reporting only a point-error metric that rewards a biased but precise forecast."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "arima-models",
+   "options": [
+    "A SARIMA model adds seasonal autoregressive, differencing and moving-average terms at a specified period to the non-seasonal ARIMA structure.",
+    "A vector autoregression models each series as a linear function of its own lags and the lags of every other series in the system.",
+    "An ARIMA(p,d,q) model combines p autoregressive terms, q moving-average terms and d differences to represent a series whose differenced form is stationary."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes ARIMA models?"
+  },
+  {
+   "id": "sarima-models",
+   "options": [
+    "A SARIMA model adds seasonal autoregressive, differencing and moving-average terms at a specified period to the non-seasonal ARIMA structure.",
+    "A vector autoregression models each series as a linear function of its own lags and the lags of every other series in the system.",
+    "Two or more integrated series are cointegrated when a linear combination of them is stationary, implying a stable long-run relationship despite individually wandering levels."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes SARIMA models?"
+  },
+  {
+   "id": "vector-autoregressions",
+   "options": [
+    "A vector autoregression models each series as a linear function of its own lags and the lags of every other series in the system.",
+    "Two or more integrated series are cointegrated when a linear combination of them is stationary, implying a stable long-run relationship despite individually wandering levels.",
+    "GARCH models the conditional variance of a series as a function of past squared shocks and past conditional variances, producing volatility clustering."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes vector autoregressions?"
+  },
+  {
+   "id": "cointegration",
+   "options": [
+    "GARCH models the conditional variance of a series as a function of past squared shocks and past conditional variances, producing volatility clustering.",
+    "A state-space model represents an observed series as a measurement of a latent state that evolves according to a transition equation.",
+    "Two or more integrated series are cointegrated when a linear combination of them is stationary, implying a stable long-run relationship despite individually wandering levels."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes cointegration?"
+  },
+  {
+   "id": "garch-models",
+   "options": [
+    "A state-space model represents an observed series as a measurement of a latent state that evolves according to a transition equation.",
+    "GARCH models the conditional variance of a series as a function of past squared shocks and past conditional variances, producing volatility clustering.",
+    "The Kalman filter recursively updates the distribution of a latent state from its prior and the latest observation, and it is exact under linear dynamics and Gaussian errors."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes GARCH models?"
+  },
+  {
+   "id": "state-space-models",
+   "options": [
+    "A state-space model represents an observed series as a measurement of a latent state that evolves according to a transition equation.",
+    "A structural break is a change in one or more parameters of the data-generating process at an unknown date, which invalidates pooling across the break.",
+    "The Kalman filter recursively updates the distribution of a latent state from its prior and the latest observation, and it is exact under linear dynamics and Gaussian errors."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes state-space models?"
+  },
+  {
+   "id": "kalman-filtering",
+   "options": [
+    "The Kalman filter recursively updates the distribution of a latent state from its prior and the latest observation, and it is exact under linear dynamics and Gaussian errors.",
+    "A structural break is a change in one or more parameters of the data-generating process at an unknown date, which invalidates pooling across the break.",
+    "The spectral density decomposes the variance of a stationary series across frequencies, with peaks identifying periodic components and a slowly decaying spectrum indicating persistence."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes Kalman filtering?"
+  },
+  {
+   "id": "structural-breaks",
+   "options": [
+    "The spectral density decomposes the variance of a stationary series across frequencies, with peaks identifying periodic components and a slowly decaying spectrum indicating persistence.",
+    "Hierarchical forecasting produces forecasts at several aggregation levels and reconciles them so that the levels add up consistently.",
+    "A structural break is a change in one or more parameters of the data-generating process at an unknown date, which invalidates pooling across the break."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes structural breaks?"
+  },
+  {
+   "id": "spectral-intuition",
+   "options": [
+    "Hierarchical forecasting produces forecasts at several aggregation levels and reconciles them so that the levels add up consistently.",
+    "The spectral density decomposes the variance of a stationary series across frequencies, with peaks identifying periodic components and a slowly decaying spectrum indicating persistence.",
+    "Combining forecasts from several models reduces expected error when their errors are not perfectly correlated and no single model dominates at every horizon."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes spectral intuition?"
+  },
+  {
+   "id": "hierarchical-forecasting",
+   "options": [
+    "Forecast uncertainty is summarised by a predictive distribution whose calibration and sharpness are assessed out of sample with proper scoring rules such as CRPS.",
+    "Hierarchical forecasting produces forecasts at several aggregation levels and reconciles them so that the levels add up consistently.",
+    "Combining forecasts from several models reduces expected error when their errors are not perfectly correlated and no single model dominates at every horizon."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes hierarchical forecasting?"
+  },
+  {
+   "id": "forecast-combination",
+   "options": [
+    "Forecast uncertainty is summarised by a predictive distribution whose calibration and sharpness are assessed out of sample with proper scoring rules such as CRPS.",
+    "An ARIMA(p,d,q) model combines p autoregressive terms, q moving-average terms and d differences to represent a series whose differenced form is stationary.",
+    "Combining forecasts from several models reduces expected error when their errors are not perfectly correlated and no single model dominates at every horizon."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes forecast combination?"
+  },
+  {
+   "id": "uncertainty-and-evaluation",
+   "options": [
+    "A SARIMA model adds seasonal autoregressive, differencing and moving-average terms at a specified period to the non-seasonal ARIMA structure.",
+    "Forecast uncertainty is summarised by a predictive distribution whose calibration and sharpness are assessed out of sample with proper scoring rules such as CRPS.",
+    "An ARIMA(p,d,q) model combines p autoregressive terms, q moving-average terms and d differences to represent a series whose differenced form is stationary."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes uncertainty and evaluation?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "arima-models",
+   [
+    "A SARIMA model adds seasonal autoregressive, differencing and moving-average terms at a specified period to the non-seasonal ARIMA structure.",
+    "A vector autoregression models each series as a linear function of its own lags and the lags of every other series in the system.",
+    "An ARIMA(p,d,q) model combines p autoregressive terms, q moving-average terms and d differences to represent a series whose differenced form is stationary."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "sarima-models",
+   [
+    "A SARIMA model adds seasonal autoregressive, differencing and moving-average terms at a specified period to the non-seasonal ARIMA structure.",
+    "A vector autoregression models each series as a linear function of its own lags and the lags of every other series in the system.",
+    "Two or more integrated series are cointegrated when a linear combination of them is stationary, implying a stable long-run relationship despite individually wandering levels."
+   ],
+   0
+  ],
+  [
+   "exam-3",
+   "vector-autoregressions",
+   [
+    "A vector autoregression models each series as a linear function of its own lags and the lags of every other series in the system.",
+    "Two or more integrated series are cointegrated when a linear combination of them is stationary, implying a stable long-run relationship despite individually wandering levels.",
+    "GARCH models the conditional variance of a series as a function of past squared shocks and past conditional variances, producing volatility clustering."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "garch-models",
+   [
+    "A state-space model represents an observed series as a measurement of a latent state that evolves according to a transition equation.",
+    "GARCH models the conditional variance of a series as a function of past squared shocks and past conditional variances, producing volatility clustering.",
+    "The Kalman filter recursively updates the distribution of a latent state from its prior and the latest observation, and it is exact under linear dynamics and Gaussian errors."
+   ],
+   1
+  ],
+  [
+   "exam-5",
+   "state-space-models",
+   [
+    "A state-space model represents an observed series as a measurement of a latent state that evolves according to a transition equation.",
+    "A structural break is a change in one or more parameters of the data-generating process at an unknown date, which invalidates pooling across the break.",
+    "The Kalman filter recursively updates the distribution of a latent state from its prior and the latest observation, and it is exact under linear dynamics and Gaussian errors."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "kalman-filtering",
+   [
+    "The Kalman filter recursively updates the distribution of a latent state from its prior and the latest observation, and it is exact under linear dynamics and Gaussian errors.",
+    "A structural break is a change in one or more parameters of the data-generating process at an unknown date, which invalidates pooling across the break.",
+    "The spectral density decomposes the variance of a stationary series across frequencies, with peaks identifying periodic components and a slowly decaying spectrum indicating persistence."
+   ],
+   0
+  ],
+  [
+   "exam-7",
+   "structural-breaks",
+   [
+    "The spectral density decomposes the variance of a stationary series across frequencies, with peaks identifying periodic components and a slowly decaying spectrum indicating persistence.",
+    "Hierarchical forecasting produces forecasts at several aggregation levels and reconciles them so that the levels add up consistently.",
+    "A structural break is a change in one or more parameters of the data-generating process at an unknown date, which invalidates pooling across the break."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "hierarchical-forecasting",
+   [
+    "Forecast uncertainty is summarised by a predictive distribution whose calibration and sharpness are assessed out of sample with proper scoring rules such as CRPS.",
+    "Hierarchical forecasting produces forecasts at several aggregation levels and reconciles them so that the levels add up consistently.",
+    "Combining forecasts from several models reduces expected error when their errors are not perfectly correlated and no single model dominates at every horizon."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "forecast-combination",
+   [
+    "Forecast uncertainty is summarised by a predictive distribution whose calibration and sharpness are assessed out of sample with proper scoring rules such as CRPS.",
+    "An ARIMA(p,d,q) model combines p autoregressive terms, q moving-average terms and d differences to represent a series whose differenced form is stationary.",
+    "Combining forecasts from several models reduces expected error when their errors are not perfectly correlated and no single model dominates at every horizon."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "uncertainty-and-evaluation",
+   [
+    "A SARIMA model adds seasonal autoregressive, differencing and moving-average terms at a specified period to the non-seasonal ARIMA structure.",
+    "Forecast uncertainty is summarised by a predictive distribution whose calibration and sharpness are assessed out of sample with proper scoring rules such as CRPS.",
+    "An ARIMA(p,d,q) model combines p autoregressive terms, q moving-average terms and d differences to represent a series whose differenced form is stationary."
+   ],
+   1
+  ]
+ ]
+}

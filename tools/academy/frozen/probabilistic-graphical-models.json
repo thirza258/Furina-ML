@@ -1,0 +1,302 @@
+{
+ "course_id": "probabilistic-graphical-models",
+ "number": 43,
+ "topics": [
+  [
+   "Graph representations",
+   "A graph G = (V, E) represents random variables as nodes and direct interactions as edges, with directed edges encoding conditional dependence on parents and undirected edges encoding symmetric interaction.",
+   "Choosing directed versus undirected determines which factorisation and which independence statements the model can represent.",
+   "A graph is a statistical assumption rather than a picture of observed correlation, and a learned edge is not automatically a causal effect."
+  ],
+  [
+   "Bayesian networks",
+   "A Bayesian network factorises a joint distribution as p(x) = Π_i p(x_i | pa_i) over a directed acyclic graph, so each node's distribution depends only on its parents.",
+   "It compresses a joint distribution into local conditionals, making inference and sampling tractable in diagnosis and risk assessment.",
+   "The DAG's direction encodes conditional independence claims, not necessarily time order or causation, and reversing an edge changes the factorisation."
+  ],
+  [
+   "Markov random fields",
+   "A Markov random field defines a joint distribution over an undirected graph through clique potentials, p(x) ∝ Π_C ψ_C(x_C), so the graph encodes conditional independencies through node separation.",
+   "It suits spatial and relational data such as image segmentation and lattice models where influence is symmetric.",
+   "Potentials are not probabilities and need not sum to one, and the normalising constant Z is generally intractable."
+  ],
+  [
+   "Conditional independence",
+   "Variables X and Y are conditionally independent given Z when p(x,y|z) = p(x|z)p(y|z), and in a DAG this is read by d-separation: every path between X and Y is blocked by a conditioned non-collider or an unconditioned collider.",
+   "It justifies dropping variables from a model and explains why conditioning on a collider can create dependence.",
+   "Marginal and conditional independence can reverse, so adding a variable can either remove or introduce an association."
+  ],
+  [
+   "Factor graphs",
+   "A factor graph is a bipartite graph of variable nodes and factor nodes representing p(x) ∝ Π_a f_a(x_{N(a)}), which makes the message-passing structure explicit.",
+   "It is the standard representation for decoding, constraint satisfaction and probabilistic programs where factors couple subsets of variables.",
+   "A factor graph is not unique for a distribution, and the chosen factorisation changes the complexity of inference."
+  ],
+  [
+   "Message passing",
+   "Message passing computes marginals by sending functions along edges, and the sum-product algorithm computes exact marginals on trees in two passes.",
+   "It underlies belief propagation, Kalman filtering and the forward-backward algorithm for hidden Markov models.",
+   "On graphs with cycles message passing is not guaranteed to converge and may return overconfident marginals."
+  ],
+  [
+   "Belief propagation",
+   "Belief propagation iterates sum-product messages, converging to exact marginals on trees, while loopy belief propagation is an approximation whose fixed point depends on the update schedule.",
+   "It is used for error-correcting codes, stereo vision and sequence models where exact inference is too costly.",
+   "Loopy BP's convergence is not monotone and its fixed point can be a poor approximation, so damping and scheduling are substantive choices."
+  ],
+  [
+   "Variational inference on graphs",
+   "Variational inference on a graph optimises a tractable q, such as a mean-field or structured factorisation, by maximising the ELBO, which equals log p(x) minus KL(q||p).",
+   "It scales to large graphical models, and structured families can capture dependencies that mean-field discards.",
+   "Mean-field underestimates posterior variance and can settle in a local optimum, so a higher ELBO does not imply a better calibrated posterior."
+  ],
+  [
+   "Structure learning",
+   "Structure learning estimates the graph from data by scoring DAGs with penalised likelihood or by conditional independence tests, over a search space that is super-exponential in the number of nodes.",
+   "It discovers plausible dependence structures in genomics, epidemiology and fault diagnosis.",
+   "Many DAGs are Markov equivalent and indistinguishable from observational data, so a single returned graph conceals the equivalence class."
+  ],
+  [
+   "Causal graphs",
+   "A causal DAG encodes assumptions about which variables cause which, and the backdoor criterion identifies covariate sets sufficient to adjust for confounding of X on Y.",
+   "It is used to decide what to adjust for and to reveal that some effects are not identifiable from observational data.",
+   "A graph learned from data cannot establish causal direction, and adjusting for every available covariate can open collider paths and increase bias."
+  ],
+  [
+   "Latent variable models",
+   "Latent variable models introduce unobserved variables to explain dependence among observed ones, as in factor analysis, mixtures and hidden Markov models, with the marginal likelihood integrating over the latents.",
+   "They handle measurement error, clustering and sequential state, and EM or variational methods fit them.",
+   "Latent variables are identified only up to transformations, and naming a dimension after its largest loading is not validation."
+  ],
+  [
+   "Evaluation",
+   "Graphical-model evaluation combines held-out predictive log-likelihood, calibration checks and structural recovery against a known ground truth in simulation.",
+   "Held-out likelihood and posterior predictive checks reveal overfitting, while simulation benchmarks assess whether structure learning recovers the true graph.",
+   "Evaluating only training log-likelihood rewards complexity, and comparing models with different latent dimensions by unpenalised likelihood is invalid."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "graph-representations",
+   "options": [
+    "A Bayesian network factorises a joint distribution as p(x) = Π_i p(x_i | pa_i) over a directed acyclic graph, so each node's distribution depends only on its parents.",
+    "A graph G = (V, E) represents random variables as nodes and direct interactions as edges, with directed edges encoding conditional dependence on parents and undirected edges encoding symmetric interaction.",
+    "A Markov random field defines a joint distribution over an undirected graph through clique potentials, p(x) ∝ Π_C ψ_C(x_C), so the graph encodes conditional independencies through node separation."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes graph representations?"
+  },
+  {
+   "id": "bayesian-networks",
+   "options": [
+    "A Markov random field defines a joint distribution over an undirected graph through clique potentials, p(x) ∝ Π_C ψ_C(x_C), so the graph encodes conditional independencies through node separation.",
+    "Variables X and Y are conditionally independent given Z when p(x,y|z) = p(x|z)p(y|z), and in a DAG this is read by d-separation: every path between X and Y is blocked by a conditioned non-collider or an unconditioned co…",
+    "A Bayesian network factorises a joint distribution as p(x) = Π_i p(x_i | pa_i) over a directed acyclic graph, so each node's distribution depends only on its parents."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes Bayesian networks?"
+  },
+  {
+   "id": "markov-random-fields",
+   "options": [
+    "Variables X and Y are conditionally independent given Z when p(x,y|z) = p(x|z)p(y|z), and in a DAG this is read by d-separation: every path between X and Y is blocked by a conditioned non-collider or an unconditioned co…",
+    "A Markov random field defines a joint distribution over an undirected graph through clique potentials, p(x) ∝ Π_C ψ_C(x_C), so the graph encodes conditional independencies through node separation.",
+    "A factor graph is a bipartite graph of variable nodes and factor nodes representing p(x) ∝ Π_a f_a(x_{N(a)}), which makes the message-passing structure explicit."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes Markov random fields?"
+  },
+  {
+   "id": "conditional-independence",
+   "options": [
+    "A factor graph is a bipartite graph of variable nodes and factor nodes representing p(x) ∝ Π_a f_a(x_{N(a)}), which makes the message-passing structure explicit.",
+    "Variables X and Y are conditionally independent given Z when p(x,y|z) = p(x|z)p(y|z), and in a DAG this is read by d-separation: every path between X and Y is blocked by a conditioned non-collider or an unconditioned co…",
+    "Message passing computes marginals by sending functions along edges, and the sum-product algorithm computes exact marginals on trees in two passes."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes conditional independence?"
+  },
+  {
+   "id": "factor-graphs",
+   "options": [
+    "A factor graph is a bipartite graph of variable nodes and factor nodes representing p(x) ∝ Π_a f_a(x_{N(a)}), which makes the message-passing structure explicit.",
+    "Message passing computes marginals by sending functions along edges, and the sum-product algorithm computes exact marginals on trees in two passes.",
+    "Belief propagation iterates sum-product messages, converging to exact marginals on trees, while loopy belief propagation is an approximation whose fixed point depends on the update schedule."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes factor graphs?"
+  },
+  {
+   "id": "message-passing",
+   "options": [
+    "Variational inference on a graph optimises a tractable q, such as a mean-field or structured factorisation, by maximising the ELBO, which equals log p(x) minus KL(q||p).",
+    "Message passing computes marginals by sending functions along edges, and the sum-product algorithm computes exact marginals on trees in two passes.",
+    "Belief propagation iterates sum-product messages, converging to exact marginals on trees, while loopy belief propagation is an approximation whose fixed point depends on the update schedule."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes message passing?"
+  },
+  {
+   "id": "belief-propagation",
+   "options": [
+    "Variational inference on a graph optimises a tractable q, such as a mean-field or structured factorisation, by maximising the ELBO, which equals log p(x) minus KL(q||p).",
+    "Structure learning estimates the graph from data by scoring DAGs with penalised likelihood or by conditional independence tests, over a search space that is super-exponential in the number of nodes.",
+    "Belief propagation iterates sum-product messages, converging to exact marginals on trees, while loopy belief propagation is an approximation whose fixed point depends on the update schedule."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes belief propagation?"
+  },
+  {
+   "id": "variational-inference-on-graphs",
+   "options": [
+    "A causal DAG encodes assumptions about which variables cause which, and the backdoor criterion identifies covariate sets sufficient to adjust for confounding of X on Y.",
+    "Structure learning estimates the graph from data by scoring DAGs with penalised likelihood or by conditional independence tests, over a search space that is super-exponential in the number of nodes.",
+    "Variational inference on a graph optimises a tractable q, such as a mean-field or structured factorisation, by maximising the ELBO, which equals log p(x) minus KL(q||p)."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes variational inference on graphs?"
+  },
+  {
+   "id": "structure-learning",
+   "options": [
+    "Structure learning estimates the graph from data by scoring DAGs with penalised likelihood or by conditional independence tests, over a search space that is super-exponential in the number of nodes.",
+    "Latent variable models introduce unobserved variables to explain dependence among observed ones, as in factor analysis, mixtures and hidden Markov models, with the marginal likelihood integrating over the latents.",
+    "A causal DAG encodes assumptions about which variables cause which, and the backdoor criterion identifies covariate sets sufficient to adjust for confounding of X on Y."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes structure learning?"
+  },
+  {
+   "id": "causal-graphs",
+   "options": [
+    "Latent variable models introduce unobserved variables to explain dependence among observed ones, as in factor analysis, mixtures and hidden Markov models, with the marginal likelihood integrating over the latents.",
+    "A causal DAG encodes assumptions about which variables cause which, and the backdoor criterion identifies covariate sets sufficient to adjust for confounding of X on Y.",
+    "Graphical-model evaluation combines held-out predictive log-likelihood, calibration checks and structural recovery against a known ground truth in simulation."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes causal graphs?"
+  },
+  {
+   "id": "latent-variable-models",
+   "options": [
+    "A graph G = (V, E) represents random variables as nodes and direct interactions as edges, with directed edges encoding conditional dependence on parents and undirected edges encoding symmetric interaction.",
+    "Latent variable models introduce unobserved variables to explain dependence among observed ones, as in factor analysis, mixtures and hidden Markov models, with the marginal likelihood integrating over the latents.",
+    "Graphical-model evaluation combines held-out predictive log-likelihood, calibration checks and structural recovery against a known ground truth in simulation."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes latent variable models?"
+  },
+  {
+   "id": "evaluation",
+   "options": [
+    "A graph G = (V, E) represents random variables as nodes and direct interactions as edges, with directed edges encoding conditional dependence on parents and undirected edges encoding symmetric interaction.",
+    "Graphical-model evaluation combines held-out predictive log-likelihood, calibration checks and structural recovery against a known ground truth in simulation.",
+    "A Bayesian network factorises a joint distribution as p(x) = Π_i p(x_i | pa_i) over a directed acyclic graph, so each node's distribution depends only on its parents."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes evaluation?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "graph-representations",
+   [
+    "A Bayesian network factorises a joint distribution as p(x) = Π_i p(x_i | pa_i) over a directed acyclic graph, so each node's distribution depends only on its parents.",
+    "A graph G = (V, E) represents random variables as nodes and direct interactions as edges, with directed edges encoding conditional dependence on parents and undirected edges encoding symmetric interaction.",
+    "A Markov random field defines a joint distribution over an undirected graph through clique potentials, p(x) ∝ Π_C ψ_C(x_C), so the graph encodes conditional independencies through node separation."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "bayesian-networks",
+   [
+    "A Markov random field defines a joint distribution over an undirected graph through clique potentials, p(x) ∝ Π_C ψ_C(x_C), so the graph encodes conditional independencies through node separation.",
+    "Variables X and Y are conditionally independent given Z when p(x,y|z) = p(x|z)p(y|z), and in a DAG this is read by d-separation: every path between X and Y is blocked by a conditioned non-collider or an unconditioned co…",
+    "A Bayesian network factorises a joint distribution as p(x) = Π_i p(x_i | pa_i) over a directed acyclic graph, so each node's distribution depends only on its parents."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "markov-random-fields",
+   [
+    "Variables X and Y are conditionally independent given Z when p(x,y|z) = p(x|z)p(y|z), and in a DAG this is read by d-separation: every path between X and Y is blocked by a conditioned non-collider or an unconditioned co…",
+    "A Markov random field defines a joint distribution over an undirected graph through clique potentials, p(x) ∝ Π_C ψ_C(x_C), so the graph encodes conditional independencies through node separation.",
+    "A factor graph is a bipartite graph of variable nodes and factor nodes representing p(x) ∝ Π_a f_a(x_{N(a)}), which makes the message-passing structure explicit."
+   ],
+   1
+  ],
+  [
+   "exam-4",
+   "factor-graphs",
+   [
+    "A factor graph is a bipartite graph of variable nodes and factor nodes representing p(x) ∝ Π_a f_a(x_{N(a)}), which makes the message-passing structure explicit.",
+    "Message passing computes marginals by sending functions along edges, and the sum-product algorithm computes exact marginals on trees in two passes.",
+    "Belief propagation iterates sum-product messages, converging to exact marginals on trees, while loopy belief propagation is an approximation whose fixed point depends on the update schedule."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "message-passing",
+   [
+    "Variational inference on a graph optimises a tractable q, such as a mean-field or structured factorisation, by maximising the ELBO, which equals log p(x) minus KL(q||p).",
+    "Message passing computes marginals by sending functions along edges, and the sum-product algorithm computes exact marginals on trees in two passes.",
+    "Belief propagation iterates sum-product messages, converging to exact marginals on trees, while loopy belief propagation is an approximation whose fixed point depends on the update schedule."
+   ],
+   1
+  ],
+  [
+   "exam-6",
+   "belief-propagation",
+   [
+    "Variational inference on a graph optimises a tractable q, such as a mean-field or structured factorisation, by maximising the ELBO, which equals log p(x) minus KL(q||p).",
+    "Structure learning estimates the graph from data by scoring DAGs with penalised likelihood or by conditional independence tests, over a search space that is super-exponential in the number of nodes.",
+    "Belief propagation iterates sum-product messages, converging to exact marginals on trees, while loopy belief propagation is an approximation whose fixed point depends on the update schedule."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "variational-inference-on-graphs",
+   [
+    "A causal DAG encodes assumptions about which variables cause which, and the backdoor criterion identifies covariate sets sufficient to adjust for confounding of X on Y.",
+    "Structure learning estimates the graph from data by scoring DAGs with penalised likelihood or by conditional independence tests, over a search space that is super-exponential in the number of nodes.",
+    "Variational inference on a graph optimises a tractable q, such as a mean-field or structured factorisation, by maximising the ELBO, which equals log p(x) minus KL(q||p)."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "causal-graphs",
+   [
+    "Latent variable models introduce unobserved variables to explain dependence among observed ones, as in factor analysis, mixtures and hidden Markov models, with the marginal likelihood integrating over the latents.",
+    "A causal DAG encodes assumptions about which variables cause which, and the backdoor criterion identifies covariate sets sufficient to adjust for confounding of X on Y.",
+    "Graphical-model evaluation combines held-out predictive log-likelihood, calibration checks and structural recovery against a known ground truth in simulation."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "latent-variable-models",
+   [
+    "A graph G = (V, E) represents random variables as nodes and direct interactions as edges, with directed edges encoding conditional dependence on parents and undirected edges encoding symmetric interaction.",
+    "Latent variable models introduce unobserved variables to explain dependence among observed ones, as in factor analysis, mixtures and hidden Markov models, with the marginal likelihood integrating over the latents.",
+    "Graphical-model evaluation combines held-out predictive log-likelihood, calibration checks and structural recovery against a known ground truth in simulation."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "evaluation",
+   [
+    "A graph G = (V, E) represents random variables as nodes and direct interactions as edges, with directed edges encoding conditional dependence on parents and undirected edges encoding symmetric interaction.",
+    "Graphical-model evaluation combines held-out predictive log-likelihood, calibration checks and structural recovery against a known ground truth in simulation.",
+    "A Bayesian network factorises a joint distribution as p(x) = Π_i p(x_i | pa_i) over a directed acyclic graph, so each node's distribution depends only on its parents."
+   ],
+   1
+  ]
+ ]
+}

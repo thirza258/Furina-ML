@@ -1,0 +1,302 @@
+{
+ "course_id": "geospatial-data-science",
+ "number": 31,
+ "topics": [
+  [
+   "Coordinate systems",
+   "A coordinate reference system combines a geographic or projected coordinate basis with a datum, and metric distances require projection to suitable units.",
+   "Choosing a projected CRS appropriate to the study region makes buffers, distances and areas meaningful.",
+   "Computing Euclidean distance from longitude and latitude in degrees and interpreting it as a real distance."
+  ],
+  [
+   "Spatial data structures",
+   "Vector data represent points, lines and polygons with attributes, while raster data represent a grid of cells with a geotransform, resolution and extent.",
+   "Boundaries and events are stored as vector layers, while elevation and temperature surfaces are stored as rasters.",
+   "Combining rasters with different resolutions or extents without aligning and resampling them first."
+  ],
+  [
+   "Spatial joins",
+   "A spatial join matches features from two layers using a topological predicate such as intersects or within, and its result depends on the predicate and the shared CRS.",
+   "It attaches census or district attributes to points and computes how many events fall inside each polygon.",
+   "Joining two layers before confirming they share a datum and have valid geometries, which silently drops or duplicates features."
+  ],
+  [
+   "Spatial weights",
+   "A spatial weights matrix encodes which units are neighbours and with what relative influence under a chosen definition such as contiguity, distance band or k-nearest neighbours.",
+   "Row-standardised contiguity weights are the usual input to spatial autocorrelation tests and areal models.",
+   "Using raw inverse-distance weights in a region of highly unequal unit sizes without checking that the result is not driven by geometry."
+  ],
+  [
+   "Spatial autocorrelation",
+   "Spatial autocorrelation is the dependence of a variable on itself across locations, measured by statistics such as Moran's I under a specified weights matrix and null hypothesis.",
+   "It tests whether residuals or rates cluster spatially beyond what the chosen weights imply.",
+   "Interpreting Moran's I for rates from very different population sizes without accounting for variance instability."
+  ],
+  [
+   "Point patterns",
+   "Point pattern analysis tests whether event locations are clustered, random or regular relative to a null process, often using Ripley's K function or nearest-neighbour distances.",
+   "It screens disease clusters, crime incidents and facility locations for spatial structure.",
+   "Ignoring the study boundary, which makes edge events appear isolated and biases the estimated clustering."
+  ],
+  [
+   "Spatial interpolation",
+   "Spatial interpolation predicts values at unsampled locations, and kriging in particular requires a fitted variogram and assumptions of stationarity or trend.",
+   "It produces continuous environmental surfaces from sparse monitoring stations with quantified prediction variance.",
+   "Applying ordinary kriging across a strong trend that violates the assumed stationarity and reporting the surface as measured fact."
+  ],
+  [
+   "Areal data",
+   "Areal data are counts or rates attached to polygons, and their models must account for unequal within-area precision and spatial dependence.",
+   "Disease mapping and regional indicators require models that shrink unstable small-area rates.",
+   "Treating a rate from a tiny population as equally reliable as a rate from a large population."
+  ],
+  [
+   "Geospatial visualization",
+   "A map encodes location with a projection, scale, classification scheme and symbol system, each of which can amplify or suppress apparent pattern.",
+   "Choosing a classification and a perceptually ordered colour scale should follow the question and the data type.",
+   "Using a sequential ramp for a diverging quantity or a choropleth for raw counts that mainly map population size."
+  ],
+  [
+   "Spatial regression",
+   "Spatial regression models add spatially lagged outcomes, spatially lagged errors or both when dependence violates the independence assumption of ordinary regression.",
+   "House prices, regional voting and environmental exposure often require spatial lag or error models.",
+   "Reporting ordinary least squares coefficients when residual spatial autocorrelation is strong and the standard errors are invalid."
+  ],
+  [
+   "Ecological fallacy",
+   "The ecological fallacy is the inference of individual-level relationships from associations observed between group-level aggregates.",
+   "It constrains what can be concluded from area-level correlations in policy and epidemiology.",
+   "Claiming that a region-level association holds for individuals inside the region without individual-level evidence."
+  ],
+  [
+   "Reproducibility with spatial data",
+   "Reproducible spatial analysis records the CRS, geometry versions, source dates and exact processing steps because each can change the result.",
+   "Archiving code, layer versions and projection metadata lets another analyst regenerate the same map and statistics.",
+   "Depending on a live web map service whose geometry or attribution can change without a recorded version."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "coordinate-systems",
+   "options": [
+    "A coordinate reference system combines a geographic or projected coordinate basis with a datum, and metric distances require projection to suitable units.",
+    "Vector data represent points, lines and polygons with attributes, while raster data represent a grid of cells with a geotransform, resolution and extent.",
+    "A spatial join matches features from two layers using a topological predicate such as intersects or within, and its result depends on the predicate and the shared CRS."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes coordinate systems?"
+  },
+  {
+   "id": "spatial-data-structures",
+   "options": [
+    "Vector data represent points, lines and polygons with attributes, while raster data represent a grid of cells with a geotransform, resolution and extent.",
+    "A spatial weights matrix encodes which units are neighbours and with what relative influence under a chosen definition such as contiguity, distance band or k-nearest neighbours.",
+    "A spatial join matches features from two layers using a topological predicate such as intersects or within, and its result depends on the predicate and the shared CRS."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes spatial data structures?"
+  },
+  {
+   "id": "spatial-joins",
+   "options": [
+    "A spatial weights matrix encodes which units are neighbours and with what relative influence under a chosen definition such as contiguity, distance band or k-nearest neighbours.",
+    "A spatial join matches features from two layers using a topological predicate such as intersects or within, and its result depends on the predicate and the shared CRS.",
+    "Spatial autocorrelation is the dependence of a variable on itself across locations, measured by statistics such as Moran's I under a specified weights matrix and null hypothesis."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes spatial joins?"
+  },
+  {
+   "id": "spatial-weights",
+   "options": [
+    "A spatial weights matrix encodes which units are neighbours and with what relative influence under a chosen definition such as contiguity, distance band or k-nearest neighbours.",
+    "Point pattern analysis tests whether event locations are clustered, random or regular relative to a null process, often using Ripley's K function or nearest-neighbour distances.",
+    "Spatial autocorrelation is the dependence of a variable on itself across locations, measured by statistics such as Moran's I under a specified weights matrix and null hypothesis."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes spatial weights?"
+  },
+  {
+   "id": "spatial-autocorrelation",
+   "options": [
+    "Spatial autocorrelation is the dependence of a variable on itself across locations, measured by statistics such as Moran's I under a specified weights matrix and null hypothesis.",
+    "Spatial interpolation predicts values at unsampled locations, and kriging in particular requires a fitted variogram and assumptions of stationarity or trend.",
+    "Point pattern analysis tests whether event locations are clustered, random or regular relative to a null process, often using Ripley's K function or nearest-neighbour distances."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes spatial autocorrelation?"
+  },
+  {
+   "id": "point-patterns",
+   "options": [
+    "Spatial interpolation predicts values at unsampled locations, and kriging in particular requires a fitted variogram and assumptions of stationarity or trend.",
+    "Areal data are counts or rates attached to polygons, and their models must account for unequal within-area precision and spatial dependence.",
+    "Point pattern analysis tests whether event locations are clustered, random or regular relative to a null process, often using Ripley's K function or nearest-neighbour distances."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes point patterns?"
+  },
+  {
+   "id": "spatial-interpolation",
+   "options": [
+    "Spatial interpolation predicts values at unsampled locations, and kriging in particular requires a fitted variogram and assumptions of stationarity or trend.",
+    "Areal data are counts or rates attached to polygons, and their models must account for unequal within-area precision and spatial dependence.",
+    "A map encodes location with a projection, scale, classification scheme and symbol system, each of which can amplify or suppress apparent pattern."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes spatial interpolation?"
+  },
+  {
+   "id": "areal-data",
+   "options": [
+    "Areal data are counts or rates attached to polygons, and their models must account for unequal within-area precision and spatial dependence.",
+    "A map encodes location with a projection, scale, classification scheme and symbol system, each of which can amplify or suppress apparent pattern.",
+    "Spatial regression models add spatially lagged outcomes, spatially lagged errors or both when dependence violates the independence assumption of ordinary regression."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes areal data?"
+  },
+  {
+   "id": "geospatial-visualization",
+   "options": [
+    "The ecological fallacy is the inference of individual-level relationships from associations observed between group-level aggregates.",
+    "A map encodes location with a projection, scale, classification scheme and symbol system, each of which can amplify or suppress apparent pattern.",
+    "Spatial regression models add spatially lagged outcomes, spatially lagged errors or both when dependence violates the independence assumption of ordinary regression."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes geospatial visualization?"
+  },
+  {
+   "id": "spatial-regression",
+   "options": [
+    "Reproducible spatial analysis records the CRS, geometry versions, source dates and exact processing steps because each can change the result.",
+    "Spatial regression models add spatially lagged outcomes, spatially lagged errors or both when dependence violates the independence assumption of ordinary regression.",
+    "The ecological fallacy is the inference of individual-level relationships from associations observed between group-level aggregates."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes spatial regression?"
+  },
+  {
+   "id": "ecological-fallacy",
+   "options": [
+    "A coordinate reference system combines a geographic or projected coordinate basis with a datum, and metric distances require projection to suitable units.",
+    "Reproducible spatial analysis records the CRS, geometry versions, source dates and exact processing steps because each can change the result.",
+    "The ecological fallacy is the inference of individual-level relationships from associations observed between group-level aggregates."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes ecological fallacy?"
+  },
+  {
+   "id": "reproducibility-with-spatial-data",
+   "options": [
+    "Vector data represent points, lines and polygons with attributes, while raster data represent a grid of cells with a geotransform, resolution and extent.",
+    "A coordinate reference system combines a geographic or projected coordinate basis with a datum, and metric distances require projection to suitable units.",
+    "Reproducible spatial analysis records the CRS, geometry versions, source dates and exact processing steps because each can change the result."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes reproducibility with spatial data?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "coordinate-systems",
+   [
+    "A coordinate reference system combines a geographic or projected coordinate basis with a datum, and metric distances require projection to suitable units.",
+    "Vector data represent points, lines and polygons with attributes, while raster data represent a grid of cells with a geotransform, resolution and extent.",
+    "A spatial join matches features from two layers using a topological predicate such as intersects or within, and its result depends on the predicate and the shared CRS."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "spatial-data-structures",
+   [
+    "Vector data represent points, lines and polygons with attributes, while raster data represent a grid of cells with a geotransform, resolution and extent.",
+    "A spatial weights matrix encodes which units are neighbours and with what relative influence under a chosen definition such as contiguity, distance band or k-nearest neighbours.",
+    "A spatial join matches features from two layers using a topological predicate such as intersects or within, and its result depends on the predicate and the shared CRS."
+   ],
+   0
+  ],
+  [
+   "exam-3",
+   "spatial-joins",
+   [
+    "A spatial weights matrix encodes which units are neighbours and with what relative influence under a chosen definition such as contiguity, distance band or k-nearest neighbours.",
+    "A spatial join matches features from two layers using a topological predicate such as intersects or within, and its result depends on the predicate and the shared CRS.",
+    "Spatial autocorrelation is the dependence of a variable on itself across locations, measured by statistics such as Moran's I under a specified weights matrix and null hypothesis."
+   ],
+   1
+  ],
+  [
+   "exam-4",
+   "spatial-autocorrelation",
+   [
+    "Spatial autocorrelation is the dependence of a variable on itself across locations, measured by statistics such as Moran's I under a specified weights matrix and null hypothesis.",
+    "Spatial interpolation predicts values at unsampled locations, and kriging in particular requires a fitted variogram and assumptions of stationarity or trend.",
+    "Point pattern analysis tests whether event locations are clustered, random or regular relative to a null process, often using Ripley's K function or nearest-neighbour distances."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "point-patterns",
+   [
+    "Spatial interpolation predicts values at unsampled locations, and kriging in particular requires a fitted variogram and assumptions of stationarity or trend.",
+    "Areal data are counts or rates attached to polygons, and their models must account for unequal within-area precision and spatial dependence.",
+    "Point pattern analysis tests whether event locations are clustered, random or regular relative to a null process, often using Ripley's K function or nearest-neighbour distances."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "spatial-interpolation",
+   [
+    "Spatial interpolation predicts values at unsampled locations, and kriging in particular requires a fitted variogram and assumptions of stationarity or trend.",
+    "Areal data are counts or rates attached to polygons, and their models must account for unequal within-area precision and spatial dependence.",
+    "A map encodes location with a projection, scale, classification scheme and symbol system, each of which can amplify or suppress apparent pattern."
+   ],
+   0
+  ],
+  [
+   "exam-7",
+   "areal-data",
+   [
+    "Areal data are counts or rates attached to polygons, and their models must account for unequal within-area precision and spatial dependence.",
+    "A map encodes location with a projection, scale, classification scheme and symbol system, each of which can amplify or suppress apparent pattern.",
+    "Spatial regression models add spatially lagged outcomes, spatially lagged errors or both when dependence violates the independence assumption of ordinary regression."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "spatial-regression",
+   [
+    "Reproducible spatial analysis records the CRS, geometry versions, source dates and exact processing steps because each can change the result.",
+    "Spatial regression models add spatially lagged outcomes, spatially lagged errors or both when dependence violates the independence assumption of ordinary regression.",
+    "The ecological fallacy is the inference of individual-level relationships from associations observed between group-level aggregates."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "ecological-fallacy",
+   [
+    "A coordinate reference system combines a geographic or projected coordinate basis with a datum, and metric distances require projection to suitable units.",
+    "Reproducible spatial analysis records the CRS, geometry versions, source dates and exact processing steps because each can change the result.",
+    "The ecological fallacy is the inference of individual-level relationships from associations observed between group-level aggregates."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "reproducibility-with-spatial-data",
+   [
+    "Vector data represent points, lines and polygons with attributes, while raster data represent a grid of cells with a geotransform, resolution and extent.",
+    "A coordinate reference system combines a geographic or projected coordinate basis with a datum, and metric distances require projection to suitable units.",
+    "Reproducible spatial analysis records the CRS, geometry versions, source dates and exact processing steps because each can change the result."
+   ],
+   2
+  ]
+ ]
+}

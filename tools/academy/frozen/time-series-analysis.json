@@ -1,0 +1,302 @@
+{
+ "course_id": "time-series-analysis",
+ "number": 23,
+ "topics": [
+  [
+   "Time indexing",
+   "A time index maps each observation to a timestamp or period with a defined frequency, timezone and ordering, and every later operation depends on that mapping.",
+   "Parsing transaction timestamps as UTC and converting to the reporting timezone before daily aggregation prevents orders near midnight from landing on the wrong day.",
+   "Storing timestamps as unsorted strings means lags and windows silently follow row order rather than chronological order."
+  ],
+  [
+   "Trend",
+   "A trend is the slow, persistent movement in a series' level, distinct from repeating seasonal patterns and irregular noise.",
+   "A local trend estimate for monthly active users keeps the growth story visible when seasonal peaks are large enough to dominate the raw series.",
+   "Extrapolating a fitted linear trend indefinitely ignores saturation, regime changes and the fact that a trend is estimated from a limited window."
+  ],
+  [
+   "Seasonality",
+   "Seasonality is a pattern that repeats at a fixed period, such as hour of day, day of week or month of year, with a shape that can change gradually.",
+   "Comparing retail sales by month with the same month in previous years removes the holiday pattern that would otherwise look like a post-campaign effect.",
+   "Treating a calendar effect that moved, such as a shifting holiday, as a fixed seasonal shape misaligns the comparison and distorts the estimate."
+  ],
+  [
+   "Decomposition",
+   "Decomposition expresses a series as trend, seasonal and residual components combined additively or multiplicatively.",
+   "An STL decomposition of hourly server load exposes weekly seasonality and a residual spike during an incident that a moving average would blur.",
+   "Decomposing a short or strongly nonstationary series and interpreting the residual as noise hides structural breaks that the model failed to capture."
+  ],
+  [
+   "Stationarity",
+   "A stationary series has statistical properties such as mean, variance and autocorrelation that do not depend on the time origin.",
+   "Differencing a series whose level drifts stabilises its mean before an ARIMA model is fitted, while a variance-stabilising transform handles changing spread.",
+   "A unit-root test that fails to reject is not proof of stationarity, and differencing an already stationary series introduces unnecessary dependence."
+  ],
+  [
+   "Autocorrelation",
+   "Autocorrelation measures the correlation between a series and its own lagged values, and the ACF and PACF summarise it across lags.",
+   "The ACF of raw web traffic decaying slowly points to trend or persistence, while the PACF helps identify how many autoregressive terms are plausible.",
+   "Reading ACF bars as independent hypothesis tests at every lag ignores multiple comparisons and the correlation between the estimates."
+  ],
+  [
+   "Naive baselines",
+   "A naive forecast repeats the last observed value or the value from the same season last cycle, providing the minimum performance any useful model must beat.",
+   "A seasonal naive forecast for weekly demand is a strong benchmark that a complex model must improve on before deployment.",
+   "Reporting an error metric only for a complex model's training fit hides that the model is worse than simply repeating last week."
+  ],
+  [
+   "Exponential smoothing",
+   "Exponential smoothing forecasts by weighting recent observations more heavily than older ones, with level, trend and seasonal components updated recursively.",
+   "Holt-Winters additive smoothing captures level, trend and weekly seasonality in call volume and provides an interpretable baseline for operations planning.",
+   "Optimising smoothing parameters on the same observations used to report error gives an optimistic estimate and can overfit short series."
+  ],
+  [
+   "ARIMA intuition",
+   "ARIMA models a series as an autoregressive and moving-average process after differencing it enough times to remove unit roots.",
+   "A seasonal ARIMA with a weekly differencing term can represent recurring demand while retaining short-term dependence for short-horizon forecasts.",
+   "Selecting orders by repeatedly differencing until a test passes, then reporting the final p-values without accounting for that search, overstates certainty."
+  ],
+  [
+   "Forecast evaluation",
+   "Forecast evaluation compares predictions with realised outcomes using scale-appropriate errors such as MAE, RMSE or MAPE, evaluated on data the model never saw.",
+   "MAE in units of daily orders communicates expected miss size to an operations team, while RMSE emphasises the large misses that drive stockouts.",
+   "MAPE is undefined at zero and explodes for small actuals, so it can rank a forecast as terrible when the absolute error is trivial."
+  ],
+  [
+   "Backtesting",
+   "Backtesting simulates deployment by training on data up to a cutoff and evaluating on the next period, then moving the cutoff forward across many origins.",
+   "A rolling-origin backtest over two years of weekly data shows whether a model's accuracy holds across seasons rather than only in one lucky test window.",
+   "A single chronological split can be lucky or unlucky, while shuffling observations before splitting leaks future data and flatters the model."
+  ],
+  [
+   "Forecast communication",
+   "Forecast communication pairs a central forecast with an explicit horizon, uncertainty interval and the assumptions that would invalidate it.",
+   "A demand forecast reported as a range with a stated service-level assumption lets planners order inventory against the risk they are willing to carry.",
+   "Presenting a point forecast without its error distribution encourages decisions that treat the expected value as a guarantee."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "time-indexing",
+   "options": [
+    "Seasonality is a pattern that repeats at a fixed period, such as hour of day, day of week or month of year, with a shape that can change gradually.",
+    "A trend is the slow, persistent movement in a series' level, distinct from repeating seasonal patterns and irregular noise.",
+    "A time index maps each observation to a timestamp or period with a defined frequency, timezone and ordering, and every later operation depends on that mapping."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes time indexing?"
+  },
+  {
+   "id": "trend",
+   "options": [
+    "Seasonality is a pattern that repeats at a fixed period, such as hour of day, day of week or month of year, with a shape that can change gradually.",
+    "A trend is the slow, persistent movement in a series' level, distinct from repeating seasonal patterns and irregular noise.",
+    "Decomposition expresses a series as trend, seasonal and residual components combined additively or multiplicatively."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes trend?"
+  },
+  {
+   "id": "seasonality",
+   "options": [
+    "Decomposition expresses a series as trend, seasonal and residual components combined additively or multiplicatively.",
+    "Seasonality is a pattern that repeats at a fixed period, such as hour of day, day of week or month of year, with a shape that can change gradually.",
+    "A stationary series has statistical properties such as mean, variance and autocorrelation that do not depend on the time origin."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes seasonality?"
+  },
+  {
+   "id": "decomposition",
+   "options": [
+    "Decomposition expresses a series as trend, seasonal and residual components combined additively or multiplicatively.",
+    "A stationary series has statistical properties such as mean, variance and autocorrelation that do not depend on the time origin.",
+    "Autocorrelation measures the correlation between a series and its own lagged values, and the ACF and PACF summarise it across lags."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes decomposition?"
+  },
+  {
+   "id": "stationarity",
+   "options": [
+    "A naive forecast repeats the last observed value or the value from the same season last cycle, providing the minimum performance any useful model must beat.",
+    "A stationary series has statistical properties such as mean, variance and autocorrelation that do not depend on the time origin.",
+    "Autocorrelation measures the correlation between a series and its own lagged values, and the ACF and PACF summarise it across lags."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes stationarity?"
+  },
+  {
+   "id": "autocorrelation",
+   "options": [
+    "Exponential smoothing forecasts by weighting recent observations more heavily than older ones, with level, trend and seasonal components updated recursively.",
+    "A naive forecast repeats the last observed value or the value from the same season last cycle, providing the minimum performance any useful model must beat.",
+    "Autocorrelation measures the correlation between a series and its own lagged values, and the ACF and PACF summarise it across lags."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes autocorrelation?"
+  },
+  {
+   "id": "naive-baselines",
+   "options": [
+    "Exponential smoothing forecasts by weighting recent observations more heavily than older ones, with level, trend and seasonal components updated recursively.",
+    "A naive forecast repeats the last observed value or the value from the same season last cycle, providing the minimum performance any useful model must beat.",
+    "ARIMA models a series as an autoregressive and moving-average process after differencing it enough times to remove unit roots."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes naive baselines?"
+  },
+  {
+   "id": "exponential-smoothing",
+   "options": [
+    "ARIMA models a series as an autoregressive and moving-average process after differencing it enough times to remove unit roots.",
+    "Exponential smoothing forecasts by weighting recent observations more heavily than older ones, with level, trend and seasonal components updated recursively.",
+    "Forecast evaluation compares predictions with realised outcomes using scale-appropriate errors such as MAE, RMSE or MAPE, evaluated on data the model never saw."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes exponential smoothing?"
+  },
+  {
+   "id": "arima-intuition",
+   "options": [
+    "Forecast evaluation compares predictions with realised outcomes using scale-appropriate errors such as MAE, RMSE or MAPE, evaluated on data the model never saw.",
+    "Backtesting simulates deployment by training on data up to a cutoff and evaluating on the next period, then moving the cutoff forward across many origins.",
+    "ARIMA models a series as an autoregressive and moving-average process after differencing it enough times to remove unit roots."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes ARIMA intuition?"
+  },
+  {
+   "id": "forecast-evaluation",
+   "options": [
+    "Forecast communication pairs a central forecast with an explicit horizon, uncertainty interval and the assumptions that would invalidate it.",
+    "Forecast evaluation compares predictions with realised outcomes using scale-appropriate errors such as MAE, RMSE or MAPE, evaluated on data the model never saw.",
+    "Backtesting simulates deployment by training on data up to a cutoff and evaluating on the next period, then moving the cutoff forward across many origins."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes forecast evaluation?"
+  },
+  {
+   "id": "backtesting",
+   "options": [
+    "Forecast communication pairs a central forecast with an explicit horizon, uncertainty interval and the assumptions that would invalidate it.",
+    "A time index maps each observation to a timestamp or period with a defined frequency, timezone and ordering, and every later operation depends on that mapping.",
+    "Backtesting simulates deployment by training on data up to a cutoff and evaluating on the next period, then moving the cutoff forward across many origins."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes backtesting?"
+  },
+  {
+   "id": "forecast-communication",
+   "options": [
+    "A trend is the slow, persistent movement in a series' level, distinct from repeating seasonal patterns and irregular noise.",
+    "Forecast communication pairs a central forecast with an explicit horizon, uncertainty interval and the assumptions that would invalidate it.",
+    "A time index maps each observation to a timestamp or period with a defined frequency, timezone and ordering, and every later operation depends on that mapping."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes forecast communication?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "time-indexing",
+   [
+    "Seasonality is a pattern that repeats at a fixed period, such as hour of day, day of week or month of year, with a shape that can change gradually.",
+    "A trend is the slow, persistent movement in a series' level, distinct from repeating seasonal patterns and irregular noise.",
+    "A time index maps each observation to a timestamp or period with a defined frequency, timezone and ordering, and every later operation depends on that mapping."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "trend",
+   [
+    "Seasonality is a pattern that repeats at a fixed period, such as hour of day, day of week or month of year, with a shape that can change gradually.",
+    "A trend is the slow, persistent movement in a series' level, distinct from repeating seasonal patterns and irregular noise.",
+    "Decomposition expresses a series as trend, seasonal and residual components combined additively or multiplicatively."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "seasonality",
+   [
+    "Decomposition expresses a series as trend, seasonal and residual components combined additively or multiplicatively.",
+    "Seasonality is a pattern that repeats at a fixed period, such as hour of day, day of week or month of year, with a shape that can change gradually.",
+    "A stationary series has statistical properties such as mean, variance and autocorrelation that do not depend on the time origin."
+   ],
+   1
+  ],
+  [
+   "exam-4",
+   "stationarity",
+   [
+    "A naive forecast repeats the last observed value or the value from the same season last cycle, providing the minimum performance any useful model must beat.",
+    "A stationary series has statistical properties such as mean, variance and autocorrelation that do not depend on the time origin.",
+    "Autocorrelation measures the correlation between a series and its own lagged values, and the ACF and PACF summarise it across lags."
+   ],
+   1
+  ],
+  [
+   "exam-5",
+   "autocorrelation",
+   [
+    "Exponential smoothing forecasts by weighting recent observations more heavily than older ones, with level, trend and seasonal components updated recursively.",
+    "A naive forecast repeats the last observed value or the value from the same season last cycle, providing the minimum performance any useful model must beat.",
+    "Autocorrelation measures the correlation between a series and its own lagged values, and the ACF and PACF summarise it across lags."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "naive-baselines",
+   [
+    "Exponential smoothing forecasts by weighting recent observations more heavily than older ones, with level, trend and seasonal components updated recursively.",
+    "A naive forecast repeats the last observed value or the value from the same season last cycle, providing the minimum performance any useful model must beat.",
+    "ARIMA models a series as an autoregressive and moving-average process after differencing it enough times to remove unit roots."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "exponential-smoothing",
+   [
+    "ARIMA models a series as an autoregressive and moving-average process after differencing it enough times to remove unit roots.",
+    "Exponential smoothing forecasts by weighting recent observations more heavily than older ones, with level, trend and seasonal components updated recursively.",
+    "Forecast evaluation compares predictions with realised outcomes using scale-appropriate errors such as MAE, RMSE or MAPE, evaluated on data the model never saw."
+   ],
+   1
+  ],
+  [
+   "exam-8",
+   "forecast-evaluation",
+   [
+    "Forecast communication pairs a central forecast with an explicit horizon, uncertainty interval and the assumptions that would invalidate it.",
+    "Forecast evaluation compares predictions with realised outcomes using scale-appropriate errors such as MAE, RMSE or MAPE, evaluated on data the model never saw.",
+    "Backtesting simulates deployment by training on data up to a cutoff and evaluating on the next period, then moving the cutoff forward across many origins."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "backtesting",
+   [
+    "Forecast communication pairs a central forecast with an explicit horizon, uncertainty interval and the assumptions that would invalidate it.",
+    "A time index maps each observation to a timestamp or period with a defined frequency, timezone and ordering, and every later operation depends on that mapping.",
+    "Backtesting simulates deployment by training on data up to a cutoff and evaluating on the next period, then moving the cutoff forward across many origins."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "forecast-communication",
+   [
+    "A trend is the slow, persistent movement in a series' level, distinct from repeating seasonal patterns and irregular noise.",
+    "Forecast communication pairs a central forecast with an explicit horizon, uncertainty interval and the assumptions that would invalidate it.",
+    "A time index maps each observation to a timestamp or period with a defined frequency, timezone and ordering, and every later operation depends on that mapping."
+   ],
+   1
+  ]
+ ]
+}

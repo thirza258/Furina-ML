@@ -1,0 +1,288 @@
+# Academy rollout and workbench ownership: implementation status
+
+Last updated 2026-12-28. This is the hand-over document for the agent that continues this work. It records what the user decided, what is finished, and exactly what remains, with the tools and checks to use. Update the checklists as you go.
+
+## 1. Decisions the user made (2026-12-25)
+
+After courses 51-55 shipped with detailed lessons and "Build it from scratch" notebooks, the user chose:
+
+| Question | Decision |
+|---|---|
+| How far to take courses 1-50, which still have 4-sentence lessons | **Full treatment, in batches.** Every course gets detailed lessons and a `build_from_scratch.ipynb`, one level at a time (12 Fundamental first, then Intermediate, Advanced, Expert). Each batch is verified, then committed and pushed to `main` before the next starts. The user approved committing per batch. |
+| Where the remaining "Build Your Own" projects go | **Three new courses, 56-58:** vector search and retrieval (build a vector database), language models from scratch (build an autoregressive LLM), diffusion and generative models (build a diffusion model). Each has 12 detailed lessons and a build notebook. |
+| The workbench IDOR (any visitor can list, download and use every workbench dataset and run; the Studio's share endpoint can reach any dataset) | **Add per-user ownership.** New uploads and runs belong to the signed-in user or the browser session, and each user sees only their own. Existing records without an owner stay visible to everyone. |
+
+The user knows this costs a lot: courses 51-55 took about 2.8M tokens and hit the 5-hour usage limit once. Courses 1-50 are about ten times that and will span many usage windows.
+
+## 2. Current state of the repository
+
+- `main` is at `9bbf1f4` ("feat(academy): add five machine learning courses with build-it-from-scratch projects"). Work happens on branch `feat/jupyter` and is pushed to both `feat/jupyter` and `main`.
+- **Uncommitted changes, to be committed with the first batch:**
+  - `.github/workflows/desktop-release.yml`: every action pinned to a full commit SHA with the version in a comment (checkout v4.4.0, setup-python v5.6.0, cache v4.3.0, upload-artifact v4.6.2, download-artifact v4.3.0, softprops/action-gh-release v2.6.2). This closes the "unpinned third-party action" finding.
+  - `backend/datascience/academy/ds_courses/`: courses 1-50 split into one module per course (`SPEC` each). The `specs_*.py` files now only import them in catalogue order. The built catalogue was verified byte-identical before and after the split.
+  - `tools/academy/`: the authoring tools (section 4) and `frozen/` snapshots for all 55 courses.
+  - This document.
+- Run `git pull origin main` before starting (the user's standing rule).
+
+## 3. What is finished
+
+### Courses 51-55 (done, shipped in `9bbf1f4`)
+
+| # | Course id | Module | Build notebook builds | Exercises |
+|---|---|---|---|---|
+| 51 | `computer-vision` | `ml_courses/computer_vision.py` | a CNN in NumPy with backprop and gradient checks | 24 |
+| 52 | `recommendation-systems` | `ml_courses/recommendation_systems.py` | a recommendation engine (BPR, re-ranking, cold start, API) | 22 |
+| 53 | `reinforcement-learning` | `ml_courses/reinforcement_learning.py` | a cart-pole environment plus Q-learning and REINFORCE agents | 20 |
+| 54 | `graph-machine-learning` | `ml_courses/graph_machine_learning.py` | a GCN with manual backward, Adam, GraphSAGE | 22 |
+| 55 | `production-ml-engineering` | `ml_courses/production_ml_engineering.py` | an in-process serving engine (registry, batching, cache, canary, drift) | 20 |
+
+Each has 12 detailed lessons, every lesson with code, a hand-written lab notebook (`notebook.ipynb`) and a build notebook (`build_from_scratch.ipynb`). **Use them as the quality and format reference**; the reinforcement-learning course was the reviewed pilot.
+
+### Platform support (done)
+
+- `builder.py` accepts **detailed lesson dicts** next to compact tuples (`validate_detailed_lesson`, `build_lesson`) and a validated course-level **`from_scratch`** build (`build_from_scratch`). Lessons expose `code` and `build_step`; courses expose `from_scratch` and `has_from_scratch`. Quiz and exam are derived identically for both formats.
+- `builder._phrase` keeps acronyms and names in generated quiz text ("VC dimension", not "vc dimension").
+- Certificates list their courses explicitly in `paths.py`, so new courses never change what an existing certificate requires.
+- `generate_datascience_notebooks` never overwrites hand-written notebooks (`notebook_authored`) and fails if a declared `from_scratch` notebook is missing.
+- Frontend: `components/dataScience/RichText.tsx` renders lesson prose (paragraphs, `- ` bullets, `1. ` lists, 4-space display lines); `AcademyLesson.tsx` shows code walkthroughs and build-step callouts; `AcademyCourse.tsx` has the "Build it from scratch" section; `AcademyNotebookLinks` takes a per-notebook description; types in `DataScienceTypes.ts`.
+- Tests in `backend/datascience/tests/test_academy.py`: detailed courses, every lesson snippet executes, hand-written notebooks have one reference per stub, the API exposes `from_scratch` and `code`.
+- Desktop: `desktop/app/ui/pages/academy.py` lists DS01-DS55 and shows every notebook in a course folder, so new build notebooks appear automatically.
+
+## 4. Tools and workflow
+
+All in `tools/academy/` (committed with the first batch):
+
+| File | Purpose |
+|---|---|
+| `agent_brief.md` | **The brief for each per-course content agent.** Point every agent at it. |
+| `validate_course.py` | The gate for one course. `--module-path draft.py` validates a staged draft; `--skip-notebooks` for a fast loop. Prints `PASS`. |
+| `freeze_course.py` | Snapshots a course's four sentences, quiz and exam into `frozen/<course-id>.json`. All 55 are frozen already; freeze new courses 56-58 once their four sentences are reviewed. |
+| `nbkit.py` | Notebook authoring helpers (`md`, `code`, `reference`, `your_turn`, `HOW_TO`, `PRACTICE`, `write(..., filename=)`). |
+| `run_notebook.py` | Executes a notebook and prints outputs; `--solved` swaps every ✍️ stub for its reference. |
+
+How a course gets done:
+
+1. Launch **one general-purpose subagent per course**, at most about four at a time, with a prompt naming the course module, the course id and its build target (section 5 or 6), and telling it to follow `tools/academy/agent_brief.md`.
+2. Agents work in a scratch folder outside the repository and copy their module into place only after `validate_course.py --module-path` passes (the **staging rule**: a broken module breaks every Django import).
+3. When an agent reports, **re-run `validate_course.py <module>` yourself**, and read at least one lesson and the build spec. Do not trust a reported PASS.
+4. If a usage limit stops an agent, resume it with a message once the limit resets; its work is saved.
+5. When every course in the batch passes, update the tests (section 7), run the full gate (section 8), commit and push.
+
+Lessons learned from courses 51-55:
+
+- Agents that kept their lesson text in templates, assembled the module with a script, and computed every worked-example number in a separate script did best. The brief asks for this.
+- Expect honest negative results: the CNN lost narrowly to logistic regression on clean digits; item-item beat BPR on accuracy. Keep them.
+- Some definitions trigger a "first words repeat the title" warning. They are frozen; ignore the warning.
+- About 500-630k subagent tokens and 30-60 minutes per course.
+
+## 5. Workstream A: courses 1-50
+
+Each course needs: every lesson converted to a detailed dict, a `from_scratch` spec, and `notebooks/<course-id>/build_from_scratch.ipynb`. The generated lab notebook stays as it is. "Build target" is a suggestion for the agent: it may refine the steps, but each build must implement the course's core methods from scratch and run in under 60 s with tier-2 libraries.
+
+Legend: `[ ]` to do, `[~]` in progress, `[x]` done (validator PASS re-run by the coordinator).
+
+### Batch 1: Fundamental (courses 1-12)
+
+| Status | # | Module (`ds_courses/`) | Lessons | Build target and suggested steps |
+|---|---|---|---|---|
+| [ ] | 1 | `introduction_to_data_science` | 8 | **A reproducible mini-investigation pipeline:** load CSV text, profile it, state a question and unit of observation, validation rules, cleaning functions, grouped summaries with counts and spread, one chart, a provenance record (hashes, versions, seed), a generated report. |
+| [ ] | 2 | `mathematics_for_data_science` | 12 | **A linear-algebra and calculus toolkit:** vector operations and norms, matrix multiplication, Gaussian elimination with partial pivoting, determinant and inverse, least squares via normal equations and via QR (Gram-Schmidt), numerical derivatives and gradients, gradient descent, power iteration, PCA, each checked against NumPy. |
+| [ ] | 3 | `probability_fundamentals` | 10 | **A probability simulator:** empirical probability and the law of large numbers, conditional probability and Bayes from counts, binomial and Poisson pmfs, inverse-CDF sampling, expectation and variance by simulation, Monte Carlo with standard errors, the central limit theorem, a Markov chain and its stationary distribution. |
+| [ ] | 4 | `statistics_fundamentals` | 12 | **A descriptive-statistics and estimation library:** streaming mean and variance (Welford), quantiles matching NumPy's default, robust statistics (median, MAD, trimmed mean), correlation and covariance, histogram bin rules, z and t confidence intervals, bootstrap intervals, a coverage simulation, a `describe()` compared with pandas. |
+| [ ] | 5 | `python_for_data_science` | 12 | **A pure-Python data toolkit:** a quote-aware CSV parser checked against `csv`, type inference, missing values, rows to columns, filter and map, group-by with aggregations, sorting with keys, a two-table join, assert-based tests. |
+| [ ] | 6 | `numpy_fundamentals` | 8 | **A mini ndarray:** shapes, strides and flat indexing, broadcasting rules, element-wise operations by broadcasting, reductions along an axis, matrix multiplication by loops vs `@`, boolean masks, seeded sampling, a vectorisation timing study. |
+| [ ] | 7 | `pandas_fundamentals` | 12 | **A tiny DataFrame:** columns as NumPy arrays with an index, label and position selection, boolean filtering, derived columns, group-by aggregation, hash joins (inner and left), pivot, missing-data handling, every result compared with pandas. |
+| [ ] | 8 | `data_collection` | 8 | **A data collector with provenance:** JSON pages from local fixtures, cursor pagination, rate limiting and retries with backoff on a simulated clock, HTML table parsing with `html.parser`, key-based deduplication, schema validation, a provenance manifest with hashes, a sampling-frame bias check. |
+| [ ] | 9 | `sql_for_data_science` | 12 | **A tiny relational engine checked against SQLite:** relations as lists of rows, selection, projection, nested-loop and hash joins, GROUP BY with aggregates, ORDER BY and LIMIT, NULL three-valued logic, a mini parser for SELECT-FROM-WHERE-GROUP BY-ORDER BY-LIMIT, every query compared with `sqlite3`. |
+| [ ] | 10 | `data_cleaning` | 10 | **A data-cleaning toolkit:** type coercion with an error report, a missing-value audit, category standardisation, fuzzy duplicate detection (edit distance), outlier flags (IQR, MAD), a validation-rules engine, a cleaning log, a before-and-after report. |
+| [ ] | 11 | `data_visualization_fundamentals` | 10 | **An SVG chart renderer:** linear scales, a "nice numbers" tick algorithm (compared with Matplotlib's locator), axes, bar, line and scatter charts, a colour palette with a contrast check, SVG output as a string. |
+| [ ] | 12 | `introduction_to_eda` | 10 | **An automated EDA profiler:** column type detection, univariate summaries, missingness patterns, frequency tables and histograms, a correlation matrix with caveats, outlier detection, grouped bivariate summaries, a text report compared with pandas. |
+
+### Batch 2: Intermediate (courses 13-24)
+
+| Status | # | Module | Lessons | Build target and suggested steps |
+|---|---|---|---|---|
+| [ ] | 13 | `advanced_python_for_data_analysis` | 10 | **A tested analysis library:** generators for streaming CSV, an iterator class, timing and memoising decorators, a context manager, validated dataclass records, runtime type checks, a composable pipeline, profiling with `time` and `tracemalloc`, a package layout and unit tests. |
+| [ ] | 14 | `advanced_pandas` | 12 | **A split-apply-combine and window engine:** tuple MultiIndex keys, aggregate vs transform, rolling and expanding windows, time-bin resampling, `merge_asof`, categorical encoding, compared with pandas. |
+| [ ] | 15 | `advanced_sql` | 12 | **Window functions and recursion on SQLite:** ROW_NUMBER, RANK and running totals in Python vs SQLite, recursive CTEs for hierarchies, gaps-and-islands, semi and anti joins, reading EXPLAIN QUERY PLAN, index timing, a query test harness. |
+| [ ] | 16 | `statistical_inference` | 12 | **An inference toolkit:** sampling distributions by simulation, standard errors, confidence-interval coverage, maximum likelihood for Bernoulli, normal and Poisson models, likelihood-ratio tests, the delta method, percentile and basic bootstrap. |
+| [ ] | 17 | `hypothesis_testing` | 12 | **A hypothesis-testing library:** one- and two-sample (Welch) t-tests vs SciPy, permutation tests, chi-square independence, Mann-Whitney U, Bonferroni, Holm and Benjamini-Hochberg, effect sizes, power by simulation, p-value calibration under the null. |
+| [ ] | 18 | `advanced_eda` | 10 | **A multivariate EDA engine:** PCA by SVD with explained variance, k-means from scratch, Mahalanobis outliers, stratified summaries, a Simpson's-paradox detector, a report. |
+| [ ] | 19 | `data_visualization_storytelling` | 12 | **A narrative chart builder:** data-to-channel encodings, aspect-ratio banking, annotation placement without overlap, sequential and diverging palettes with contrast checks, small multiples, a slide sequence of Matplotlib figures. |
+| [ ] | 20 | `feature_engineering` | 10 | **A leakage-safe feature pipeline:** fit/transform scalers, one-hot and out-of-fold target encoding, binning, date features, interactions, bag-of-words, a pipeline object, leakage-free cross-validation, compared with scikit-learn. |
+| [ ] | 21 | `business_analytics` | 12 | **A KPI and cohort engine:** an event-log simulator, KPI definitions (active users, conversion, ARPU), funnels, a cohort retention matrix, lifetime value, churn, segmentation, bootstrap uncertainty on KPIs. |
+| [ ] | 22 | `experimental_design` | 10 | **An experiment-design toolkit:** simple, blocked and stratified randomisation, sample size and power, an A/A simulation, difference-in-means analysis, CUPED, a peeking simulation, factorial effects. |
+| [ ] | 23 | `time_series_analysis` | 12 | **A forecasting toolkit:** moving-average decomposition, ACF and PACF, differencing and stationarity checks, simple, Holt and Holt-Winters smoothing, AR by least squares, rolling-origin backtests, prediction intervals, MASE. |
+| [ ] | 24 | `web_scraping` | 10 | **A polite scraper on local fixtures:** URL normalisation, `robots.txt` with `urllib.robotparser`, HTML parsing, pagination, rate limiting with backoff on a simulated clock, response caching, validated extraction, change detection, a provenance and licence log. No network. |
+
+### Batch 3: Advanced (courses 25-36)
+
+| Status | # | Module | Lessons | Build target and suggested steps |
+|---|---|---|---|---|
+| [ ] | 25 | `advanced_statistical_modeling` | 12 | **A GLM fitter:** linear regression via QR with standard errors, logistic regression via IRLS, Poisson regression, deviance and AIC, residual diagnostics, ridge in closed form, cross-validation. |
+| [ ] | 26 | `bayesian_statistics` | 12 | **A Bayesian inference engine:** conjugate updates (Beta-Binomial, Normal-Normal), grid approximation, a Metropolis sampler, R-hat and effective sample size, posterior predictive checks, prior sensitivity. |
+| [ ] | 27 | `multivariate_statistics` | 12 | **A multivariate analysis library:** covariance matrices, PCA by eigendecomposition, Hotelling's T², LDA, canonical correlation, classical MDS, compared with scikit-learn. |
+| [ ] | 28 | `causal_inference` | 12 | **A causal estimation toolkit:** data from a confounded DAG, naive vs adjusted regression, propensity scores, IPW, matching, AIPW, difference-in-differences, sensitivity analysis, bootstrap intervals. |
+| [ ] | 29 | `advanced_time_series` | 12 | **ARIMA and state space from scratch:** Yule-Walker AR estimation, a local-level Kalman filter, ARMA likelihood, GARCH(1,1) by maximum likelihood, forecast intervals, backtests against baselines. |
+| [ ] | 30 | `survival_analysis` | 10 | **A survival-analysis library:** censored-data simulation, Kaplan-Meier with Greenwood intervals, Nelson-Aalen, the log-rank test, Cox partial likelihood by Newton's method, a proportional-hazards check, the concordance index. |
+| [ ] | 31 | `geospatial_data_science` | 12 | **A geospatial toolkit:** haversine distances, equirectangular and Web Mercator projections, point-in-polygon, a grid spatial index, spatial joins, Moran's I, kernel density, IDW interpolation. |
+| [ ] | 32 | `text_analytics` | 12 | **A text-analysis pipeline:** a tokeniser, normalisation, bag-of-words, TF-IDF, cosine search, naive Bayes, NMF topics by multiplicative updates, evaluation, a group bias audit. |
+| [ ] | 33 | `network_analytics` | 10 | **A network-analysis library:** adjacency structures, BFS shortest paths, degree and Brandes betweenness centrality, PageRank, label-propagation communities, assortativity, a configuration-model null. |
+| [ ] | 34 | `advanced_visualization` | 10 | **A grammar-of-graphics compiler:** a chart spec to marks, scales, faceting, linked selections as data, alt-text generation and contrast checks, SVG or Vega-Lite JSON output with validation. |
+| [ ] | 35 | `data_mining_patterns` | 12 | **A pattern-mining engine:** Apriori itemsets, association rules (support, confidence, lift), sequential patterns, k-means and DBSCAN, LOF anomalies, permutation-based false-discovery control. |
+| [ ] | 36 | `advanced_experimental_analysis` | 12 | **An experiment-analysis platform:** CUPED, stratification, ratio metrics with the delta method, segment effects with multiplicity control, alpha-spending sequential tests, Bayesian A/B, cluster randomisation, a decision report. |
+
+### Batch 4: Expert (courses 37-50)
+
+| Status | # | Module | Lessons | Build target and suggested steps |
+|---|---|---|---|---|
+| [ ] | 37 | `statistical_learning_theory` | 12 | **A generalisation-bound laboratory:** ERM over simple classes, shattering and VC dimension checks, Monte Carlo Rademacher complexity, uniform-convergence and bias-variance simulations, stability measurement, bounds vs held-out risk. |
+| [ ] | 38 | `advanced_bayesian_computation` | 12 | **An MCMC library:** random-walk Metropolis, Gibbs, HMC with a gradient-checked leapfrog, split R-hat and ESS, mean-field variational inference with reparameterised gradients, simulation-based calibration. |
+| [ ] | 39 | `causal_inference_advanced` | 12 | **A quasi-experimental toolkit:** 2SLS, regression discontinuity (local linear, bandwidth), synthetic control by constrained least squares, staggered-adoption event studies, cross-fitted double ML, E-values. |
+| [ ] | 40 | `nonparametric_statistics` | 10 | **A nonparametric library:** Wilcoxon and Kruskal-Wallis, a permutation framework, kernel density estimation with bandwidth selection, Nadaraya-Watson and LOESS, bootstrap variants, quantile regression via `linprog`. |
+| [ ] | 41 | `high_dimensional_statistics` | 12 | **A sparse-regression library:** lasso by coordinate descent, the regularisation path, cross-validation, ridge vs lasso, Benjamini-Hochberg, Ledoit-Wolf shrinkage, a post-selection-inference simulation, compared with scikit-learn. |
+| [ ] | 42 | `advanced_econometrics` | 12 | **A panel-econometrics toolkit:** OLS with HC1 and clustered standard errors, fixed effects (within), random effects, IV and 2SLS, a Hausman test, a panel bootstrap. |
+| [ ] | 43 | `probabilistic_graphical_models` | 12 | **An inference engine for small networks:** factors, variable elimination, belief propagation on trees, Gibbs sampling for an MRF, parameter learning by counts, EM with missing data, HMM forward-backward and Viterbi. |
+| [ ] | 44 | `advanced_optimization` | 12 | **An optimisation library:** gradient descent with line search, Nesterov acceleration, Newton and BFGS, ISTA and FISTA for the lasso, coordinate descent, ADMM, projected gradient, convergence-rate comparisons vs `scipy.optimize`. |
+| [ ] | 45 | `distributed_data_processing` | 12 | **A MapReduce engine in one process:** hash partitioning, map, shuffle and reduce, combiners, skew and salting, broadcast vs shuffle joins, re-execution from lineage, a simulated cluster cost model, results checked with pandas. |
+| [ ] | 46 | `streaming_data_science` | 10 | **A stream processor:** tumbling, sliding and session windows on event time, watermarks and late data, idempotent sinks, Count-Min sketch, HyperLogLog, reservoir sampling, online statistics, Page-Hinkley drift detection. |
+| [ ] | 47 | `data_engineering_for_scientists` | 12 | **A data-pipeline framework:** a task DAG with topological order, retries, idempotent incremental loads, schema-evolution checks, data-quality tests, lineage, partitioned storage in a temporary folder, backfills. |
+| [ ] | 48 | `scientific_computing` | 12 | **A numerical-methods library:** floating-point error, bisection and Newton, trapezoid, Simpson and adaptive quadrature, Euler, RK4 and adaptive ODE steps, LU and conjugate gradient, a radix-2 FFT vs NumPy, convergence-order checks. |
+| [ ] | 49 | `prescriptive_analytics` | 12 | **A decision-optimisation toolkit:** LP formulation with `linprog` plus a small simplex, branch and bound, sample-average approximation, the newsvendor, robust optimisation, decision simulation, value of information. |
+| [ ] | 50 | `research_methods` | 10 | **A reproducible research pipeline:** a pre-registration record, power analysis, a simulated study, a seeded analysis with environment capture, a multiverse analysis, a replication check, provenance hashing, an uncertainty-first report. |
+
+## 6. Workstream B: new courses 56-58
+
+Status: `[ ]` not started. Create each course as `ml_courses/<module>.py` with the same shape as courses 51-55 (metadata, 12 lessons, verified references, capstone, ethical note, `notebook_title`, `notebook_authored: True`, `notebook_description`, `from_scratch`), a hand-written lab notebook and a build notebook. Write the four sentences of each lesson first, have them reviewed (definitions under 220 characters, not opening with the lesson title, no keyword giveaways), freeze them with `freeze_course.py`, then detail them.
+
+**Every reference must be fetched and confirmed before use** (arXiv abstract page title, DOI metadata or the page title). The candidates below are unverified.
+
+| Status | # | Module and id | Level | Prerequisite courses | Build |
+|---|---|---|---|---|---|
+| [ ] | 56 | `vector_search` / `vector-search-retrieval` | Advanced | `text-analytics`, `mathematics-for-data-science`, `recommendation-systems` | **Build a vector database:** a store with ids and metadata, brute-force k-NN, random-hyperplane LSH, an IVF index with k-means, product quantisation, a small HNSW-style graph, metadata filtering, persistence in a temporary folder, a recall@k vs latency benchmark against brute force. |
+| [ ] | 57 | `language_models` / `language-models-from-scratch` | Expert | `text-analytics`, `computer-vision`, `mathematics-for-data-science` | **Build an autoregressive language model:** a BPE tokeniser, an n-gram baseline with perplexity, an embedding-plus-softmax model with backprop, causal self-attention forward and backward with a gradient check, a transformer block (layer norm, MLP, residuals), Adam training on a small public-domain or synthetic corpus, temperature, top-k and nucleus sampling, perplexity vs the n-gram. |
+| [ ] | 58 | `diffusion_models` / `diffusion-generative-models` | Expert | `computer-vision`, `probability-fundamentals`, `advanced-bayesian-computation` | **Build a diffusion model:** 2-D toy data and 8×8 digits, a noise schedule, closed-form forward sampling, an MLP noise predictor with manual backprop and a time embedding, the training loop, ancestral (DDPM) sampling, DDIM sampling, sample-quality metrics (e.g. MMD or nearest-neighbour distances), classifier-free guidance on the digits. |
+
+Suggested lesson titles (adjust as needed):
+
+- **56:** The retrieval problem and its evaluation; Inverted indexes and BM25; Embeddings for retrieval; Similarity measures and normalisation; Exact nearest neighbours and their cost; Locality-sensitive hashing; Product quantisation; Graph-based approximate search; Inverted-file indexes; Hybrid search and re-ranking; Retrieval-augmented generation; Operating a vector database.
+- **57:** Language modelling and perplexity; Tokenisation and byte-pair encoding; N-gram models and smoothing; Neural language models; Attention; The transformer block; Positional information; Training at scale; Decoding and sampling; Evaluating language models; Fine-tuning and adaptation; Risks, bias and limits.
+- **58:** Generative modelling and likelihood; Autoregressive generation; Variational autoencoders; Generative adversarial networks; Normalising flows; Score functions and Langevin dynamics; The forward diffusion process; Learning the reverse process; Fast sampling with DDIM; Guidance; Latent diffusion; Evaluating generative models and their risks.
+
+Candidate references to verify: BM25 (Robertson and Zaragoza 2009, DOI 10.1561/1500000019), HNSW (arXiv 1603.09320), product quantisation (Jégou et al. 2011, DOI 10.1109/TPAMI.2010.57), FAISS (arXiv 1702.08734), DPR (arXiv 2004.04906), RAG (arXiv 2005.11401), ColBERT (arXiv 2004.12832), BEIR (arXiv 2104.08663); Transformer (arXiv 1706.03762), BPE for NMT (arXiv 1508.07909), nucleus sampling (arXiv 1904.09751), scaling laws (arXiv 2001.08361), LoRA (arXiv 2106.09685); DDPM (arXiv 2006.11239), DDIM (arXiv 2010.02502), score SDEs (arXiv 2011.13456), VAE (arXiv 1312.6114), GAN (arXiv 1406.2661), latent diffusion (arXiv 2112.10752), classifier-free guidance (arXiv 2207.12598), FID (arXiv 1706.08500), score matching with Langevin dynamics (arXiv 1907.05600).
+
+Note the overlap: the Course Library (`frontend/src/data/courses/`) already has Transformer Models and Large Language Model Training courses. Course 57 should build a small model end to end in NumPy and cross-reference them in its free-text prerequisites rather than repeat them.
+
+**Wiring needed when 56-58 land** (the coordinator does this, not the content agents):
+
+- [ ] `ml_courses/__init__.py` docstring and `specs_ai_systems.py`: import the three modules and append their `SPEC`s (numbers must stay contiguous).
+- [ ] `paths.py`: add them to the `machine-learning-engineering` specialization or create a "Generative AI and Retrieval" specialization; certificates stay unchanged.
+- [ ] `desktop/app/ui/pages/academy.py`: add `DS56`-`DS58` to `DATA_SCIENCE_COURSES`.
+- [ ] Counts: `test_academy.py` totals (courses, lessons, per-level counts, the expansion list), `README.md`, `docs/datascience.md`, `CLAUDE.md` ("55-course Academy"), `AcademyHome.tsx` (SEO title, description and the `?? 55` fallback), `DataScienceDashboard.tsx` ("Browse 55 courses"), and `coursePages.library.academyLink` in all six `frontend/src/locales/*.json` (change only the digits).
+- [ ] Run `generate_datascience_notebooks` (it must report the new hand-written notebooks as left unchanged).
+
+## 7. Tests that change as batches land
+
+`backend/datascience/tests/test_academy.py` encodes the state after 51-55 and **will fail after batch 1** until updated:
+
+- `test_machine_learning_courses_are_detailed` checks `COURSES[50:]` and asserts that courses 1-50 have no `from_scratch` and no code. Replace that second loop with a check that runs the same detailed-course assertions for every course that has a `from_scratch` build. At the end of workstream A, assert that every course is detailed. For 8- and 10-lesson courses, use "at least two thirds of lessons with code" and "at least half linked to a build step", matching the validator.
+- `test_hand_written_notebooks_have_exercises` asserts 5 authored lab notebooks and 10 hand-written notebooks in total. Update the totals each batch: authored lab notebooks plus one build notebook per course with `from_scratch`.
+- Totals in `test_fifty_five_courses_and_expected_levels` and `test_catalogue_endpoint` change only when 56-58 are added; detailing lessons never changes lesson counts.
+- Lesson minutes grow by 15 for every detailed lesson (`DETAILED_EXTRA_MINUTES`), so course study times change. No test pins them.
+
+## 8. Verification gate and commit protocol (every batch)
+
+1. `python tools/academy/validate_course.py <module>` → `PASS` for every course in the batch, re-run by the coordinator (with `ACADEMY_NB_PYTHON` set).
+2. `python backend/manage.py test lifecycle core academy datascience` passes (set `SQLITE_PATH` to a scratch file to run without PostgreSQL).
+3. `python backend/manage.py generate_datascience_notebooks`, then `git status notebooks/` shows no change to generated notebooks.
+4. `python notebooks/tools/check_notebooks.py` passes for all notebooks, and with `--execute` for the batch's new notebooks.
+5. `npm run build --prefix frontend`, `npm run lint --prefix frontend` and `npm run check:i18n --prefix frontend` pass.
+6. Desktop tests: `cd desktop && python -m unittest discover -s tests -t .`.
+7. Optionally `jupyter/grader/tests/check_course_notebooks.py --only <course-id>` (the agents used it; it writes only to temporary folders).
+8. Optionally check one detailed lesson and the course page in a browser: Django `runserver` plus `npm run dev`; run `npm run notebooks --prefix frontend` first so the local JupyterLite includes the new notebooks.
+9. Commit on `feat/jupyter`, push to `main` and `feat/jupyter`.
+10. Update this document's checklists in the same commit.
+
+## 9. Environments
+
+Create them outside the repository:
+
+```sh
+# backend (tests, generator, runserver)
+python3.12 -m venv ~/.venvs/furina-backend
+~/.venvs/furina-backend/bin/pip install -r backend/requirements.txt
+
+# notebooks and snippets: the student image's pinned libraries (jupyter/singleuser/requirements.txt) plus nbclient
+python3.12 -m venv ~/.venvs/furina-notebooks
+~/.venvs/furina-notebooks/bin/pip install ipykernel==7.4.0 numpy==2.3.4 pandas==3.0.5 scipy==1.18.1 \
+    scikit-learn==1.9.0 matplotlib==3.11.2 nbclient nbformat
+export ACADEMY_NB_PYTHON=~/.venvs/furina-notebooks/bin/python
+
+# desktop tests
+python3.12 -m venv ~/.venvs/furina-desktop
+~/.venvs/furina-desktop/bin/pip install -r desktop/requirements.txt
+```
+
+Run the validator with the notebook environment: `$ACADEMY_NB_PYTHON tools/academy/validate_course.py <module>`.
+
+## 10. Workstream C: per-user ownership of workbench data
+
+Status: `[ ]` not started. Do this in the coordinating session, not in a content agent.
+
+### Current behaviour
+
+`core/models.py` has `Dataset` and `TrainingRun` (`dataset` FK) with no owner. `core/views.py` sets no permission classes, so DRF defaults apply. Every lookup is global:
+
+| View (`core/views.py`) | Lookup today |
+|---|---|
+| `DatasetUploadView` (`POST /api/datasets/`) | creates a `Dataset` with no owner |
+| `DatasetListView` | `Dataset.objects.all()` |
+| `DatasetDetailView` (get and delete), `DatasetDownloadView`, `DatasetPreprocessView` | `get_object_or_404(Dataset, pk=pk)` |
+| `TrainView` (`POST /api/train/`) | `Dataset.objects.get(pk=data["dataset_id"])`; the new `TrainingRun` has no owner |
+| `RunListView` | `TrainingRun.objects.select_related("dataset").all()` |
+| `RunDetailView`, `RunPredictView`, `RunDownloadModelView`, `RunReportView` | `get_object_or_404(TrainingRun, pk=pk)` |
+
+Other readers of core data:
+
+- `datascience/views.py` `DatasetShareView`: `get_object_or_404(CoreDataset, pk=data["core_dataset"])`. This is the reported IDOR.
+- `lifecycle/views.py`: `DatasetVersionListView` (`get_object_or_404(Dataset, pk=dataset_id)`, GET and POST) and `ExperimentListView.post` (`Dataset.objects.filter(pk=data["dataset_id"])`).
+- `lifecycle/services.py` creates mirror `TrainingRun`s (line ~486), and `lifecycle/models.py` reads them by id.
+
+### Design
+
+1. **Model.** Add to `Dataset` and `TrainingRun`: `owner = ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE, related_name=...)` and `session_key = CharField(max_length=40, blank=True, default="", db_index=True)`. Add a `core/migrations/0002_...` migration. Existing rows get `owner=NULL, session_key=""`.
+2. **Visibility rule** in one place, as a queryset method like `DataScienceProject`'s `ProjectQueryset.visible_to` in `datascience/models.py`. Reuse `ensure_session_key` from there, or move it to a shared module:
+   - signed in: `Q(owner=user) | Q(owner__isnull=True, session_key="")`;
+   - anonymous: `Q(owner__isnull=True, session_key=<this session>) | Q(owner__isnull=True, session_key="")`.
+   - The `session_key=""`, no-owner rows are the legacy shared records the user chose to keep visible.
+3. **Writes.** Upload sets `owner` (signed in) or `session_key` (anonymous). `TrainView` gives the run the requester's ownership, and rejects a dataset the requester cannot see with the same "does not exist" error as today. Preprocessing creates derived datasets (`parent`) with the requester's ownership. Lifecycle mirror runs copy the dataset's ownership.
+4. **Reads.** Every lookup in the table above uses the visible queryset, so other people's ids return 404 and lists contain only visible rows. Apply the same scope to `DatasetShareView` and to the lifecycle views that accept a core dataset id, otherwise they bypass it.
+5. **Frozen contracts.** Response shapes must not change (`core/tests.py` asserts them). Only which rows are visible changes. Do not add `owner` or `session_key` to existing serializers.
+6. **Out of scope, raise with the user:** lifecycle's own objects (experiments, runs, model registry, deployments under `/api/lifecycle/`) are also unscoped. The user's decision covered `/api/datasets/`, `/api/train/` and `/api/runs/`. Ask before extending ownership to lifecycle.
+7. **Docs:** describe the rule in `docs/lifecycle.md` or a short note in `README.md`, and in `docs/datascience.md` for the share endpoint.
+
+### Tests to add (`core/tests.py`, `datascience/tests/test_api.py`, `lifecycle/tests.py`)
+
+- [ ] User A's dataset and run are absent from user B's lists, and every detail, download, preprocess, predict and report endpoint returns 404 for B.
+- [ ] Two anonymous clients (separate `APIClient`s, so separate sessions) cannot see each other's uploads.
+- [ ] A legacy row (`owner=None, session_key=""`) is visible to everyone.
+- [ ] `POST /api/train/` with someone else's dataset id fails like a missing dataset.
+- [ ] `DatasetShareView` with another user's core dataset returns 404.
+- [ ] Lifecycle dataset-version and experiment creation with another user's dataset id fail.
+- [ ] Existing `core/tests.py` shape assertions still pass unchanged.
+
+### Checklist
+
+- [ ] Model fields and migration
+- [ ] Queryset visibility helper
+- [ ] Core views scoped (table above)
+- [ ] Share view and lifecycle entry points scoped
+- [ ] Ownership on create (upload, preprocess, train, lifecycle mirror runs)
+- [ ] Tests above
+- [ ] Docs
+- [ ] Full gate (section 8), commit, push
+
+## 11. Open items outside these workstreams
+
+- The detailed lessons state some facts about published methods from memory; the agents listed them in their reports. A later pass could verify them against the papers.
+- The build notebooks of 51-55 have run on CPython only. Running each once in JupyterLite (`npm run notebooks --prefix frontend`, then open it from `/notebooks/`) would confirm Pyodide compatibility. scikit-learn's digits do load there.

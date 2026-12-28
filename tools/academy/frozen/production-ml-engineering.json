@@ -1,0 +1,302 @@
+{
+ "course_id": "production-ml-engineering",
+ "number": 55,
+ "topics": [
+  [
+   "The ML lifecycle and technical debt",
+   "The loop of data collection, training, validation, deployment, monitoring and retraining, in which glue code, hidden feedback and undeclared consumers accumulate maintenance cost.",
+   "Map every stage to an owner, an artifact and an automated check; in a production system the model code is usually a small part of what must be maintained.",
+   "Treating the notebook that produced a good model as the deliverable: without versioned data, code and environment nobody can retrain, debug or audit it."
+  ],
+  [
+   "Reproducible training runs",
+   "Pinning everything that determines a model, namely code commit, data version, environment, configuration and random seeds, so the same inputs regenerate the same artifact.",
+   "Lock dependencies, record the commit and the dataset hash with every run, and containerise the training environment; document any nondeterministic GPU operations.",
+   "Assuming a fixed seed guarantees identical results across hardware and library versions: parallel reductions and some GPU kernels still differ."
+  ],
+  [
+   "Experiment tracking",
+   "Logging each run's parameters, metrics, artifacts and lineage to a queryable store, so runs can be compared, reproduced and promoted, as MLflow Tracking or Furina's Experiments page do.",
+   "Start logging at the beginning of a run, use one naming scheme, attach the evaluation report and data version, and compare runs only on the same validation split.",
+   "Picking the best of many tracked runs by test score: easy comparison turns the test set into a validation set and biases the reported result."
+  ],
+  [
+   "Model serialisation and versioning",
+   "Saving a fitted pipeline with its preprocessing, input schema and library versions under an immutable version number, so loading it later reproduces the same predictions.",
+   "Serialise the whole pipeline rather than the bare estimator, and store prediction fingerprints on reference rows to verify each loaded artifact before it serves traffic.",
+   "Unpickling a file from an untrusted source executes arbitrary code, and a pickle may not load under other library versions; restrict sources and pin versions."
+  ],
+  [
+   "Model registries and promotion",
+   "A catalogue of model versions with lineage, evaluation evidence and lifecycle stages, in which promotion to production is an explicit, reviewable decision rather than a file copy.",
+   "Gate promotion on a champion-challenger comparison on identical data, slice-level checks and a recorded approval; Furina's Model Registry and Deployments pages implement this flow.",
+   "Promoting on the aggregate metric alone can ship a model that regresses on an important segment; compare slices as well as the mean."
+  ],
+  [
+   "Containerised model serving",
+   "Packaging a model with its runtime and dependencies into an image, so the serving environment is the one in which the model was validated, from a laptop to a cluster.",
+   "Use slim pinned base images, a non-root user, health and readiness endpoints, load the model once at start-up, and tag each image with the model version it serves.",
+   "Building images from unpinned dependencies makes two builds of the same commit differ, so a routine redeploy can silently change predictions."
+  ],
+  [
+   "Inference APIs and latency",
+   "A service that validates each request against a schema, runs the model and responds within a latency budget, with performance described by percentiles rather than averages.",
+   "FastAPI-style services with typed request models reject bad inputs early; batch requests on accelerators, cache repeated inputs and load-test p50, p95 and p99 latency at realistic traffic.",
+   "Reporting mean latency: the slow tail decides timeouts and user experience, and an average hides it."
+  ],
+  [
+   "Testing ML systems",
+   "Automated checks on data (schema, ranges, freshness), features (training-serving skew), models (minimum quality, invariance and directional tests) and infrastructure (load, rollback).",
+   "Validate data before training, run behavioural tests before promotion, and compare features computed online with those computed offline for the same entities.",
+   "Relying on unit tests of code paths alone: most ML failures come from data that passes type checks while being wrong."
+  ],
+  [
+   "CI/CD for machine learning",
+   "Pipelines that, on every change to code, data or configuration, rebuild, test, retrain where needed, evaluate against a gate and deploy, with each step versioned and logged.",
+   "Separate continuous integration (tests and a small training smoke test) from continuous training and gated delivery, and keep every artifact traceable to the run that built it.",
+   "Automating deployment without an automated evaluation gate ships whatever the pipeline produced, including a model trained on broken data."
+  ],
+  [
+   "Monitoring data and model drift",
+   "Tracking shifts in input distributions, in the label distribution and in the input-output relationship, using measures such as the population stability index, two-sample tests and delayed accuracy.",
+   "Monitor per-feature drift with thresholds calibrated on historical variation, watch the prediction distribution immediately, and confirm with ground-truth metrics when labels arrive.",
+   "Alerting on every statistically significant shift: at high traffic tiny harmless changes are significant, so use effect sizes and business impact to set thresholds."
+  ],
+  [
+   "Canary releases and rollback",
+   "Routing a small share of live traffic to a new model, comparing it with the current one on guardrail metrics, then widening the rollout gradually or reverting at once to the last good version.",
+   "Shadow deployment compares predictions without affecting users; a canary adds real outcomes; keeping the previous version warm makes rollback a routing change.",
+   "Judging a canary on too little traffic or time: small samples cannot detect regressions in rare but costly errors, so size it like an experiment."
+  ],
+  [
+   "Automated retraining and governance",
+   "Refitting on a schedule or a monitored trigger through the same gated pipeline, with model cards, datasheets, access control and an audit trail of who approved each version and why.",
+   "Trigger retraining when monitored performance or drift crosses a threshold, rerun the full evaluation gate, and require named sign-off for consequential models.",
+   "Retraining automatically on data the model itself influenced can amplify feedback loops or ingest poisoned records; check data provenance first."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "the-ml-lifecycle-and-technical-debt",
+   "options": [
+    "Logging each run's parameters, metrics, artifacts and lineage to a queryable store, so runs can be compared, reproduced and promoted, as MLflow Tracking or Furina's Experiments page do.",
+    "The loop of data collection, training, validation, deployment, monitoring and retraining, in which glue code, hidden feedback and undeclared consumers accumulate maintenance cost.",
+    "Pinning everything that determines a model, namely code commit, data version, environment, configuration and random seeds, so the same inputs regenerate the same artifact."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes the ML lifecycle and technical debt?"
+  },
+  {
+   "id": "reproducible-training-runs",
+   "options": [
+    "Pinning everything that determines a model, namely code commit, data version, environment, configuration and random seeds, so the same inputs regenerate the same artifact.",
+    "Logging each run's parameters, metrics, artifacts and lineage to a queryable store, so runs can be compared, reproduced and promoted, as MLflow Tracking or Furina's Experiments page do.",
+    "Saving a fitted pipeline with its preprocessing, input schema and library versions under an immutable version number, so loading it later reproduces the same predictions."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes reproducible training runs?"
+  },
+  {
+   "id": "experiment-tracking",
+   "options": [
+    "Logging each run's parameters, metrics, artifacts and lineage to a queryable store, so runs can be compared, reproduced and promoted, as MLflow Tracking or Furina's Experiments page do.",
+    "A catalogue of model versions with lineage, evaluation evidence and lifecycle stages, in which promotion to production is an explicit, reviewable decision rather than a file copy.",
+    "Saving a fitted pipeline with its preprocessing, input schema and library versions under an immutable version number, so loading it later reproduces the same predictions."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes experiment tracking?"
+  },
+  {
+   "id": "model-serialisation-and-versioning",
+   "options": [
+    "A catalogue of model versions with lineage, evaluation evidence and lifecycle stages, in which promotion to production is an explicit, reviewable decision rather than a file copy.",
+    "Saving a fitted pipeline with its preprocessing, input schema and library versions under an immutable version number, so loading it later reproduces the same predictions.",
+    "Packaging a model with its runtime and dependencies into an image, so the serving environment is the one in which the model was validated, from a laptop to a cluster."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes model serialisation and versioning?"
+  },
+  {
+   "id": "model-registries-and-promotion",
+   "options": [
+    "A catalogue of model versions with lineage, evaluation evidence and lifecycle stages, in which promotion to production is an explicit, reviewable decision rather than a file copy.",
+    "Packaging a model with its runtime and dependencies into an image, so the serving environment is the one in which the model was validated, from a laptop to a cluster.",
+    "A service that validates each request against a schema, runs the model and responds within a latency budget, with performance described by percentiles rather than averages."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes model registries and promotion?"
+  },
+  {
+   "id": "containerised-model-serving",
+   "options": [
+    "Packaging a model with its runtime and dependencies into an image, so the serving environment is the one in which the model was validated, from a laptop to a cluster.",
+    "Automated checks on data (schema, ranges, freshness), features (training-serving skew), models (minimum quality, invariance and directional tests) and infrastructure (load, rollback).",
+    "A service that validates each request against a schema, runs the model and responds within a latency budget, with performance described by percentiles rather than averages."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes containerised model serving?"
+  },
+  {
+   "id": "inference-apis-and-latency",
+   "options": [
+    "Automated checks on data (schema, ranges, freshness), features (training-serving skew), models (minimum quality, invariance and directional tests) and infrastructure (load, rollback).",
+    "A service that validates each request against a schema, runs the model and responds within a latency budget, with performance described by percentiles rather than averages.",
+    "Pipelines that, on every change to code, data or configuration, rebuild, test, retrain where needed, evaluate against a gate and deploy, with each step versioned and logged."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes inference APIs and latency?"
+  },
+  {
+   "id": "testing-ml-systems",
+   "options": [
+    "Automated checks on data (schema, ranges, freshness), features (training-serving skew), models (minimum quality, invariance and directional tests) and infrastructure (load, rollback).",
+    "Tracking shifts in input distributions, in the label distribution and in the input-output relationship, using measures such as the population stability index, two-sample tests and delayed accuracy.",
+    "Pipelines that, on every change to code, data or configuration, rebuild, test, retrain where needed, evaluate against a gate and deploy, with each step versioned and logged."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes testing ML systems?"
+  },
+  {
+   "id": "ci-cd-for-machine-learning",
+   "options": [
+    "Pipelines that, on every change to code, data or configuration, rebuild, test, retrain where needed, evaluate against a gate and deploy, with each step versioned and logged.",
+    "Routing a small share of live traffic to a new model, comparing it with the current one on guardrail metrics, then widening the rollout gradually or reverting at once to the last good version.",
+    "Tracking shifts in input distributions, in the label distribution and in the input-output relationship, using measures such as the population stability index, two-sample tests and delayed accuracy."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes CI/CD for machine learning?"
+  },
+  {
+   "id": "monitoring-data-and-model-drift",
+   "options": [
+    "Routing a small share of live traffic to a new model, comparing it with the current one on guardrail metrics, then widening the rollout gradually or reverting at once to the last good version.",
+    "Refitting on a schedule or a monitored trigger through the same gated pipeline, with model cards, datasheets, access control and an audit trail of who approved each version and why.",
+    "Tracking shifts in input distributions, in the label distribution and in the input-output relationship, using measures such as the population stability index, two-sample tests and delayed accuracy."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes monitoring data and model drift?"
+  },
+  {
+   "id": "canary-releases-and-rollback",
+   "options": [
+    "The loop of data collection, training, validation, deployment, monitoring and retraining, in which glue code, hidden feedback and undeclared consumers accumulate maintenance cost.",
+    "Refitting on a schedule or a monitored trigger through the same gated pipeline, with model cards, datasheets, access control and an audit trail of who approved each version and why.",
+    "Routing a small share of live traffic to a new model, comparing it with the current one on guardrail metrics, then widening the rollout gradually or reverting at once to the last good version."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes canary releases and rollback?"
+  },
+  {
+   "id": "automated-retraining-and-governance",
+   "options": [
+    "The loop of data collection, training, validation, deployment, monitoring and retraining, in which glue code, hidden feedback and undeclared consumers accumulate maintenance cost.",
+    "Pinning everything that determines a model, namely code commit, data version, environment, configuration and random seeds, so the same inputs regenerate the same artifact.",
+    "Refitting on a schedule or a monitored trigger through the same gated pipeline, with model cards, datasheets, access control and an audit trail of who approved each version and why."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes automated retraining and governance?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "the-ml-lifecycle-and-technical-debt",
+   [
+    "Logging each run's parameters, metrics, artifacts and lineage to a queryable store, so runs can be compared, reproduced and promoted, as MLflow Tracking or Furina's Experiments page do.",
+    "The loop of data collection, training, validation, deployment, monitoring and retraining, in which glue code, hidden feedback and undeclared consumers accumulate maintenance cost.",
+    "Pinning everything that determines a model, namely code commit, data version, environment, configuration and random seeds, so the same inputs regenerate the same artifact."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "reproducible-training-runs",
+   [
+    "Pinning everything that determines a model, namely code commit, data version, environment, configuration and random seeds, so the same inputs regenerate the same artifact.",
+    "Logging each run's parameters, metrics, artifacts and lineage to a queryable store, so runs can be compared, reproduced and promoted, as MLflow Tracking or Furina's Experiments page do.",
+    "Saving a fitted pipeline with its preprocessing, input schema and library versions under an immutable version number, so loading it later reproduces the same predictions."
+   ],
+   0
+  ],
+  [
+   "exam-3",
+   "experiment-tracking",
+   [
+    "Logging each run's parameters, metrics, artifacts and lineage to a queryable store, so runs can be compared, reproduced and promoted, as MLflow Tracking or Furina's Experiments page do.",
+    "A catalogue of model versions with lineage, evaluation evidence and lifecycle stages, in which promotion to production is an explicit, reviewable decision rather than a file copy.",
+    "Saving a fitted pipeline with its preprocessing, input schema and library versions under an immutable version number, so loading it later reproduces the same predictions."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "model-registries-and-promotion",
+   [
+    "A catalogue of model versions with lineage, evaluation evidence and lifecycle stages, in which promotion to production is an explicit, reviewable decision rather than a file copy.",
+    "Packaging a model with its runtime and dependencies into an image, so the serving environment is the one in which the model was validated, from a laptop to a cluster.",
+    "A service that validates each request against a schema, runs the model and responds within a latency budget, with performance described by percentiles rather than averages."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "containerised-model-serving",
+   [
+    "Packaging a model with its runtime and dependencies into an image, so the serving environment is the one in which the model was validated, from a laptop to a cluster.",
+    "Automated checks on data (schema, ranges, freshness), features (training-serving skew), models (minimum quality, invariance and directional tests) and infrastructure (load, rollback).",
+    "A service that validates each request against a schema, runs the model and responds within a latency budget, with performance described by percentiles rather than averages."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "inference-apis-and-latency",
+   [
+    "Automated checks on data (schema, ranges, freshness), features (training-serving skew), models (minimum quality, invariance and directional tests) and infrastructure (load, rollback).",
+    "A service that validates each request against a schema, runs the model and responds within a latency budget, with performance described by percentiles rather than averages.",
+    "Pipelines that, on every change to code, data or configuration, rebuild, test, retrain where needed, evaluate against a gate and deploy, with each step versioned and logged."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "testing-ml-systems",
+   [
+    "Automated checks on data (schema, ranges, freshness), features (training-serving skew), models (minimum quality, invariance and directional tests) and infrastructure (load, rollback).",
+    "Tracking shifts in input distributions, in the label distribution and in the input-output relationship, using measures such as the population stability index, two-sample tests and delayed accuracy.",
+    "Pipelines that, on every change to code, data or configuration, rebuild, test, retrain where needed, evaluate against a gate and deploy, with each step versioned and logged."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "monitoring-data-and-model-drift",
+   [
+    "Routing a small share of live traffic to a new model, comparing it with the current one on guardrail metrics, then widening the rollout gradually or reverting at once to the last good version.",
+    "Refitting on a schedule or a monitored trigger through the same gated pipeline, with model cards, datasheets, access control and an audit trail of who approved each version and why.",
+    "Tracking shifts in input distributions, in the label distribution and in the input-output relationship, using measures such as the population stability index, two-sample tests and delayed accuracy."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "canary-releases-and-rollback",
+   [
+    "The loop of data collection, training, validation, deployment, monitoring and retraining, in which glue code, hidden feedback and undeclared consumers accumulate maintenance cost.",
+    "Refitting on a schedule or a monitored trigger through the same gated pipeline, with model cards, datasheets, access control and an audit trail of who approved each version and why.",
+    "Routing a small share of live traffic to a new model, comparing it with the current one on guardrail metrics, then widening the rollout gradually or reverting at once to the last good version."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "automated-retraining-and-governance",
+   [
+    "The loop of data collection, training, validation, deployment, monitoring and retraining, in which glue code, hidden feedback and undeclared consumers accumulate maintenance cost.",
+    "Pinning everything that determines a model, namely code commit, data version, environment, configuration and random seeds, so the same inputs regenerate the same artifact.",
+    "Refitting on a schedule or a monitored trigger through the same gated pipeline, with model cards, datasheets, access control and an audit trail of who approved each version and why."
+   ],
+   2
+  ]
+ ]
+}

@@ -1,0 +1,270 @@
+{
+ "course_id": "web-scraping",
+ "number": 24,
+ "topics": [
+  [
+   "HTTP and HTML basics",
+   "An HTTP exchange pairs a request method, URL, headers and optional body with a response status, headers and content, while HTML is the markup that usually carries the data.",
+   "Checking the status code, content type and response encoding before parsing distinguishes a successful page from an error page or a JSON payload.",
+   "Parsing a response without checking its status code turns a 404 or 429 error page into empty or misleading records."
+  ],
+  [
+   "Parsing with BeautifulSoup and lxml",
+   "BeautifulSoup and lxml build a navigable tree from HTML, tolerating malformed markup while exposing elements, attributes and text.",
+   "lxml is fast for large documents, while BeautifulSoup's forgiving parser handles inconsistent legacy markup that would stop a stricter parser.",
+   "Leaving the parser choice implicit can produce different trees across environments, so a selector that works locally returns nothing in production."
+  ],
+  [
+   "Selectors",
+   "A selector identifies elements by tag, class, id, attribute or structural relationship, and its specificity determines how much page change it can survive.",
+   "Selecting a product's price by a data attribute is more stable than selecting the fourth span inside a layout-specific div.",
+   "Selectors tied to presentation classes or absolute DOM paths break at the next redesign and silently return nothing rather than raising an error."
+  ],
+  [
+   "Pagination",
+   "Pagination splits a result set across pages linked by next-page controls, cursors or offset parameters.",
+   "Following the site's next link until it disappears handles unknown page counts without guessing a total or hard-coding a limit.",
+   "Incrementing a page parameter until an empty page appears can loop forever when the site serves the last page repeatedly, so cap and verify the cursor."
+  ],
+  [
+   "Rate limits and robots.txt",
+   "Rate limits cap request frequency, and robots.txt states which paths a crawler may fetch and sometimes the crawl delay the operator requests.",
+   "Reading robots.txt and spacing requests with a delay or token bucket avoids 429 responses and keeps a research crawler within the site's stated policy.",
+   "Treating robots.txt as the only rule ignores terms of service, authentication boundaries and server capacity, which can still make a crawl unacceptable."
+  ],
+  [
+   "Sessions and cookies",
+   "A session carries cookies and connection state across requests so the server can recognise a continuing interaction.",
+   "A requests session reuses the connection and preserves consented preferences across paginated calls, reducing load and keeping the interaction consistent.",
+   "Replaying a personal session cookie in shared code exposes an authenticated identity and can perform actions the scraper was never authorised to take."
+  ],
+  [
+   "API-first acquisition",
+   "API-first acquisition uses a documented programmatic endpoint and its terms instead of parsing rendered pages.",
+   "When a public data portal offers a JSON API with pagination and an explicit licence, consuming it is more stable and cheaper than scraping the same table from HTML.",
+   "Assuming an API is unrestricted because it is public ignores authentication, quota and licence terms that still bind the client."
+  ],
+  [
+   "Legal and ethical constraints",
+   "Legal and ethical constraints include terms of service, copyright, database rights, privacy law and the foreseeable harm of collecting or republishing personal data.",
+   "Before scraping user profiles, check whether the data are personal, whether consent covers this use and whether the output could re-identify individuals even after names are removed.",
+   "Removing a username column is not anonymisation when timestamps, locations and post histories still single out a person."
+  ],
+  [
+   "Retries and failure handling",
+   "Retry logic repeats transient failures with bounded attempts and backoff, while distinguishing them from permanent errors that should not be retried.",
+   "Retrying 429 and 503 responses with exponential backoff and jitter recovers from temporary throttling without synchronising every worker into a new burst.",
+   "Retrying every error including 403 and 404 wastes requests, hides permission problems and can turn a correct refusal into a denial-of-service pattern."
+  ],
+  [
+   "Storing scraped data reproducibly",
+   "Reproducible storage preserves the raw response, retrieval timestamp, request URL, status and parser version so the dataset can be audited and rebuilt.",
+   "Writing each response to a content-addressed raw store before parsing lets an analyst re-parse with fixed code when a selector bug is found.",
+   "Saving only the cleaned table discards the evidence needed to verify what the site returned and makes the acquisition impossible to reproduce."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "http-and-html-basics",
+   "options": [
+    "An HTTP exchange pairs a request method, URL, headers and optional body with a response status, headers and content, while HTML is the markup that usually carries the data.",
+    "A selector identifies elements by tag, class, id, attribute or structural relationship, and its specificity determines how much page change it can survive.",
+    "BeautifulSoup and lxml build a navigable tree from HTML, tolerating malformed markup while exposing elements, attributes and text."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes HTTP and HTML basics?"
+  },
+  {
+   "id": "parsing-with-beautifulsoup-and-lxml",
+   "options": [
+    "A selector identifies elements by tag, class, id, attribute or structural relationship, and its specificity determines how much page change it can survive.",
+    "Pagination splits a result set across pages linked by next-page controls, cursors or offset parameters.",
+    "BeautifulSoup and lxml build a navigable tree from HTML, tolerating malformed markup while exposing elements, attributes and text."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes parsing with BeautifulSoup and lxml?"
+  },
+  {
+   "id": "selectors",
+   "options": [
+    "A selector identifies elements by tag, class, id, attribute or structural relationship, and its specificity determines how much page change it can survive.",
+    "Rate limits cap request frequency, and robots.txt states which paths a crawler may fetch and sometimes the crawl delay the operator requests.",
+    "Pagination splits a result set across pages linked by next-page controls, cursors or offset parameters."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes selectors?"
+  },
+  {
+   "id": "pagination",
+   "options": [
+    "Pagination splits a result set across pages linked by next-page controls, cursors or offset parameters.",
+    "Rate limits cap request frequency, and robots.txt states which paths a crawler may fetch and sometimes the crawl delay the operator requests.",
+    "A session carries cookies and connection state across requests so the server can recognise a continuing interaction."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes pagination?"
+  },
+  {
+   "id": "rate-limits-and-robots-txt",
+   "options": [
+    "Rate limits cap request frequency, and robots.txt states which paths a crawler may fetch and sometimes the crawl delay the operator requests.",
+    "API-first acquisition uses a documented programmatic endpoint and its terms instead of parsing rendered pages.",
+    "A session carries cookies and connection state across requests so the server can recognise a continuing interaction."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes rate limits and robots.txt?"
+  },
+  {
+   "id": "sessions-and-cookies",
+   "options": [
+    "API-first acquisition uses a documented programmatic endpoint and its terms instead of parsing rendered pages.",
+    "Legal and ethical constraints include terms of service, copyright, database rights, privacy law and the foreseeable harm of collecting or republishing personal data.",
+    "A session carries cookies and connection state across requests so the server can recognise a continuing interaction."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes sessions and cookies?"
+  },
+  {
+   "id": "api-first-acquisition",
+   "options": [
+    "API-first acquisition uses a documented programmatic endpoint and its terms instead of parsing rendered pages.",
+    "Legal and ethical constraints include terms of service, copyright, database rights, privacy law and the foreseeable harm of collecting or republishing personal data.",
+    "Retry logic repeats transient failures with bounded attempts and backoff, while distinguishing them from permanent errors that should not be retried."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes API-first acquisition?"
+  },
+  {
+   "id": "legal-and-ethical-constraints",
+   "options": [
+    "Legal and ethical constraints include terms of service, copyright, database rights, privacy law and the foreseeable harm of collecting or republishing personal data.",
+    "Retry logic repeats transient failures with bounded attempts and backoff, while distinguishing them from permanent errors that should not be retried.",
+    "Reproducible storage preserves the raw response, retrieval timestamp, request URL, status and parser version so the dataset can be audited and rebuilt."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes legal and ethical constraints?"
+  },
+  {
+   "id": "retries-and-failure-handling",
+   "options": [
+    "An HTTP exchange pairs a request method, URL, headers and optional body with a response status, headers and content, while HTML is the markup that usually carries the data.",
+    "Reproducible storage preserves the raw response, retrieval timestamp, request URL, status and parser version so the dataset can be audited and rebuilt.",
+    "Retry logic repeats transient failures with bounded attempts and backoff, while distinguishing them from permanent errors that should not be retried."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes retries and failure handling?"
+  },
+  {
+   "id": "storing-scraped-data-reproducibly",
+   "options": [
+    "Reproducible storage preserves the raw response, retrieval timestamp, request URL, status and parser version so the dataset can be audited and rebuilt.",
+    "An HTTP exchange pairs a request method, URL, headers and optional body with a response status, headers and content, while HTML is the markup that usually carries the data.",
+    "BeautifulSoup and lxml build a navigable tree from HTML, tolerating malformed markup while exposing elements, attributes and text."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes storing scraped data reproducibly?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "http-and-html-basics",
+   [
+    "An HTTP exchange pairs a request method, URL, headers and optional body with a response status, headers and content, while HTML is the markup that usually carries the data.",
+    "A selector identifies elements by tag, class, id, attribute or structural relationship, and its specificity determines how much page change it can survive.",
+    "BeautifulSoup and lxml build a navigable tree from HTML, tolerating malformed markup while exposing elements, attributes and text."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "parsing-with-beautifulsoup-and-lxml",
+   [
+    "A selector identifies elements by tag, class, id, attribute or structural relationship, and its specificity determines how much page change it can survive.",
+    "Pagination splits a result set across pages linked by next-page controls, cursors or offset parameters.",
+    "BeautifulSoup and lxml build a navigable tree from HTML, tolerating malformed markup while exposing elements, attributes and text."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "selectors",
+   [
+    "A selector identifies elements by tag, class, id, attribute or structural relationship, and its specificity determines how much page change it can survive.",
+    "Rate limits cap request frequency, and robots.txt states which paths a crawler may fetch and sometimes the crawl delay the operator requests.",
+    "Pagination splits a result set across pages linked by next-page controls, cursors or offset parameters."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "pagination",
+   [
+    "Pagination splits a result set across pages linked by next-page controls, cursors or offset parameters.",
+    "Rate limits cap request frequency, and robots.txt states which paths a crawler may fetch and sometimes the crawl delay the operator requests.",
+    "A session carries cookies and connection state across requests so the server can recognise a continuing interaction."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "rate-limits-and-robots-txt",
+   [
+    "Rate limits cap request frequency, and robots.txt states which paths a crawler may fetch and sometimes the crawl delay the operator requests.",
+    "API-first acquisition uses a documented programmatic endpoint and its terms instead of parsing rendered pages.",
+    "A session carries cookies and connection state across requests so the server can recognise a continuing interaction."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "sessions-and-cookies",
+   [
+    "API-first acquisition uses a documented programmatic endpoint and its terms instead of parsing rendered pages.",
+    "Legal and ethical constraints include terms of service, copyright, database rights, privacy law and the foreseeable harm of collecting or republishing personal data.",
+    "A session carries cookies and connection state across requests so the server can recognise a continuing interaction."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "api-first-acquisition",
+   [
+    "API-first acquisition uses a documented programmatic endpoint and its terms instead of parsing rendered pages.",
+    "Legal and ethical constraints include terms of service, copyright, database rights, privacy law and the foreseeable harm of collecting or republishing personal data.",
+    "Retry logic repeats transient failures with bounded attempts and backoff, while distinguishing them from permanent errors that should not be retried."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "legal-and-ethical-constraints",
+   [
+    "Legal and ethical constraints include terms of service, copyright, database rights, privacy law and the foreseeable harm of collecting or republishing personal data.",
+    "Retry logic repeats transient failures with bounded attempts and backoff, while distinguishing them from permanent errors that should not be retried.",
+    "Reproducible storage preserves the raw response, retrieval timestamp, request URL, status and parser version so the dataset can be audited and rebuilt."
+   ],
+   0
+  ],
+  [
+   "exam-9",
+   "retries-and-failure-handling",
+   [
+    "An HTTP exchange pairs a request method, URL, headers and optional body with a response status, headers and content, while HTML is the markup that usually carries the data.",
+    "Reproducible storage preserves the raw response, retrieval timestamp, request URL, status and parser version so the dataset can be audited and rebuilt.",
+    "Retry logic repeats transient failures with bounded attempts and backoff, while distinguishing them from permanent errors that should not be retried."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "storing-scraped-data-reproducibly",
+   [
+    "Reproducible storage preserves the raw response, retrieval timestamp, request URL, status and parser version so the dataset can be audited and rebuilt.",
+    "An HTTP exchange pairs a request method, URL, headers and optional body with a response status, headers and content, while HTML is the markup that usually carries the data.",
+    "BeautifulSoup and lxml build a navigable tree from HTML, tolerating malformed markup while exposing elements, attributes and text."
+   ],
+   0
+  ]
+ ]
+}

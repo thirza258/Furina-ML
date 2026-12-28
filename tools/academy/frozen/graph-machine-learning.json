@@ -1,0 +1,302 @@
+{
+ "course_id": "graph-machine-learning",
+ "number": 54,
+ "topics": [
+  [
+   "Learning tasks on graphs",
+   "Predicting labels of nodes, the existence of edges or properties of whole graphs, where examples are connected and therefore not independent, which changes how data must be split.",
+   "Use transductive splits (one graph, held-out nodes) or inductive ones (unseen nodes or graphs) to match deployment; fraud on a growing transaction graph is inductive and temporal.",
+   "Random edge splits that leave held-out edges in the message-passing graph leak the answer; remove test edges before computing any representation."
+  ],
+  [
+   "Graph Laplacians and spectral views",
+   "The matrix L = D − A and its normalised forms, whose eigenvectors act like Fourier modes on the graph: small eigenvalues vary smoothly across edges and large ones oscillate.",
+   "Spectral clustering, Laplacian smoothing and the derivation of graph convolutions all come from filtering node signals in this eigenbasis.",
+   "Filters defined on one graph's eigenvectors do not transfer to another graph, and a full eigendecomposition costs O(n³), which rules it out for large graphs."
+  ],
+  [
+   "Random-walk node embeddings",
+   "Sampling short node sequences by stepping along edges, treating them as sentences and training a skip-gram model so co-occurring nodes get similar vectors; biased steps favour homophily or roles.",
+   "DeepWalk and node2vec give unsupervised features for classifiers and link predictors; node2vec's return and in-out parameters trade breadth-first against depth-first exploration.",
+   "These embeddings are transductive and ignore node attributes: a new node has no vector until the whole model is retrained."
+  ],
+  [
+   "Message passing",
+   "Updating each node's representation from its own state and a permutation-invariant aggregate (sum, mean or max) of messages from its neighbours, so k layers see the k-hop neighbourhood.",
+   "The neural message-passing framework covers graph convolutional, GraphSAGE, attention and molecular property models, which differ only in their message and update functions.",
+   "Stacking many layers causes oversmoothing: representations become nearly identical across nodes, so accuracy often falls beyond two to four layers."
+  ],
+  [
+   "Graph convolutional networks",
+   "Layers H′ = σ(Â H W) with Â = D̃^(−1/2) (A + I) D̃^(−1/2): a first-order approximation of spectral filtering that averages each node with its degree-normalised neighbours.",
+   "Two layers make a strong semi-supervised node classifier with few labels, and simplified variants show that much of the gain comes from propagating features with Â^k alone.",
+   "Assuming homophily: when neighbours tend to have different labels, averaging blurs the signal and a plain network on node features can win."
+  ],
+  [
+   "GraphSAGE and inductive learning",
+   "Learning aggregation functions over sampled, fixed-size neighbourhoods combined with each node's own features, so the trained model applies to nodes and graphs never seen in training.",
+   "Neighbour sampling bounds memory and compute for graphs with millions of nodes, enabling mini-batch training and predictions for new nodes in production.",
+   "Sampling too few neighbours for high-degree nodes adds variance, and fixing the sample at evaluation time hides that variance from the reported metrics."
+  ],
+  [
+   "Graph attention networks",
+   "Weighting each neighbour by a learned score computed from the pair's features and normalised with a softmax over the neighbourhood, so informative neighbours count more than others.",
+   "Multi-head attention stabilises training and helps when neighbour importance varies, such as interaction graphs with noisy or adversarial edges.",
+   "Reading attention weights as explanations: they show what the layer weighted, not causal importance, and on many graphs they are close to uniform."
+  ],
+  [
+   "Expressive power and the Weisfeiler-Lehman test",
+   "The bound that standard message passing can distinguish two graphs no better than iterative colour refinement does, reached only when the aggregation is injective, as with sum aggregation.",
+   "It explains why mean and max aggregators lose neighbour counts, and motivates higher-order models and positional or structural encodings for tasks that depend on cycles or distances.",
+   "Expecting a deeper or wider network to learn any graph property: regular graphs whose nodes all have equal degree look identical to standard message passing."
+  ],
+  [
+   "Link prediction",
+   "Scoring node pairs for missing or future edges, from neighbourhood heuristics such as common neighbours and Adamic-Adar to decoders over learned embeddings such as a dot product or an MLP.",
+   "Recommendation on bipartite user-item graphs and knowledge-base completion are link prediction; evaluate with held-out edges against sampled non-edges using AUC, Hits@k or MRR.",
+   "Negatives sampled uniformly are trivially far apart and inflate AUC; also evaluate against hard negatives that share neighbours with the source node."
+  ],
+  [
+   "Heterogeneous and relational graphs",
+   "Graphs with several node and edge types, such as users, devices and merchants, modelled with relation-specific transformations or with aggregation along typed paths.",
+   "Relational graph convolutions with basis decomposition keep parameters manageable when there are many edge types, as in fraud, e-commerce and biomedical graphs.",
+   "Flattening every type into one homogeneous graph discards the meaning that separates, for example, a shared device from a shared purchase."
+  ],
+  [
+   "Knowledge graph embeddings",
+   "Vectors for entities and relations trained so that true (head, relation, tail) triples score highly, for example translation h + r ≈ t, or rotation of h by r in complex space.",
+   "They complete missing facts and supply features for search and question answering; evaluate with filtered MRR and Hits@k so other true triples are not counted as errors.",
+   "Translation-based scores cannot represent symmetric or one-to-many relations well; choose a scoring function whose algebra matches the relation patterns in the data."
+  ],
+  [
+   "Graph-based fraud detection",
+   "Using shared devices, accounts, addresses and transactions to expose coordinated abuse, where fraudsters camouflage among benign neighbours and labels are rare, delayed and noisy.",
+   "Combine node features with relational signals, split by time, and report precision at the investigation budget and the area under the precision-recall curve rather than accuracy.",
+   "Training with labels confirmed after the prediction time, or splitting randomly across time, leaks the future and overstates how much fraud the model would catch."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "learning-tasks-on-graphs",
+   "options": [
+    "Sampling short node sequences by stepping along edges, treating them as sentences and training a skip-gram model so co-occurring nodes get similar vectors; biased steps favour homophily or roles.",
+    "The matrix L = D − A and its normalised forms, whose eigenvectors act like Fourier modes on the graph: small eigenvalues vary smoothly across edges and large ones oscillate.",
+    "Predicting labels of nodes, the existence of edges or properties of whole graphs, where examples are connected and therefore not independent, which changes how data must be split."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes learning tasks on graphs?"
+  },
+  {
+   "id": "graph-laplacians-and-spectral-views",
+   "options": [
+    "Sampling short node sequences by stepping along edges, treating them as sentences and training a skip-gram model so co-occurring nodes get similar vectors; biased steps favour homophily or roles.",
+    "The matrix L = D − A and its normalised forms, whose eigenvectors act like Fourier modes on the graph: small eigenvalues vary smoothly across edges and large ones oscillate.",
+    "Updating each node's representation from its own state and a permutation-invariant aggregate (sum, mean or max) of messages from its neighbours, so k layers see the k-hop neighbourhood."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes graph Laplacians and spectral views?"
+  },
+  {
+   "id": "random-walk-node-embeddings",
+   "options": [
+    "Sampling short node sequences by stepping along edges, treating them as sentences and training a skip-gram model so co-occurring nodes get similar vectors; biased steps favour homophily or roles.",
+    "Layers H′ = σ(Â H W) with Â = D̃^(−1/2) (A + I) D̃^(−1/2): a first-order approximation of spectral filtering that averages each node with its degree-normalised neighbours.",
+    "Updating each node's representation from its own state and a permutation-invariant aggregate (sum, mean or max) of messages from its neighbours, so k layers see the k-hop neighbourhood."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes random-walk node embeddings?"
+  },
+  {
+   "id": "message-passing",
+   "options": [
+    "Updating each node's representation from its own state and a permutation-invariant aggregate (sum, mean or max) of messages from its neighbours, so k layers see the k-hop neighbourhood.",
+    "Learning aggregation functions over sampled, fixed-size neighbourhoods combined with each node's own features, so the trained model applies to nodes and graphs never seen in training.",
+    "Layers H′ = σ(Â H W) with Â = D̃^(−1/2) (A + I) D̃^(−1/2): a first-order approximation of spectral filtering that averages each node with its degree-normalised neighbours."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes message passing?"
+  },
+  {
+   "id": "graph-convolutional-networks",
+   "options": [
+    "Learning aggregation functions over sampled, fixed-size neighbourhoods combined with each node's own features, so the trained model applies to nodes and graphs never seen in training.",
+    "Weighting each neighbour by a learned score computed from the pair's features and normalised with a softmax over the neighbourhood, so informative neighbours count more than others.",
+    "Layers H′ = σ(Â H W) with Â = D̃^(−1/2) (A + I) D̃^(−1/2): a first-order approximation of spectral filtering that averages each node with its degree-normalised neighbours."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes graph convolutional networks?"
+  },
+  {
+   "id": "graphsage-and-inductive-learning",
+   "options": [
+    "Weighting each neighbour by a learned score computed from the pair's features and normalised with a softmax over the neighbourhood, so informative neighbours count more than others.",
+    "Learning aggregation functions over sampled, fixed-size neighbourhoods combined with each node's own features, so the trained model applies to nodes and graphs never seen in training.",
+    "The bound that standard message passing can distinguish two graphs no better than iterative colour refinement does, reached only when the aggregation is injective, as with sum aggregation."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes GraphSAGE and inductive learning?"
+  },
+  {
+   "id": "graph-attention-networks",
+   "options": [
+    "The bound that standard message passing can distinguish two graphs no better than iterative colour refinement does, reached only when the aggregation is injective, as with sum aggregation.",
+    "Weighting each neighbour by a learned score computed from the pair's features and normalised with a softmax over the neighbourhood, so informative neighbours count more than others.",
+    "Scoring node pairs for missing or future edges, from neighbourhood heuristics such as common neighbours and Adamic-Adar to decoders over learned embeddings such as a dot product or an MLP."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes graph attention networks?"
+  },
+  {
+   "id": "expressive-power-and-the-weisfeiler-lehman-test",
+   "options": [
+    "Scoring node pairs for missing or future edges, from neighbourhood heuristics such as common neighbours and Adamic-Adar to decoders over learned embeddings such as a dot product or an MLP.",
+    "Graphs with several node and edge types, such as users, devices and merchants, modelled with relation-specific transformations or with aggregation along typed paths.",
+    "The bound that standard message passing can distinguish two graphs no better than iterative colour refinement does, reached only when the aggregation is injective, as with sum aggregation."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes expressive power and the Weisfeiler-Lehman test?"
+  },
+  {
+   "id": "link-prediction",
+   "options": [
+    "Vectors for entities and relations trained so that true (head, relation, tail) triples score highly, for example translation h + r ≈ t, or rotation of h by r in complex space.",
+    "Scoring node pairs for missing or future edges, from neighbourhood heuristics such as common neighbours and Adamic-Adar to decoders over learned embeddings such as a dot product or an MLP.",
+    "Graphs with several node and edge types, such as users, devices and merchants, modelled with relation-specific transformations or with aggregation along typed paths."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes link prediction?"
+  },
+  {
+   "id": "heterogeneous-and-relational-graphs",
+   "options": [
+    "Using shared devices, accounts, addresses and transactions to expose coordinated abuse, where fraudsters camouflage among benign neighbours and labels are rare, delayed and noisy.",
+    "Vectors for entities and relations trained so that true (head, relation, tail) triples score highly, for example translation h + r ≈ t, or rotation of h by r in complex space.",
+    "Graphs with several node and edge types, such as users, devices and merchants, modelled with relation-specific transformations or with aggregation along typed paths."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes heterogeneous and relational graphs?"
+  },
+  {
+   "id": "knowledge-graph-embeddings",
+   "options": [
+    "Using shared devices, accounts, addresses and transactions to expose coordinated abuse, where fraudsters camouflage among benign neighbours and labels are rare, delayed and noisy.",
+    "Predicting labels of nodes, the existence of edges or properties of whole graphs, where examples are connected and therefore not independent, which changes how data must be split.",
+    "Vectors for entities and relations trained so that true (head, relation, tail) triples score highly, for example translation h + r ≈ t, or rotation of h by r in complex space."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes knowledge graph embeddings?"
+  },
+  {
+   "id": "graph-based-fraud-detection",
+   "options": [
+    "Predicting labels of nodes, the existence of edges or properties of whole graphs, where examples are connected and therefore not independent, which changes how data must be split.",
+    "The matrix L = D − A and its normalised forms, whose eigenvectors act like Fourier modes on the graph: small eigenvalues vary smoothly across edges and large ones oscillate.",
+    "Using shared devices, accounts, addresses and transactions to expose coordinated abuse, where fraudsters camouflage among benign neighbours and labels are rare, delayed and noisy."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes graph-based fraud detection?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "learning-tasks-on-graphs",
+   [
+    "Sampling short node sequences by stepping along edges, treating them as sentences and training a skip-gram model so co-occurring nodes get similar vectors; biased steps favour homophily or roles.",
+    "The matrix L = D − A and its normalised forms, whose eigenvectors act like Fourier modes on the graph: small eigenvalues vary smoothly across edges and large ones oscillate.",
+    "Predicting labels of nodes, the existence of edges or properties of whole graphs, where examples are connected and therefore not independent, which changes how data must be split."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "graph-laplacians-and-spectral-views",
+   [
+    "Sampling short node sequences by stepping along edges, treating them as sentences and training a skip-gram model so co-occurring nodes get similar vectors; biased steps favour homophily or roles.",
+    "The matrix L = D − A and its normalised forms, whose eigenvectors act like Fourier modes on the graph: small eigenvalues vary smoothly across edges and large ones oscillate.",
+    "Updating each node's representation from its own state and a permutation-invariant aggregate (sum, mean or max) of messages from its neighbours, so k layers see the k-hop neighbourhood."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "random-walk-node-embeddings",
+   [
+    "Sampling short node sequences by stepping along edges, treating them as sentences and training a skip-gram model so co-occurring nodes get similar vectors; biased steps favour homophily or roles.",
+    "Layers H′ = σ(Â H W) with Â = D̃^(−1/2) (A + I) D̃^(−1/2): a first-order approximation of spectral filtering that averages each node with its degree-normalised neighbours.",
+    "Updating each node's representation from its own state and a permutation-invariant aggregate (sum, mean or max) of messages from its neighbours, so k layers see the k-hop neighbourhood."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "graph-convolutional-networks",
+   [
+    "Learning aggregation functions over sampled, fixed-size neighbourhoods combined with each node's own features, so the trained model applies to nodes and graphs never seen in training.",
+    "Weighting each neighbour by a learned score computed from the pair's features and normalised with a softmax over the neighbourhood, so informative neighbours count more than others.",
+    "Layers H′ = σ(Â H W) with Â = D̃^(−1/2) (A + I) D̃^(−1/2): a first-order approximation of spectral filtering that averages each node with its degree-normalised neighbours."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "graphsage-and-inductive-learning",
+   [
+    "Weighting each neighbour by a learned score computed from the pair's features and normalised with a softmax over the neighbourhood, so informative neighbours count more than others.",
+    "Learning aggregation functions over sampled, fixed-size neighbourhoods combined with each node's own features, so the trained model applies to nodes and graphs never seen in training.",
+    "The bound that standard message passing can distinguish two graphs no better than iterative colour refinement does, reached only when the aggregation is injective, as with sum aggregation."
+   ],
+   1
+  ],
+  [
+   "exam-6",
+   "graph-attention-networks",
+   [
+    "The bound that standard message passing can distinguish two graphs no better than iterative colour refinement does, reached only when the aggregation is injective, as with sum aggregation.",
+    "Weighting each neighbour by a learned score computed from the pair's features and normalised with a softmax over the neighbourhood, so informative neighbours count more than others.",
+    "Scoring node pairs for missing or future edges, from neighbourhood heuristics such as common neighbours and Adamic-Adar to decoders over learned embeddings such as a dot product or an MLP."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "expressive-power-and-the-weisfeiler-lehman-test",
+   [
+    "Scoring node pairs for missing or future edges, from neighbourhood heuristics such as common neighbours and Adamic-Adar to decoders over learned embeddings such as a dot product or an MLP.",
+    "Graphs with several node and edge types, such as users, devices and merchants, modelled with relation-specific transformations or with aggregation along typed paths.",
+    "The bound that standard message passing can distinguish two graphs no better than iterative colour refinement does, reached only when the aggregation is injective, as with sum aggregation."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "heterogeneous-and-relational-graphs",
+   [
+    "Using shared devices, accounts, addresses and transactions to expose coordinated abuse, where fraudsters camouflage among benign neighbours and labels are rare, delayed and noisy.",
+    "Vectors for entities and relations trained so that true (head, relation, tail) triples score highly, for example translation h + r ≈ t, or rotation of h by r in complex space.",
+    "Graphs with several node and edge types, such as users, devices and merchants, modelled with relation-specific transformations or with aggregation along typed paths."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "knowledge-graph-embeddings",
+   [
+    "Using shared devices, accounts, addresses and transactions to expose coordinated abuse, where fraudsters camouflage among benign neighbours and labels are rare, delayed and noisy.",
+    "Predicting labels of nodes, the existence of edges or properties of whole graphs, where examples are connected and therefore not independent, which changes how data must be split.",
+    "Vectors for entities and relations trained so that true (head, relation, tail) triples score highly, for example translation h + r ≈ t, or rotation of h by r in complex space."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "graph-based-fraud-detection",
+   [
+    "Predicting labels of nodes, the existence of edges or properties of whole graphs, where examples are connected and therefore not independent, which changes how data must be split.",
+    "The matrix L = D − A and its normalised forms, whose eigenvectors act like Fourier modes on the graph: small eigenvalues vary smoothly across edges and large ones oscillate.",
+    "Using shared devices, accounts, addresses and transactions to expose coordinated abuse, where fraudsters camouflage among benign neighbours and labels are rare, delayed and noisy."
+   ],
+   2
+  ]
+ ]
+}

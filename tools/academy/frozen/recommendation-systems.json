@@ -1,0 +1,302 @@
+{
+ "course_id": "recommendation-systems",
+ "number": 52,
+ "topics": [
+  [
+   "Explicit and implicit feedback",
+   "Ratings that state preference directly, versus clicks, views and purchases that only imply it: implicit signals are abundant but contain no explicit negatives, so a missing interaction is not a dislike.",
+   "Implicit data dominate in practice; treat interaction strength as confidence rather than preference, and decide which events, such as a purchase or a 30-second view, count as positive.",
+   "Training on implicit data as if every unobserved item were disliked teaches the model that items users never saw are bad."
+  ],
+  [
+   "Content-based recommendation",
+   "Matching items to a profile built from the attributes of what one user engaged with, such as text, genre, price or learned embeddings, without using any other user's behaviour.",
+   "It works for brand-new items that have metadata and explains itself ('because you read…'); TF-IDF or embedding vectors with cosine similarity are the standard baseline.",
+   "Over-specialisation: recommending only near-duplicates of past items narrows exposure and never discovers new interests."
+  ],
+  [
+   "Neighbourhood collaborative filtering",
+   "Predicting interest from the behaviour of similar users, or from a user's history with items that are co-consumed with the target, where similarity comes from interaction patterns rather than content.",
+   "Item-item similarity with adjusted cosine is stable, precomputable and explainable, and remains a strong baseline for 'customers also bought' surfaces.",
+   "Similarities estimated from a handful of co-ratings are noise; shrink them towards zero by support and require a minimum overlap."
+  ],
+  [
+   "Matrix factorisation",
+   "Approximating the user-item table by the product of low-rank user and item factor matrices, R ≈ P Qᵀ, fitted only on observed entries with L2 regularisation and usually user and item biases.",
+   "Tune the rank and regularisation on held-out interactions; the learned item factors also serve similarity search, clustering and candidate retrieval.",
+   "Filling missing entries with zeros and running a plain SVD treats every unseen item as a negative and biases all factors; fit observed entries only, or weight them for implicit data."
+  ],
+  [
+   "Alternating least squares",
+   "Fixing item factors and solving a ridge regression for each user in closed form, then swapping the roles; every step lowers the regularised squared error and parallelises across users.",
+   "The implicit-feedback variant weights each pair by a confidence 1 + α·count and uses an algebraic shortcut so the cost grows with the number of interactions rather than the full matrix.",
+   "Stopping on training loss: the objective keeps falling after ranking quality on held-out interactions has peaked, so monitor a ranking metric for early stopping."
+  ],
+  [
+   "Learning to rank",
+   "Training on the order of items rather than on predicted scores, with pointwise, pairwise or listwise losses that reward placing relevant items above irrelevant ones.",
+   "Bayesian personalised ranking samples (user, positive, negative) triples from implicit data; gradient-boosted LambdaMART rankers are the common choice for re-ranking with rich features.",
+   "Uniformly sampled negatives are too easy, so the model learns little; add popularity-aware or hard negatives that resemble what the user might actually choose."
+  ],
+  [
+   "Two-tower retrieval",
+   "Separate encoders map users and items into one vector space so relevance is a dot product, letting millions of precomputed item vectors be searched with approximate nearest-neighbour indexes.",
+   "Train with in-batch or sampled softmax, correct for the sampling distribution, and serve as the first stage of a retrieve-then-rank pipeline that narrows millions of items to hundreds.",
+   "In-batch negatives penalise popular items more often than rare ones; without a log-frequency correction the model under-recommends them."
+  ],
+  [
+   "Sequential recommendation",
+   "Predicting the next interaction from the order of a user's recent actions, using Markov chains, recurrent networks or self-attention over the session rather than an unordered history.",
+   "Session models serve anonymous users and short-term intent; train and test with a time-ordered split that predicts each user's latest interactions from earlier ones.",
+   "Random splits let the model see a user's future while predicting the past, which inflates every metric; always split by time."
+  ],
+  [
+   "Cold start",
+   "Recommending for users or items with little or no interaction history, where collaborative signals are absent and the system must rely on content, context, popularity or exploration.",
+   "Combine content features in a hybrid model, ask a few onboarding questions, and reserve some exposure for new items with bandit exploration so they gather feedback.",
+   "Evaluating only on users and items with long histories hides cold-start failures; report metrics separately by history length."
+  ],
+  [
+   "Ranking evaluation metrics",
+   "Scores for a ranked list against held-out relevant items: precision and recall at k, mean average precision, mean reciprocal rank, and normalised discounted cumulative gain with log-discounted gains.",
+   "NDCG@k = DCG@k / IDCG@k with DCG@k = Σ (2^rel_i − 1) / log2(i + 1) handles graded relevance; report several metrics at the cut-offs the interface actually shows.",
+   "Ranking each relevant item against 100 sampled negatives instead of the full catalogue can change which model wins; rank against all items or state the protocol."
+  ],
+  [
+   "Offline and online evaluation",
+   "Estimating value from logged interactions versus randomised experiments on live traffic, where the logs record only what the previous system chose to show and are biased by it.",
+   "Use offline metrics to shortlist candidates, inverse propensity weighting or interleaving to reduce logging bias, and an A/B test with guardrail metrics to decide.",
+   "Optimising clicks alone rewards clickbait and position effects; pair engagement with long-term retention, diversity and complaint metrics."
+  ],
+  [
+   "Feedback loops and popularity bias",
+   "The cycle in which shown items collect the interactions later used for training, so popular items gain exposure and data while niche items starve and the model's view of preference narrows.",
+   "Track catalogue coverage, novelty and exposure concentration, such as a Gini coefficient, alongside accuracy, and add exploration or calibrated re-ranking to keep the loop healthy.",
+   "Treating the interaction log as an unbiased sample of preferences when it is a record of what earlier models decided to show."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "explicit-and-implicit-feedback",
+   "options": [
+    "Ratings that state preference directly, versus clicks, views and purchases that only imply it: implicit signals are abundant but contain no explicit negatives, so a missing interaction is not a dislike.",
+    "Matching items to a profile built from the attributes of what one user engaged with, such as text, genre, price or learned embeddings, without using any other user's behaviour.",
+    "Predicting interest from the behaviour of similar users, or from a user's history with items that are co-consumed with the target, where similarity comes from interaction patterns rather than content."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes explicit and implicit feedback?"
+  },
+  {
+   "id": "content-based-recommendation",
+   "options": [
+    "Approximating the user-item table by the product of low-rank user and item factor matrices, R ≈ P Qᵀ, fitted only on observed entries with L2 regularisation and usually user and item biases.",
+    "Predicting interest from the behaviour of similar users, or from a user's history with items that are co-consumed with the target, where similarity comes from interaction patterns rather than content.",
+    "Matching items to a profile built from the attributes of what one user engaged with, such as text, genre, price or learned embeddings, without using any other user's behaviour."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes content-based recommendation?"
+  },
+  {
+   "id": "neighbourhood-collaborative-filtering",
+   "options": [
+    "Predicting interest from the behaviour of similar users, or from a user's history with items that are co-consumed with the target, where similarity comes from interaction patterns rather than content.",
+    "Approximating the user-item table by the product of low-rank user and item factor matrices, R ≈ P Qᵀ, fitted only on observed entries with L2 regularisation and usually user and item biases.",
+    "Fixing item factors and solving a ridge regression for each user in closed form, then swapping the roles; every step lowers the regularised squared error and parallelises across users."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes neighbourhood collaborative filtering?"
+  },
+  {
+   "id": "matrix-factorisation",
+   "options": [
+    "Training on the order of items rather than on predicted scores, with pointwise, pairwise or listwise losses that reward placing relevant items above irrelevant ones.",
+    "Approximating the user-item table by the product of low-rank user and item factor matrices, R ≈ P Qᵀ, fitted only on observed entries with L2 regularisation and usually user and item biases.",
+    "Fixing item factors and solving a ridge regression for each user in closed form, then swapping the roles; every step lowers the regularised squared error and parallelises across users."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes matrix factorisation?"
+  },
+  {
+   "id": "alternating-least-squares",
+   "options": [
+    "Separate encoders map users and items into one vector space so relevance is a dot product, letting millions of precomputed item vectors be searched with approximate nearest-neighbour indexes.",
+    "Fixing item factors and solving a ridge regression for each user in closed form, then swapping the roles; every step lowers the regularised squared error and parallelises across users.",
+    "Training on the order of items rather than on predicted scores, with pointwise, pairwise or listwise losses that reward placing relevant items above irrelevant ones."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes alternating least squares?"
+  },
+  {
+   "id": "learning-to-rank",
+   "options": [
+    "Separate encoders map users and items into one vector space so relevance is a dot product, letting millions of precomputed item vectors be searched with approximate nearest-neighbour indexes.",
+    "Training on the order of items rather than on predicted scores, with pointwise, pairwise or listwise losses that reward placing relevant items above irrelevant ones.",
+    "Predicting the next interaction from the order of a user's recent actions, using Markov chains, recurrent networks or self-attention over the session rather than an unordered history."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes learning to rank?"
+  },
+  {
+   "id": "two-tower-retrieval",
+   "options": [
+    "Recommending for users or items with little or no interaction history, where collaborative signals are absent and the system must rely on content, context, popularity or exploration.",
+    "Separate encoders map users and items into one vector space so relevance is a dot product, letting millions of precomputed item vectors be searched with approximate nearest-neighbour indexes.",
+    "Predicting the next interaction from the order of a user's recent actions, using Markov chains, recurrent networks or self-attention over the session rather than an unordered history."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes two-tower retrieval?"
+  },
+  {
+   "id": "sequential-recommendation",
+   "options": [
+    "Predicting the next interaction from the order of a user's recent actions, using Markov chains, recurrent networks or self-attention over the session rather than an unordered history.",
+    "Recommending for users or items with little or no interaction history, where collaborative signals are absent and the system must rely on content, context, popularity or exploration.",
+    "Scores for a ranked list against held-out relevant items: precision and recall at k, mean average precision, mean reciprocal rank, and normalised discounted cumulative gain with log-discounted gains."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes sequential recommendation?"
+  },
+  {
+   "id": "cold-start",
+   "options": [
+    "Scores for a ranked list against held-out relevant items: precision and recall at k, mean average precision, mean reciprocal rank, and normalised discounted cumulative gain with log-discounted gains.",
+    "Recommending for users or items with little or no interaction history, where collaborative signals are absent and the system must rely on content, context, popularity or exploration.",
+    "Estimating value from logged interactions versus randomised experiments on live traffic, where the logs record only what the previous system chose to show and are biased by it."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes cold start?"
+  },
+  {
+   "id": "ranking-evaluation-metrics",
+   "options": [
+    "The cycle in which shown items collect the interactions later used for training, so popular items gain exposure and data while niche items starve and the model's view of preference narrows.",
+    "Estimating value from logged interactions versus randomised experiments on live traffic, where the logs record only what the previous system chose to show and are biased by it.",
+    "Scores for a ranked list against held-out relevant items: precision and recall at k, mean average precision, mean reciprocal rank, and normalised discounted cumulative gain with log-discounted gains."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes ranking evaluation metrics?"
+  },
+  {
+   "id": "offline-and-online-evaluation",
+   "options": [
+    "Ratings that state preference directly, versus clicks, views and purchases that only imply it: implicit signals are abundant but contain no explicit negatives, so a missing interaction is not a dislike.",
+    "The cycle in which shown items collect the interactions later used for training, so popular items gain exposure and data while niche items starve and the model's view of preference narrows.",
+    "Estimating value from logged interactions versus randomised experiments on live traffic, where the logs record only what the previous system chose to show and are biased by it."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes offline and online evaluation?"
+  },
+  {
+   "id": "feedback-loops-and-popularity-bias",
+   "options": [
+    "Ratings that state preference directly, versus clicks, views and purchases that only imply it: implicit signals are abundant but contain no explicit negatives, so a missing interaction is not a dislike.",
+    "Matching items to a profile built from the attributes of what one user engaged with, such as text, genre, price or learned embeddings, without using any other user's behaviour.",
+    "The cycle in which shown items collect the interactions later used for training, so popular items gain exposure and data while niche items starve and the model's view of preference narrows."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes feedback loops and popularity bias?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "explicit-and-implicit-feedback",
+   [
+    "Ratings that state preference directly, versus clicks, views and purchases that only imply it: implicit signals are abundant but contain no explicit negatives, so a missing interaction is not a dislike.",
+    "Matching items to a profile built from the attributes of what one user engaged with, such as text, genre, price or learned embeddings, without using any other user's behaviour.",
+    "Predicting interest from the behaviour of similar users, or from a user's history with items that are co-consumed with the target, where similarity comes from interaction patterns rather than content."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "content-based-recommendation",
+   [
+    "Approximating the user-item table by the product of low-rank user and item factor matrices, R ≈ P Qᵀ, fitted only on observed entries with L2 regularisation and usually user and item biases.",
+    "Predicting interest from the behaviour of similar users, or from a user's history with items that are co-consumed with the target, where similarity comes from interaction patterns rather than content.",
+    "Matching items to a profile built from the attributes of what one user engaged with, such as text, genre, price or learned embeddings, without using any other user's behaviour."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "neighbourhood-collaborative-filtering",
+   [
+    "Predicting interest from the behaviour of similar users, or from a user's history with items that are co-consumed with the target, where similarity comes from interaction patterns rather than content.",
+    "Approximating the user-item table by the product of low-rank user and item factor matrices, R ≈ P Qᵀ, fitted only on observed entries with L2 regularisation and usually user and item biases.",
+    "Fixing item factors and solving a ridge regression for each user in closed form, then swapping the roles; every step lowers the regularised squared error and parallelises across users."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "alternating-least-squares",
+   [
+    "Separate encoders map users and items into one vector space so relevance is a dot product, letting millions of precomputed item vectors be searched with approximate nearest-neighbour indexes.",
+    "Fixing item factors and solving a ridge regression for each user in closed form, then swapping the roles; every step lowers the regularised squared error and parallelises across users.",
+    "Training on the order of items rather than on predicted scores, with pointwise, pairwise or listwise losses that reward placing relevant items above irrelevant ones."
+   ],
+   1
+  ],
+  [
+   "exam-5",
+   "learning-to-rank",
+   [
+    "Separate encoders map users and items into one vector space so relevance is a dot product, letting millions of precomputed item vectors be searched with approximate nearest-neighbour indexes.",
+    "Training on the order of items rather than on predicted scores, with pointwise, pairwise or listwise losses that reward placing relevant items above irrelevant ones.",
+    "Predicting the next interaction from the order of a user's recent actions, using Markov chains, recurrent networks or self-attention over the session rather than an unordered history."
+   ],
+   1
+  ],
+  [
+   "exam-6",
+   "two-tower-retrieval",
+   [
+    "Recommending for users or items with little or no interaction history, where collaborative signals are absent and the system must rely on content, context, popularity or exploration.",
+    "Separate encoders map users and items into one vector space so relevance is a dot product, letting millions of precomputed item vectors be searched with approximate nearest-neighbour indexes.",
+    "Predicting the next interaction from the order of a user's recent actions, using Markov chains, recurrent networks or self-attention over the session rather than an unordered history."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "sequential-recommendation",
+   [
+    "Predicting the next interaction from the order of a user's recent actions, using Markov chains, recurrent networks or self-attention over the session rather than an unordered history.",
+    "Recommending for users or items with little or no interaction history, where collaborative signals are absent and the system must rely on content, context, popularity or exploration.",
+    "Scores for a ranked list against held-out relevant items: precision and recall at k, mean average precision, mean reciprocal rank, and normalised discounted cumulative gain with log-discounted gains."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "ranking-evaluation-metrics",
+   [
+    "The cycle in which shown items collect the interactions later used for training, so popular items gain exposure and data while niche items starve and the model's view of preference narrows.",
+    "Estimating value from logged interactions versus randomised experiments on live traffic, where the logs record only what the previous system chose to show and are biased by it.",
+    "Scores for a ranked list against held-out relevant items: precision and recall at k, mean average precision, mean reciprocal rank, and normalised discounted cumulative gain with log-discounted gains."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "offline-and-online-evaluation",
+   [
+    "Ratings that state preference directly, versus clicks, views and purchases that only imply it: implicit signals are abundant but contain no explicit negatives, so a missing interaction is not a dislike.",
+    "The cycle in which shown items collect the interactions later used for training, so popular items gain exposure and data while niche items starve and the model's view of preference narrows.",
+    "Estimating value from logged interactions versus randomised experiments on live traffic, where the logs record only what the previous system chose to show and are biased by it."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "feedback-loops-and-popularity-bias",
+   [
+    "Ratings that state preference directly, versus clicks, views and purchases that only imply it: implicit signals are abundant but contain no explicit negatives, so a missing interaction is not a dislike.",
+    "Matching items to a profile built from the attributes of what one user engaged with, such as text, genre, price or learned embeddings, without using any other user's behaviour.",
+    "The cycle in which shown items collect the interactions later used for training, so popular items gain exposure and data while niche items starve and the model's view of preference narrows."
+   ],
+   2
+  ]
+ ]
+}

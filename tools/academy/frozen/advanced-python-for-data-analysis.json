@@ -1,0 +1,270 @@
+{
+ "course_id": "advanced-python-for-data-analysis",
+ "number": 13,
+ "topics": [
+  [
+   "Comprehensions and generator expressions",
+   "A comprehension builds a list, set or dictionary from an iterable in a single expression, while a generator expression produces values lazily through the same syntax with parentheses.",
+   "Use a list comprehension to derive a clean column from raw records, and a generator expression when reading a large file line by line so memory stays bounded.",
+   "Reusing an exhausted generator expression after it has been consumed returns nothing, which often appears as mysteriously empty output in a pipeline."
+  ],
+  [
+   "Iterators and the iteration protocol",
+   "An iterator is an object that returns its next item from __next__ and raises StopIteration when exhausted, and every for loop relies on this protocol.",
+   "Streaming database rows or log lines as iterators lets an analysis process inputs larger than memory without materialising a full list.",
+   "Mutating a list while iterating over it shifts later elements and silently skips records, so collect changes and apply them after the loop."
+  ],
+  [
+   "Decorators",
+   "A decorator is a callable that takes a function and returns a wrapper, usually to add logging, timing, caching or retry behaviour without editing the function body.",
+   "A retry decorator around an API client centralises backoff policy, and a timing decorator records how long each data-loading step takes.",
+   "A decorator without functools.wraps loses the original name, docstring and signature, which breaks introspection, documentation and some frameworks."
+  ],
+  [
+   "Context managers",
+   "A context manager defines __enter__ and __exit__ and guarantees that cleanup runs when a with block ends, whether normally or through an exception.",
+   "Use a context manager for database connections, temporary files and timing blocks so resources are released even when a query fails.",
+   "Assuming a context manager suppresses exceptions by default is wrong, because suppression requires __exit__ to return True explicitly."
+  ],
+  [
+   "Type hints for analysis code",
+   "Type hints annotate expected argument and return types for readers and static checkers but are not enforced by the Python interpreter at runtime.",
+   "Annotating the boundary functions of an analysis package catches wrong argument order and Optional handling errors before a notebook run.",
+   "An annotation such as list[int] does not convert values, so data read as strings still behave as strings until explicitly parsed."
+  ],
+  [
+   "Dataclasses for structured records",
+   "The dataclass decorator generates __init__, __repr__ and equality methods from annotated fields, reducing boilerplate for small structured records.",
+   "A frozen dataclass is a clear container for analysis parameters or a validated row record passed between pipeline stages.",
+   "A mutable default such as a list must use field(default_factory=list), because a shared default object would be reused across instances."
+  ],
+  [
+   "Functional helpers",
+   "Functions such as map, filter, functools.partial and itertools.groupby compose transformations without writing explicit loops.",
+   "itertools.groupby efficiently aggregates sorted event logs, and partial fixes configuration arguments so a processing function can be reused.",
+   "itertools.groupby only groups adjacent equal keys, so input must be sorted by the key or one group will appear several times."
+  ],
+  [
+   "Vectorised thinking",
+   "Vectorised thinking replaces row-by-row logic with whole-column operations that pandas or NumPy execute in compiled code.",
+   "Expressing a revenue calculation as column arithmetic rather than DataFrame.apply(axis=1) can turn a minutes-long job into seconds.",
+   "DataFrame.apply with axis=1 still runs a Python function per row, so calling it vectorised hides a slow loop rather than removing it."
+  ],
+  [
+   "Profiling analysis code",
+   "Profiling measures where a program spends time or memory so optimisation targets the actual bottleneck rather than a guessed one.",
+   "cProfile identifies the function consuming most runtime, and line_profiler narrows a slow pandas helper to the exact line.",
+   "Timing a single run without warm-up or repeats captures noise and can rank a fast function above a slower one."
+  ],
+  [
+   "Packaging reusable analysis code",
+   "Packaging turns analysis code into an installable module with declared dependencies, tests and a stable import path.",
+   "A small package with a pyproject.toml lets several notebooks and a scheduled job share the same cleaning logic instead of copying cells.",
+   "Relying on the notebook working directory for imports breaks as soon as the code runs from a scheduler or another machine."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "comprehensions-and-generator-expressions",
+   "options": [
+    "An iterator is an object that returns its next item from __next__ and raises StopIteration when exhausted, and every for loop relies on this protocol.",
+    "A decorator is a callable that takes a function and returns a wrapper, usually to add logging, timing, caching or retry behaviour without editing the function body.",
+    "A comprehension builds a list, set or dictionary from an iterable in a single expression, while a generator expression produces values lazily through the same syntax with parentheses."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes comprehensions and generator expressions?"
+  },
+  {
+   "id": "iterators-and-the-iteration-protocol",
+   "options": [
+    "An iterator is an object that returns its next item from __next__ and raises StopIteration when exhausted, and every for loop relies on this protocol.",
+    "A decorator is a callable that takes a function and returns a wrapper, usually to add logging, timing, caching or retry behaviour without editing the function body.",
+    "A context manager defines __enter__ and __exit__ and guarantees that cleanup runs when a with block ends, whether normally or through an exception."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes iterators and the iteration protocol?"
+  },
+  {
+   "id": "decorators",
+   "options": [
+    "A decorator is a callable that takes a function and returns a wrapper, usually to add logging, timing, caching or retry behaviour without editing the function body.",
+    "Type hints annotate expected argument and return types for readers and static checkers but are not enforced by the Python interpreter at runtime.",
+    "A context manager defines __enter__ and __exit__ and guarantees that cleanup runs when a with block ends, whether normally or through an exception."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes decorators?"
+  },
+  {
+   "id": "context-managers",
+   "options": [
+    "A context manager defines __enter__ and __exit__ and guarantees that cleanup runs when a with block ends, whether normally or through an exception.",
+    "The dataclass decorator generates __init__, __repr__ and equality methods from annotated fields, reducing boilerplate for small structured records.",
+    "Type hints annotate expected argument and return types for readers and static checkers but are not enforced by the Python interpreter at runtime."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes context managers?"
+  },
+  {
+   "id": "type-hints-for-analysis-code",
+   "options": [
+    "Functions such as map, filter, functools.partial and itertools.groupby compose transformations without writing explicit loops.",
+    "The dataclass decorator generates __init__, __repr__ and equality methods from annotated fields, reducing boilerplate for small structured records.",
+    "Type hints annotate expected argument and return types for readers and static checkers but are not enforced by the Python interpreter at runtime."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes type hints for analysis code?"
+  },
+  {
+   "id": "dataclasses-for-structured-records",
+   "options": [
+    "The dataclass decorator generates __init__, __repr__ and equality methods from annotated fields, reducing boilerplate for small structured records.",
+    "Functions such as map, filter, functools.partial and itertools.groupby compose transformations without writing explicit loops.",
+    "Vectorised thinking replaces row-by-row logic with whole-column operations that pandas or NumPy execute in compiled code."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes dataclasses for structured records?"
+  },
+  {
+   "id": "functional-helpers",
+   "options": [
+    "Profiling measures where a program spends time or memory so optimisation targets the actual bottleneck rather than a guessed one.",
+    "Vectorised thinking replaces row-by-row logic with whole-column operations that pandas or NumPy execute in compiled code.",
+    "Functions such as map, filter, functools.partial and itertools.groupby compose transformations without writing explicit loops."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes functional helpers?"
+  },
+  {
+   "id": "vectorised-thinking",
+   "options": [
+    "Packaging turns analysis code into an installable module with declared dependencies, tests and a stable import path.",
+    "Vectorised thinking replaces row-by-row logic with whole-column operations that pandas or NumPy execute in compiled code.",
+    "Profiling measures where a program spends time or memory so optimisation targets the actual bottleneck rather than a guessed one."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes vectorised thinking?"
+  },
+  {
+   "id": "profiling-analysis-code",
+   "options": [
+    "Packaging turns analysis code into an installable module with declared dependencies, tests and a stable import path.",
+    "Profiling measures where a program spends time or memory so optimisation targets the actual bottleneck rather than a guessed one.",
+    "A comprehension builds a list, set or dictionary from an iterable in a single expression, while a generator expression produces values lazily through the same syntax with parentheses."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes profiling analysis code?"
+  },
+  {
+   "id": "packaging-reusable-analysis-code",
+   "options": [
+    "An iterator is an object that returns its next item from __next__ and raises StopIteration when exhausted, and every for loop relies on this protocol.",
+    "A comprehension builds a list, set or dictionary from an iterable in a single expression, while a generator expression produces values lazily through the same syntax with parentheses.",
+    "Packaging turns analysis code into an installable module with declared dependencies, tests and a stable import path."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes packaging reusable analysis code?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "comprehensions-and-generator-expressions",
+   [
+    "An iterator is an object that returns its next item from __next__ and raises StopIteration when exhausted, and every for loop relies on this protocol.",
+    "A decorator is a callable that takes a function and returns a wrapper, usually to add logging, timing, caching or retry behaviour without editing the function body.",
+    "A comprehension builds a list, set or dictionary from an iterable in a single expression, while a generator expression produces values lazily through the same syntax with parentheses."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "iterators-and-the-iteration-protocol",
+   [
+    "An iterator is an object that returns its next item from __next__ and raises StopIteration when exhausted, and every for loop relies on this protocol.",
+    "A decorator is a callable that takes a function and returns a wrapper, usually to add logging, timing, caching or retry behaviour without editing the function body.",
+    "A context manager defines __enter__ and __exit__ and guarantees that cleanup runs when a with block ends, whether normally or through an exception."
+   ],
+   0
+  ],
+  [
+   "exam-3",
+   "decorators",
+   [
+    "A decorator is a callable that takes a function and returns a wrapper, usually to add logging, timing, caching or retry behaviour without editing the function body.",
+    "Type hints annotate expected argument and return types for readers and static checkers but are not enforced by the Python interpreter at runtime.",
+    "A context manager defines __enter__ and __exit__ and guarantees that cleanup runs when a with block ends, whether normally or through an exception."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "context-managers",
+   [
+    "A context manager defines __enter__ and __exit__ and guarantees that cleanup runs when a with block ends, whether normally or through an exception.",
+    "The dataclass decorator generates __init__, __repr__ and equality methods from annotated fields, reducing boilerplate for small structured records.",
+    "Type hints annotate expected argument and return types for readers and static checkers but are not enforced by the Python interpreter at runtime."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "type-hints-for-analysis-code",
+   [
+    "Functions such as map, filter, functools.partial and itertools.groupby compose transformations without writing explicit loops.",
+    "The dataclass decorator generates __init__, __repr__ and equality methods from annotated fields, reducing boilerplate for small structured records.",
+    "Type hints annotate expected argument and return types for readers and static checkers but are not enforced by the Python interpreter at runtime."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "dataclasses-for-structured-records",
+   [
+    "The dataclass decorator generates __init__, __repr__ and equality methods from annotated fields, reducing boilerplate for small structured records.",
+    "Functions such as map, filter, functools.partial and itertools.groupby compose transformations without writing explicit loops.",
+    "Vectorised thinking replaces row-by-row logic with whole-column operations that pandas or NumPy execute in compiled code."
+   ],
+   0
+  ],
+  [
+   "exam-7",
+   "functional-helpers",
+   [
+    "Profiling measures where a program spends time or memory so optimisation targets the actual bottleneck rather than a guessed one.",
+    "Vectorised thinking replaces row-by-row logic with whole-column operations that pandas or NumPy execute in compiled code.",
+    "Functions such as map, filter, functools.partial and itertools.groupby compose transformations without writing explicit loops."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "vectorised-thinking",
+   [
+    "Packaging turns analysis code into an installable module with declared dependencies, tests and a stable import path.",
+    "Vectorised thinking replaces row-by-row logic with whole-column operations that pandas or NumPy execute in compiled code.",
+    "Profiling measures where a program spends time or memory so optimisation targets the actual bottleneck rather than a guessed one."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "profiling-analysis-code",
+   [
+    "Packaging turns analysis code into an installable module with declared dependencies, tests and a stable import path.",
+    "Profiling measures where a program spends time or memory so optimisation targets the actual bottleneck rather than a guessed one.",
+    "A comprehension builds a list, set or dictionary from an iterable in a single expression, while a generator expression produces values lazily through the same syntax with parentheses."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "packaging-reusable-analysis-code",
+   [
+    "An iterator is an object that returns its next item from __next__ and raises StopIteration when exhausted, and every for loop relies on this protocol.",
+    "A comprehension builds a list, set or dictionary from an iterable in a single expression, while a generator expression produces values lazily through the same syntax with parentheses.",
+    "Packaging turns analysis code into an installable module with declared dependencies, tests and a stable import path."
+   ],
+   2
+  ]
+ ]
+}

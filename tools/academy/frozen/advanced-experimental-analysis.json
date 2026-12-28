@@ -1,0 +1,302 @@
+{
+ "course_id": "advanced-experimental-analysis",
+ "number": 36,
+ "topics": [
+  [
+   "A/B testing",
+   "An A/B test randomly assigns units to treatment and control and compares outcomes to estimate a causal effect under the randomisation design.",
+   "It is the standard design for evaluating product, pricing and messaging changes with a measurable primary metric.",
+   "Peeking repeatedly at the results and stopping when the difference becomes significant, which inflates false positives."
+  ],
+  [
+   "Sequential testing",
+   "Sequential testing permits repeated looks at accumulating data while controlling error through group-sequential boundaries or always-valid confidence sequences.",
+   "It is necessary when experiments are monitored continuously or stopped early for harm or success.",
+   "Applying fixed-sample p-values at every interim look and treating the first crossing as valid evidence."
+  ],
+  [
+   "Alpha spending",
+   "Alpha spending allocates the total type-I error across planned interim analyses using a pre-specified spending function of information fraction.",
+   "It gives a principled schedule for interim looks in a trial or a long-running experiment.",
+   "Choosing the spending function or the number of looks after seeing interim results."
+  ],
+  [
+   "Power analysis",
+   "Power is the probability of rejecting the null for an effect of a stated size at a given alpha, sample size and outcome variance.",
+   "It determines the sample size needed to detect the smallest effect worth acting on, not the effect the team hopes for.",
+   "Plugging in an optimistic effect size and then under-powering the experiment without disclosing the assumption."
+  ],
+  [
+   "Heterogeneous effects",
+   "Heterogeneous treatment effects mean the average effect conceals variation across units, which can be estimated with pre-specified subgroup interactions or causal-forest methods.",
+   "It supports decisions about whether to launch for everyone or target a segment.",
+   "Searching many subgroups after the fact and reporting the most favourable one without multiplicity control."
+  ],
+  [
+   "Cluster randomisation",
+   "Cluster randomisation assigns groups rather than individuals, so analysis must occur at the cluster level or use cluster-robust variance to respect within-cluster dependence.",
+   "It is used for classroom, store or region-level interventions and for policies that cannot be randomised per person.",
+   "Analysing cluster-randomised data as if individuals were independent, which makes standard errors far too small."
+  ],
+  [
+   "Interference",
+   "Interference occurs when one unit's treatment changes another unit's outcome, violating the no-interference assumption behind standard randomisation.",
+   "Marketplace, social and vaccination experiments require designs that account for spillovers.",
+   "Randomising individuals within a shared market and interpreting the estimate as if treatment were isolated."
+  ],
+  [
+   "Multiple comparisons",
+   "Multiple comparisons inflate family-wise error, controlled by Bonferroni, Holm or false-discovery-rate procedures depending on the error criterion.",
+   "Experiments with many metrics, variants and segments need a pre-specified correction or a clear separation of primary and exploratory outcomes.",
+   "Declaring a secondary metric significant without correction and presenting it as a confirmed effect."
+  ],
+  [
+   "CUPED and variance reduction",
+   "CUPED uses a pre-experiment covariate correlated with the outcome to remove predictable variance, reducing standard errors under an assumed linear relationship.",
+   "It increases sensitivity for noisy revenue and engagement metrics without increasing sample size.",
+   "Adjusting on a post-treatment covariate, which can remove part of the treatment effect and bias the estimate."
+  ],
+  [
+   "Missing outcomes",
+   "Missing outcomes bias experimental estimates when missingness depends on treatment assignment or on the potential outcomes themselves.",
+   "Attrition in long experiments requires reporting missingness by arm and sensitivity analysis under plausible mechanisms.",
+   "Dropping units with missing outcomes and comparing the remaining groups as if they were still randomised."
+  ],
+  [
+   "Bayesian experiments",
+   "A Bayesian experiment reports posterior distributions over effects under explicit priors and a stated loss or decision rule.",
+   "It supports decisions where expected loss and the probability of harm matter more than a p-value.",
+   "Quoting the posterior probability of superiority as if it were a p-value or using a flat prior that implies implausible effect sizes."
+  ],
+  [
+   "Decision rules",
+   "A decision rule maps experimental evidence and costs to a launch decision and is specified before the data are observed.",
+   "Launching only when the estimated effect exceeds a threshold and the probability of material loss is acceptable makes the trade-off explicit.",
+   "Changing the threshold, the metric or the stopping rule after seeing the result."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "a-b-testing",
+   "options": [
+    "Sequential testing permits repeated looks at accumulating data while controlling error through group-sequential boundaries or always-valid confidence sequences.",
+    "Alpha spending allocates the total type-I error across planned interim analyses using a pre-specified spending function of information fraction.",
+    "An A/B test randomly assigns units to treatment and control and compares outcomes to estimate a causal effect under the randomisation design."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes A/B testing?"
+  },
+  {
+   "id": "sequential-testing",
+   "options": [
+    "Power is the probability of rejecting the null for an effect of a stated size at a given alpha, sample size and outcome variance.",
+    "Alpha spending allocates the total type-I error across planned interim analyses using a pre-specified spending function of information fraction.",
+    "Sequential testing permits repeated looks at accumulating data while controlling error through group-sequential boundaries or always-valid confidence sequences."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes sequential testing?"
+  },
+  {
+   "id": "alpha-spending",
+   "options": [
+    "Heterogeneous treatment effects mean the average effect conceals variation across units, which can be estimated with pre-specified subgroup interactions or causal-forest methods.",
+    "Power is the probability of rejecting the null for an effect of a stated size at a given alpha, sample size and outcome variance.",
+    "Alpha spending allocates the total type-I error across planned interim analyses using a pre-specified spending function of information fraction."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes alpha spending?"
+  },
+  {
+   "id": "power-analysis",
+   "options": [
+    "Heterogeneous treatment effects mean the average effect conceals variation across units, which can be estimated with pre-specified subgroup interactions or causal-forest methods.",
+    "Power is the probability of rejecting the null for an effect of a stated size at a given alpha, sample size and outcome variance.",
+    "Cluster randomisation assigns groups rather than individuals, so analysis must occur at the cluster level or use cluster-robust variance to respect within-cluster dependence."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes power analysis?"
+  },
+  {
+   "id": "heterogeneous-effects",
+   "options": [
+    "Interference occurs when one unit's treatment changes another unit's outcome, violating the no-interference assumption behind standard randomisation.",
+    "Cluster randomisation assigns groups rather than individuals, so analysis must occur at the cluster level or use cluster-robust variance to respect within-cluster dependence.",
+    "Heterogeneous treatment effects mean the average effect conceals variation across units, which can be estimated with pre-specified subgroup interactions or causal-forest methods."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes heterogeneous effects?"
+  },
+  {
+   "id": "cluster-randomisation",
+   "options": [
+    "Interference occurs when one unit's treatment changes another unit's outcome, violating the no-interference assumption behind standard randomisation.",
+    "Multiple comparisons inflate family-wise error, controlled by Bonferroni, Holm or false-discovery-rate procedures depending on the error criterion.",
+    "Cluster randomisation assigns groups rather than individuals, so analysis must occur at the cluster level or use cluster-robust variance to respect within-cluster dependence."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes cluster randomisation?"
+  },
+  {
+   "id": "interference",
+   "options": [
+    "Interference occurs when one unit's treatment changes another unit's outcome, violating the no-interference assumption behind standard randomisation.",
+    "Multiple comparisons inflate family-wise error, controlled by Bonferroni, Holm or false-discovery-rate procedures depending on the error criterion.",
+    "CUPED uses a pre-experiment covariate correlated with the outcome to remove predictable variance, reducing standard errors under an assumed linear relationship."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes interference?"
+  },
+  {
+   "id": "multiple-comparisons",
+   "options": [
+    "Missing outcomes bias experimental estimates when missingness depends on treatment assignment or on the potential outcomes themselves.",
+    "CUPED uses a pre-experiment covariate correlated with the outcome to remove predictable variance, reducing standard errors under an assumed linear relationship.",
+    "Multiple comparisons inflate family-wise error, controlled by Bonferroni, Holm or false-discovery-rate procedures depending on the error criterion."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes multiple comparisons?"
+  },
+  {
+   "id": "cuped-and-variance-reduction",
+   "options": [
+    "A Bayesian experiment reports posterior distributions over effects under explicit priors and a stated loss or decision rule.",
+    "Missing outcomes bias experimental estimates when missingness depends on treatment assignment or on the potential outcomes themselves.",
+    "CUPED uses a pre-experiment covariate correlated with the outcome to remove predictable variance, reducing standard errors under an assumed linear relationship."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes CUPED and variance reduction?"
+  },
+  {
+   "id": "missing-outcomes",
+   "options": [
+    "A Bayesian experiment reports posterior distributions over effects under explicit priors and a stated loss or decision rule.",
+    "A decision rule maps experimental evidence and costs to a launch decision and is specified before the data are observed.",
+    "Missing outcomes bias experimental estimates when missingness depends on treatment assignment or on the potential outcomes themselves."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes missing outcomes?"
+  },
+  {
+   "id": "bayesian-experiments",
+   "options": [
+    "A Bayesian experiment reports posterior distributions over effects under explicit priors and a stated loss or decision rule.",
+    "An A/B test randomly assigns units to treatment and control and compares outcomes to estimate a causal effect under the randomisation design.",
+    "A decision rule maps experimental evidence and costs to a launch decision and is specified before the data are observed."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes Bayesian experiments?"
+  },
+  {
+   "id": "decision-rules",
+   "options": [
+    "Sequential testing permits repeated looks at accumulating data while controlling error through group-sequential boundaries or always-valid confidence sequences.",
+    "An A/B test randomly assigns units to treatment and control and compares outcomes to estimate a causal effect under the randomisation design.",
+    "A decision rule maps experimental evidence and costs to a launch decision and is specified before the data are observed."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes decision rules?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "a-b-testing",
+   [
+    "Sequential testing permits repeated looks at accumulating data while controlling error through group-sequential boundaries or always-valid confidence sequences.",
+    "Alpha spending allocates the total type-I error across planned interim analyses using a pre-specified spending function of information fraction.",
+    "An A/B test randomly assigns units to treatment and control and compares outcomes to estimate a causal effect under the randomisation design."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "sequential-testing",
+   [
+    "Power is the probability of rejecting the null for an effect of a stated size at a given alpha, sample size and outcome variance.",
+    "Alpha spending allocates the total type-I error across planned interim analyses using a pre-specified spending function of information fraction.",
+    "Sequential testing permits repeated looks at accumulating data while controlling error through group-sequential boundaries or always-valid confidence sequences."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "alpha-spending",
+   [
+    "Heterogeneous treatment effects mean the average effect conceals variation across units, which can be estimated with pre-specified subgroup interactions or causal-forest methods.",
+    "Power is the probability of rejecting the null for an effect of a stated size at a given alpha, sample size and outcome variance.",
+    "Alpha spending allocates the total type-I error across planned interim analyses using a pre-specified spending function of information fraction."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "heterogeneous-effects",
+   [
+    "Interference occurs when one unit's treatment changes another unit's outcome, violating the no-interference assumption behind standard randomisation.",
+    "Cluster randomisation assigns groups rather than individuals, so analysis must occur at the cluster level or use cluster-robust variance to respect within-cluster dependence.",
+    "Heterogeneous treatment effects mean the average effect conceals variation across units, which can be estimated with pre-specified subgroup interactions or causal-forest methods."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "cluster-randomisation",
+   [
+    "Interference occurs when one unit's treatment changes another unit's outcome, violating the no-interference assumption behind standard randomisation.",
+    "Multiple comparisons inflate family-wise error, controlled by Bonferroni, Holm or false-discovery-rate procedures depending on the error criterion.",
+    "Cluster randomisation assigns groups rather than individuals, so analysis must occur at the cluster level or use cluster-robust variance to respect within-cluster dependence."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "interference",
+   [
+    "Interference occurs when one unit's treatment changes another unit's outcome, violating the no-interference assumption behind standard randomisation.",
+    "Multiple comparisons inflate family-wise error, controlled by Bonferroni, Holm or false-discovery-rate procedures depending on the error criterion.",
+    "CUPED uses a pre-experiment covariate correlated with the outcome to remove predictable variance, reducing standard errors under an assumed linear relationship."
+   ],
+   0
+  ],
+  [
+   "exam-7",
+   "multiple-comparisons",
+   [
+    "Missing outcomes bias experimental estimates when missingness depends on treatment assignment or on the potential outcomes themselves.",
+    "CUPED uses a pre-experiment covariate correlated with the outcome to remove predictable variance, reducing standard errors under an assumed linear relationship.",
+    "Multiple comparisons inflate family-wise error, controlled by Bonferroni, Holm or false-discovery-rate procedures depending on the error criterion."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "missing-outcomes",
+   [
+    "A Bayesian experiment reports posterior distributions over effects under explicit priors and a stated loss or decision rule.",
+    "A decision rule maps experimental evidence and costs to a launch decision and is specified before the data are observed.",
+    "Missing outcomes bias experimental estimates when missingness depends on treatment assignment or on the potential outcomes themselves."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "bayesian-experiments",
+   [
+    "A Bayesian experiment reports posterior distributions over effects under explicit priors and a stated loss or decision rule.",
+    "An A/B test randomly assigns units to treatment and control and compares outcomes to estimate a causal effect under the randomisation design.",
+    "A decision rule maps experimental evidence and costs to a launch decision and is specified before the data are observed."
+   ],
+   0
+  ],
+  [
+   "exam-10",
+   "decision-rules",
+   [
+    "Sequential testing permits repeated looks at accumulating data while controlling error through group-sequential boundaries or always-valid confidence sequences.",
+    "An A/B test randomly assigns units to treatment and control and compares outcomes to estimate a causal effect under the randomisation design.",
+    "A decision rule maps experimental evidence and costs to a launch decision and is specified before the data are observed."
+   ],
+   2
+  ]
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "course_id": "advanced-statistical-modeling",
+ "number": 25,
+ "topics": [
+  [
+   "Generalized linear models",
+   "A generalized linear model specifies an exponential-family response distribution, a linear predictor, and a link function that maps the conditional mean to that predictor.",
+   "It lets counts, proportions and skewed positive outcomes be modelled with the same fitting machinery as linear regression.",
+   "Fitting a Gaussian model to bounded or count data and then interpreting predictions that fall outside the possible range."
+  ],
+  [
+   "Exponential families",
+   "An exponential family writes the density as exp((yθ − b(θ))/φ + c(y, φ)), so the mean and variance follow from derivatives of b and the canonical link falls out of θ.",
+   "Recognising the family tells you which link is canonical, which variance function is implied, and whether quasi-likelihood is the only available route.",
+   "Assuming every response distribution belongs to an exponential family and that a quasi-likelihood model supplies a genuine likelihood for model comparison."
+  ],
+  [
+   "Link functions",
+   "A link function maps the conditional mean to the linear predictor and must be monotone and differentiable on the mean's range, with the canonical link inherited from the exponential family.",
+   "Logit, log and identity links make coefficients interpretable as odds ratios, rate ratios and additive differences respectively.",
+   "Back-transforming a coefficient from a log link as an additive effect instead of a multiplicative ratio."
+  ],
+  [
+   "Logistic regression",
+   "Logistic regression models the log odds of a binary outcome as a linear function of covariates, so exp(β) is an odds ratio conditional on the other covariates and the sampling design.",
+   "It is used for case-control designs, risk scoring and any binary decision where calibrated probabilities matter.",
+   "Interpreting an odds ratio as a risk ratio when the outcome is common and the two diverge substantially."
+  ],
+  [
+   "Count models",
+   "Poisson regression assumes the conditional variance equals the conditional mean, while negative binomial regression adds a dispersion parameter for counts that are more variable.",
+   "Event counts per unit of exposure are modelled with an offset so that rates rather than raw counts are compared.",
+   "Omitting the exposure offset and thereby comparing counts from units observed for very different lengths of time."
+  ],
+  [
+   "Model assumptions",
+   "GLM inference assumes independent observations, a correctly specified mean-variance relationship, and a linear predictor on the link scale, plus the absence of influential outliers.",
+   "Checking these assumptions before quoting standard errors prevents a confident but invalid inference.",
+   "Checking only the normality of residuals when the real failure is a misspecified variance function or omitted curvature."
+  ],
+  [
+   "GLM diagnostics",
+   "GLM diagnostics combine Pearson and deviance residuals, leverage and influence measures, and simulation-based calibration to detect lack of fit and influential observations.",
+   "Binned residual plots are the standard check for binary and count models, where raw residuals are discrete and hard to read.",
+   "Reading raw residuals from a binary model as if they followed a continuous Gaussian pattern."
+  ],
+  [
+   "Overdispersion",
+   "Overdispersion is variance greater than the Poisson or binomial assumption implies, which leaves point estimates roughly consistent but makes standard errors too small.",
+   "Quasi-Poisson, negative binomial or observation-level random effects restore valid inference when counts vary more than expected.",
+   "Using a dispersion correction to paper over dependent observations that actually require a clustered or multilevel model."
+  ],
+  [
+   "Interaction terms",
+   "An interaction means the effect of one predictor on the link scale depends on the level of another predictor, represented by a product term and interpreted relative to the coding of both variables.",
+   "Interaction terms test whether a treatment effect differs by subgroup while keeping the main effects in the model.",
+   "Reading a main-effect coefficient as an average effect when an interaction is present and the variables are not centred."
+  ],
+  [
+   "Model comparison",
+   "Nested GLMs can be compared with likelihood-ratio tests, while non-nested or predictive comparisons use AIC, BIC, or out-of-sample deviance with a criterion stated in advance.",
+   "Comparing covariance structures, link functions or count models requires the same response, the same observations and a declared criterion.",
+   "Comparing AIC values across models fitted to different response transformations or different subsets of the data."
+  ],
+  [
+   "Regularisation",
+   "Penalised likelihood adds a penalty to the log-likelihood, shrinking coefficients to trade a little bias for a larger reduction in variance.",
+   "Ridge and lasso are used when predictors are many and correlated, with penalty strength chosen by cross-validation inside the training data.",
+   "Choosing the penalty and reporting performance on the same held-out data, or penalising the intercept by default."
+  ],
+  [
+   "Reporting a model honestly",
+   "Honest model reporting states the estimand, the model and link, the fitting procedure, the assumptions checked, and the uncertainty, including analyses tried and discarded.",
+   "A methods paragraph written this way lets a reader reproduce the analysis and judge which conclusions the design supports.",
+   "Presenting only the final model after stepwise selection without disclosing the selection or accounting for it in inference."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "generalized-linear-models",
+   "options": [
+    "An exponential family writes the density as exp((yθ − b(θ))/φ + c(y, φ)), so the mean and variance follow from derivatives of b and the canonical link falls out of θ.",
+    "A link function maps the conditional mean to the linear predictor and must be monotone and differentiable on the mean's range, with the canonical link inherited from the exponential family.",
+    "A generalized linear model specifies an exponential-family response distribution, a linear predictor, and a link function that maps the conditional mean to that predictor."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes generalized linear models?"
+  },
+  {
+   "id": "exponential-families",
+   "options": [
+    "A link function maps the conditional mean to the linear predictor and must be monotone and differentiable on the mean's range, with the canonical link inherited from the exponential family.",
+    "An exponential family writes the density as exp((yθ − b(θ))/φ + c(y, φ)), so the mean and variance follow from derivatives of b and the canonical link falls out of θ.",
+    "Logistic regression models the log odds of a binary outcome as a linear function of covariates, so exp(β) is an odds ratio conditional on the other covariates and the sampling design."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes exponential families?"
+  },
+  {
+   "id": "link-functions",
+   "options": [
+    "Poisson regression assumes the conditional variance equals the conditional mean, while negative binomial regression adds a dispersion parameter for counts that are more variable.",
+    "Logistic regression models the log odds of a binary outcome as a linear function of covariates, so exp(β) is an odds ratio conditional on the other covariates and the sampling design.",
+    "A link function maps the conditional mean to the linear predictor and must be monotone and differentiable on the mean's range, with the canonical link inherited from the exponential family."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes link functions?"
+  },
+  {
+   "id": "logistic-regression",
+   "options": [
+    "Poisson regression assumes the conditional variance equals the conditional mean, while negative binomial regression adds a dispersion parameter for counts that are more variable.",
+    "GLM inference assumes independent observations, a correctly specified mean-variance relationship, and a linear predictor on the link scale, plus the absence of influential outliers.",
+    "Logistic regression models the log odds of a binary outcome as a linear function of covariates, so exp(β) is an odds ratio conditional on the other covariates and the sampling design."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes logistic regression?"
+  },
+  {
+   "id": "count-models",
+   "options": [
+    "GLM diagnostics combine Pearson and deviance residuals, leverage and influence measures, and simulation-based calibration to detect lack of fit and influential observations.",
+    "Poisson regression assumes the conditional variance equals the conditional mean, while negative binomial regression adds a dispersion parameter for counts that are more variable.",
+    "GLM inference assumes independent observations, a correctly specified mean-variance relationship, and a linear predictor on the link scale, plus the absence of influential outliers."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes count models?"
+  },
+  {
+   "id": "model-assumptions",
+   "options": [
+    "Overdispersion is variance greater than the Poisson or binomial assumption implies, which leaves point estimates roughly consistent but makes standard errors too small.",
+    "GLM inference assumes independent observations, a correctly specified mean-variance relationship, and a linear predictor on the link scale, plus the absence of influential outliers.",
+    "GLM diagnostics combine Pearson and deviance residuals, leverage and influence measures, and simulation-based calibration to detect lack of fit and influential observations."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes model assumptions?"
+  },
+  {
+   "id": "glm-diagnostics",
+   "options": [
+    "Overdispersion is variance greater than the Poisson or binomial assumption implies, which leaves point estimates roughly consistent but makes standard errors too small.",
+    "GLM diagnostics combine Pearson and deviance residuals, leverage and influence measures, and simulation-based calibration to detect lack of fit and influential observations.",
+    "An interaction means the effect of one predictor on the link scale depends on the level of another predictor, represented by a product term and interpreted relative to the coding of both variables."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes GLM diagnostics?"
+  },
+  {
+   "id": "overdispersion",
+   "options": [
+    "An interaction means the effect of one predictor on the link scale depends on the level of another predictor, represented by a product term and interpreted relative to the coding of both variables.",
+    "Nested GLMs can be compared with likelihood-ratio tests, while non-nested or predictive comparisons use AIC, BIC, or out-of-sample deviance with a criterion stated in advance.",
+    "Overdispersion is variance greater than the Poisson or binomial assumption implies, which leaves point estimates roughly consistent but makes standard errors too small."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes overdispersion?"
+  },
+  {
+   "id": "interaction-terms",
+   "options": [
+    "An interaction means the effect of one predictor on the link scale depends on the level of another predictor, represented by a product term and interpreted relative to the coding of both variables.",
+    "Nested GLMs can be compared with likelihood-ratio tests, while non-nested or predictive comparisons use AIC, BIC, or out-of-sample deviance with a criterion stated in advance.",
+    "Penalised likelihood adds a penalty to the log-likelihood, shrinking coefficients to trade a little bias for a larger reduction in variance."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes interaction terms?"
+  },
+  {
+   "id": "model-comparison",
+   "options": [
+    "Honest model reporting states the estimand, the model and link, the fitting procedure, the assumptions checked, and the uncertainty, including analyses tried and discarded.",
+    "Penalised likelihood adds a penalty to the log-likelihood, shrinking coefficients to trade a little bias for a larger reduction in variance.",
+    "Nested GLMs can be compared with likelihood-ratio tests, while non-nested or predictive comparisons use AIC, BIC, or out-of-sample deviance with a criterion stated in advance."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes model comparison?"
+  },
+  {
+   "id": "regularisation",
+   "options": [
+    "A generalized linear model specifies an exponential-family response distribution, a linear predictor, and a link function that maps the conditional mean to that predictor.",
+    "Honest model reporting states the estimand, the model and link, the fitting procedure, the assumptions checked, and the uncertainty, including analyses tried and discarded.",
+    "Penalised likelihood adds a penalty to the log-likelihood, shrinking coefficients to trade a little bias for a larger reduction in variance."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes regularisation?"
+  },
+  {
+   "id": "reporting-a-model-honestly",
+   "options": [
+    "An exponential family writes the density as exp((yθ − b(θ))/φ + c(y, φ)), so the mean and variance follow from derivatives of b and the canonical link falls out of θ.",
+    "Honest model reporting states the estimand, the model and link, the fitting procedure, the assumptions checked, and the uncertainty, including analyses tried and discarded.",
+    "A generalized linear model specifies an exponential-family response distribution, a linear predictor, and a link function that maps the conditional mean to that predictor."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes reporting a model honestly?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "generalized-linear-models",
+   [
+    "An exponential family writes the density as exp((yθ − b(θ))/φ + c(y, φ)), so the mean and variance follow from derivatives of b and the canonical link falls out of θ.",
+    "A link function maps the conditional mean to the linear predictor and must be monotone and differentiable on the mean's range, with the canonical link inherited from the exponential family.",
+    "A generalized linear model specifies an exponential-family response distribution, a linear predictor, and a link function that maps the conditional mean to that predictor."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "exponential-families",
+   [
+    "A link function maps the conditional mean to the linear predictor and must be monotone and differentiable on the mean's range, with the canonical link inherited from the exponential family.",
+    "An exponential family writes the density as exp((yθ − b(θ))/φ + c(y, φ)), so the mean and variance follow from derivatives of b and the canonical link falls out of θ.",
+    "Logistic regression models the log odds of a binary outcome as a linear function of covariates, so exp(β) is an odds ratio conditional on the other covariates and the sampling design."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "link-functions",
+   [
+    "Poisson regression assumes the conditional variance equals the conditional mean, while negative binomial regression adds a dispersion parameter for counts that are more variable.",
+    "Logistic regression models the log odds of a binary outcome as a linear function of covariates, so exp(β) is an odds ratio conditional on the other covariates and the sampling design.",
+    "A link function maps the conditional mean to the linear predictor and must be monotone and differentiable on the mean's range, with the canonical link inherited from the exponential family."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "count-models",
+   [
+    "GLM diagnostics combine Pearson and deviance residuals, leverage and influence measures, and simulation-based calibration to detect lack of fit and influential observations.",
+    "Poisson regression assumes the conditional variance equals the conditional mean, while negative binomial regression adds a dispersion parameter for counts that are more variable.",
+    "GLM inference assumes independent observations, a correctly specified mean-variance relationship, and a linear predictor on the link scale, plus the absence of influential outliers."
+   ],
+   1
+  ],
+  [
+   "exam-5",
+   "model-assumptions",
+   [
+    "Overdispersion is variance greater than the Poisson or binomial assumption implies, which leaves point estimates roughly consistent but makes standard errors too small.",
+    "GLM inference assumes independent observations, a correctly specified mean-variance relationship, and a linear predictor on the link scale, plus the absence of influential outliers.",
+    "GLM diagnostics combine Pearson and deviance residuals, leverage and influence measures, and simulation-based calibration to detect lack of fit and influential observations."
+   ],
+   1
+  ],
+  [
+   "exam-6",
+   "glm-diagnostics",
+   [
+    "Overdispersion is variance greater than the Poisson or binomial assumption implies, which leaves point estimates roughly consistent but makes standard errors too small.",
+    "GLM diagnostics combine Pearson and deviance residuals, leverage and influence measures, and simulation-based calibration to detect lack of fit and influential observations.",
+    "An interaction means the effect of one predictor on the link scale depends on the level of another predictor, represented by a product term and interpreted relative to the coding of both variables."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "overdispersion",
+   [
+    "An interaction means the effect of one predictor on the link scale depends on the level of another predictor, represented by a product term and interpreted relative to the coding of both variables.",
+    "Nested GLMs can be compared with likelihood-ratio tests, while non-nested or predictive comparisons use AIC, BIC, or out-of-sample deviance with a criterion stated in advance.",
+    "Overdispersion is variance greater than the Poisson or binomial assumption implies, which leaves point estimates roughly consistent but makes standard errors too small."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "model-comparison",
+   [
+    "Honest model reporting states the estimand, the model and link, the fitting procedure, the assumptions checked, and the uncertainty, including analyses tried and discarded.",
+    "Penalised likelihood adds a penalty to the log-likelihood, shrinking coefficients to trade a little bias for a larger reduction in variance.",
+    "Nested GLMs can be compared with likelihood-ratio tests, while non-nested or predictive comparisons use AIC, BIC, or out-of-sample deviance with a criterion stated in advance."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "regularisation",
+   [
+    "A generalized linear model specifies an exponential-family response distribution, a linear predictor, and a link function that maps the conditional mean to that predictor.",
+    "Honest model reporting states the estimand, the model and link, the fitting procedure, the assumptions checked, and the uncertainty, including analyses tried and discarded.",
+    "Penalised likelihood adds a penalty to the log-likelihood, shrinking coefficients to trade a little bias for a larger reduction in variance."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "reporting-a-model-honestly",
+   [
+    "An exponential family writes the density as exp((yθ − b(θ))/φ + c(y, φ)), so the mean and variance follow from derivatives of b and the canonical link falls out of θ.",
+    "Honest model reporting states the estimand, the model and link, the fitting procedure, the assumptions checked, and the uncertainty, including analyses tried and discarded.",
+    "A generalized linear model specifies an exponential-family response distribution, a linear predictor, and a link function that maps the conditional mean to that predictor."
+   ],
+   1
+  ]
+ ]
+}

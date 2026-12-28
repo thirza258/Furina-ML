@@ -1,0 +1,270 @@
+{
+ "course_id": "introduction-to-eda",
+ "number": 12,
+ "topics": [
+  [
+   "The EDA mindset",
+   "Exploratory data analysis is an open-ended, iterative search for structure, anomalies and surprises that precedes and informs formal modelling.",
+   "Exploring before choosing a model exposes coding errors, impossible values and subgroups that change the question.",
+   "Running a formal test on every variable without a question inflates false positives and calls noise a finding."
+  ],
+  [
+   "Univariate summaries",
+   "Univariate summaries describe one variable at a time through counts, centre, spread, extremes and missingness.",
+   "A five-number summary plus a missing-value count gives a fast, robust profile of each numeric column.",
+   "Reporting the mean and standard deviation for a heavily skewed variable describes a centre and spread that few observations occupy."
+  ],
+  [
+   "Distribution shapes",
+   "Distribution shape describes symmetry, modality, tail weight and the presence of gaps or spikes.",
+   "A bimodal distribution often signals two mixed populations that should be analysed separately.",
+   "Assuming every smooth unimodal histogram is normal ignores that binning and small samples can manufacture smoothness."
+  ],
+  [
+   "Bivariate relationships",
+   "Bivariate analysis examines how two variables co-vary, using cross-tabulations for categories and scatter plots for numeric pairs.",
+   "A cross-tabulation with row percentages shows whether an outcome rate differs across groups more clearly than raw counts.",
+   "Reading a strong scatter-plot pattern as causal ignores confounders and the possibility of reverse causation."
+  ],
+  [
+   "Correlation and its limits",
+   "Correlation measures the strength and direction of a linear association on a scale from minus one to one.",
+   "Checking a scatter plot before quoting a correlation distinguishes a genuine linear trend from a curve or an outlier-driven value.",
+   "A correlation near zero can hide a strong non-linear relationship such as a U-shape."
+  ],
+  [
+   "Grouped comparisons",
+   "Grouped comparisons contrast a summary of one variable across levels of another, revealing differences that pooled summaries obscure.",
+   "Comparing delivery times by warehouse and shift separates a process effect from an overall average.",
+   "Comparing group means without group sizes or spread treats a tiny group's average as equally reliable."
+  ],
+  [
+   "Missingness patterns",
+   "Missingness patterns describe which variables are missing together and whether missingness relates to observed values.",
+   "A missingness heat map or co-occurrence table can reveal that several columns are absent for the same source system.",
+   "Imputing before examining patterns can erase the evidence that a subgroup's data were never collected."
+  ],
+  [
+   "Outlier investigation",
+   "Outlier investigation asks what an extreme observation is: a recording error, a member of another population or a real rare event.",
+   "Tracing an extreme value to its source record and related columns usually resolves the question faster than a statistical rule.",
+   "Winsorising or deleting extremes before understanding them can remove the very signal the analysis was meant to find."
+  ],
+  [
+   "Assembling an EDA report",
+   "An EDA report organises findings into data-quality notes, univariate profiles, relationship evidence and open questions.",
+   "A short report with reproducible figures gives collaborators a shared picture and a list of decisions to make.",
+   "Presenting every chart produced during exploration buries the few findings that actually matter."
+  ],
+  [
+   "From exploration to a testable question",
+   "A testable question states a population, an outcome, a comparison and a direction that a planned analysis can evaluate.",
+   "Turning 'sales differ by region' into 'is average order value higher in region A than region B this quarter?' defines both the data and the estimate.",
+   "Choosing the hypothesis after seeing the pattern and then testing it on the same data produces an overconfident result."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "the-eda-mindset",
+   "options": [
+    "Distribution shape describes symmetry, modality, tail weight and the presence of gaps or spikes.",
+    "Univariate summaries describe one variable at a time through counts, centre, spread, extremes and missingness.",
+    "Exploratory data analysis is an open-ended, iterative search for structure, anomalies and surprises that precedes and informs formal modelling."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes the EDA mindset?"
+  },
+  {
+   "id": "univariate-summaries",
+   "options": [
+    "Distribution shape describes symmetry, modality, tail weight and the presence of gaps or spikes.",
+    "Univariate summaries describe one variable at a time through counts, centre, spread, extremes and missingness.",
+    "Bivariate analysis examines how two variables co-vary, using cross-tabulations for categories and scatter plots for numeric pairs."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes univariate summaries?"
+  },
+  {
+   "id": "distribution-shapes",
+   "options": [
+    "Distribution shape describes symmetry, modality, tail weight and the presence of gaps or spikes.",
+    "Bivariate analysis examines how two variables co-vary, using cross-tabulations for categories and scatter plots for numeric pairs.",
+    "Correlation measures the strength and direction of a linear association on a scale from minus one to one."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes distribution shapes?"
+  },
+  {
+   "id": "bivariate-relationships",
+   "options": [
+    "Bivariate analysis examines how two variables co-vary, using cross-tabulations for categories and scatter plots for numeric pairs.",
+    "Correlation measures the strength and direction of a linear association on a scale from minus one to one.",
+    "Grouped comparisons contrast a summary of one variable across levels of another, revealing differences that pooled summaries obscure."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes bivariate relationships?"
+  },
+  {
+   "id": "correlation-and-its-limits",
+   "options": [
+    "Grouped comparisons contrast a summary of one variable across levels of another, revealing differences that pooled summaries obscure.",
+    "Missingness patterns describe which variables are missing together and whether missingness relates to observed values.",
+    "Correlation measures the strength and direction of a linear association on a scale from minus one to one."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes correlation and its limits?"
+  },
+  {
+   "id": "grouped-comparisons",
+   "options": [
+    "Outlier investigation asks what an extreme observation is: a recording error, a member of another population or a real rare event.",
+    "Grouped comparisons contrast a summary of one variable across levels of another, revealing differences that pooled summaries obscure.",
+    "Missingness patterns describe which variables are missing together and whether missingness relates to observed values."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes grouped comparisons?"
+  },
+  {
+   "id": "missingness-patterns",
+   "options": [
+    "Missingness patterns describe which variables are missing together and whether missingness relates to observed values.",
+    "An EDA report organises findings into data-quality notes, univariate profiles, relationship evidence and open questions.",
+    "Outlier investigation asks what an extreme observation is: a recording error, a member of another population or a real rare event."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes missingness patterns?"
+  },
+  {
+   "id": "outlier-investigation",
+   "options": [
+    "A testable question states a population, an outcome, a comparison and a direction that a planned analysis can evaluate.",
+    "An EDA report organises findings into data-quality notes, univariate profiles, relationship evidence and open questions.",
+    "Outlier investigation asks what an extreme observation is: a recording error, a member of another population or a real rare event."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes outlier investigation?"
+  },
+  {
+   "id": "assembling-an-eda-report",
+   "options": [
+    "Exploratory data analysis is an open-ended, iterative search for structure, anomalies and surprises that precedes and informs formal modelling.",
+    "A testable question states a population, an outcome, a comparison and a direction that a planned analysis can evaluate.",
+    "An EDA report organises findings into data-quality notes, univariate profiles, relationship evidence and open questions."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes assembling an EDA report?"
+  },
+  {
+   "id": "from-exploration-to-a-testable-question",
+   "options": [
+    "A testable question states a population, an outcome, a comparison and a direction that a planned analysis can evaluate.",
+    "Univariate summaries describe one variable at a time through counts, centre, spread, extremes and missingness.",
+    "Exploratory data analysis is an open-ended, iterative search for structure, anomalies and surprises that precedes and informs formal modelling."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes from exploration to a testable question?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "the-eda-mindset",
+   [
+    "Distribution shape describes symmetry, modality, tail weight and the presence of gaps or spikes.",
+    "Univariate summaries describe one variable at a time through counts, centre, spread, extremes and missingness.",
+    "Exploratory data analysis is an open-ended, iterative search for structure, anomalies and surprises that precedes and informs formal modelling."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "univariate-summaries",
+   [
+    "Distribution shape describes symmetry, modality, tail weight and the presence of gaps or spikes.",
+    "Univariate summaries describe one variable at a time through counts, centre, spread, extremes and missingness.",
+    "Bivariate analysis examines how two variables co-vary, using cross-tabulations for categories and scatter plots for numeric pairs."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "distribution-shapes",
+   [
+    "Distribution shape describes symmetry, modality, tail weight and the presence of gaps or spikes.",
+    "Bivariate analysis examines how two variables co-vary, using cross-tabulations for categories and scatter plots for numeric pairs.",
+    "Correlation measures the strength and direction of a linear association on a scale from minus one to one."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "bivariate-relationships",
+   [
+    "Bivariate analysis examines how two variables co-vary, using cross-tabulations for categories and scatter plots for numeric pairs.",
+    "Correlation measures the strength and direction of a linear association on a scale from minus one to one.",
+    "Grouped comparisons contrast a summary of one variable across levels of another, revealing differences that pooled summaries obscure."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "correlation-and-its-limits",
+   [
+    "Grouped comparisons contrast a summary of one variable across levels of another, revealing differences that pooled summaries obscure.",
+    "Missingness patterns describe which variables are missing together and whether missingness relates to observed values.",
+    "Correlation measures the strength and direction of a linear association on a scale from minus one to one."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "grouped-comparisons",
+   [
+    "Outlier investigation asks what an extreme observation is: a recording error, a member of another population or a real rare event.",
+    "Grouped comparisons contrast a summary of one variable across levels of another, revealing differences that pooled summaries obscure.",
+    "Missingness patterns describe which variables are missing together and whether missingness relates to observed values."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "missingness-patterns",
+   [
+    "Missingness patterns describe which variables are missing together and whether missingness relates to observed values.",
+    "An EDA report organises findings into data-quality notes, univariate profiles, relationship evidence and open questions.",
+    "Outlier investigation asks what an extreme observation is: a recording error, a member of another population or a real rare event."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "outlier-investigation",
+   [
+    "A testable question states a population, an outcome, a comparison and a direction that a planned analysis can evaluate.",
+    "An EDA report organises findings into data-quality notes, univariate profiles, relationship evidence and open questions.",
+    "Outlier investigation asks what an extreme observation is: a recording error, a member of another population or a real rare event."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "assembling-an-eda-report",
+   [
+    "Exploratory data analysis is an open-ended, iterative search for structure, anomalies and surprises that precedes and informs formal modelling.",
+    "A testable question states a population, an outcome, a comparison and a direction that a planned analysis can evaluate.",
+    "An EDA report organises findings into data-quality notes, univariate profiles, relationship evidence and open questions."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "from-exploration-to-a-testable-question",
+   [
+    "A testable question states a population, an outcome, a comparison and a direction that a planned analysis can evaluate.",
+    "Univariate summaries describe one variable at a time through counts, centre, spread, extremes and missingness.",
+    "Exploratory data analysis is an open-ended, iterative search for structure, anomalies and surprises that precedes and informs formal modelling."
+   ],
+   0
+  ]
+ ]
+}

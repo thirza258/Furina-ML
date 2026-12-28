@@ -1,0 +1,302 @@
+{
+ "course_id": "statistics-fundamentals",
+ "number": 4,
+ "topics": [
+  [
+   "Populations and samples",
+   "A population is the complete set of units of interest, and a sample is the subset actually observed.",
+   "Every inference is from sample to population, so the sampling mechanism must be described.",
+   "Treating a convenience sample as representative turns a biased estimate into a confident error."
+  ],
+  [
+   "Mean, median and mode",
+   "The mean is the arithmetic average, the median is the middle value and the mode is the most frequent value.",
+   "Skewed income data are often better summarised by the median because the mean is pulled by the tail.",
+   "Reporting only the mean hides skew and extreme values that change the decision."
+  ],
+  [
+   "Variance and standard deviation",
+   "Variance is the average squared deviation from the mean, and standard deviation is its square root in the original units.",
+   "Standard deviation expresses typical distance from the mean, but assumes the mean and squared deviations are meaningful.",
+   "Comparing standard deviations across very different groups without checking shape can mislead."
+  ],
+  [
+   "Range, quartiles and IQR",
+   "Quartiles split ordered data into quarters, and the interquartile range is the distance between the first and third quartiles.",
+   "The IQR is resistant to extremes and pairs naturally with the median.",
+   "Computing quartiles with different rules can give slightly different values; report the method when precision matters."
+  ],
+  [
+   "Shape: skewness and kurtosis",
+   "Skewness measures asymmetry and kurtosis measures tail weight relative to a normal distribution.",
+   "A positive skew means a long right tail, which often makes a mean larger than a median.",
+   "Kurtosis is not a simple measure of peakedness, and its interpretation depends on the definition used."
+  ],
+  [
+   "Standard error",
+   "The standard error is the standard deviation of a statistic's sampling distribution.",
+   "It quantifies how much an estimate would move across repeated samples, and it shrinks with the square root of sample size.",
+   "Reporting the standard deviation of the data as the standard error overstates precision."
+  ],
+  [
+   "Sampling distributions",
+   "A sampling distribution is the distribution of a statistic over repeated samples of the same design.",
+   "Its spread and shape explain why confidence intervals and tests behave as they do.",
+   "A single sample's histogram is not the sampling distribution of its mean."
+  ],
+  [
+   "Bias and precision",
+   "Bias is systematic error away from the target, while precision describes variability across repeated estimates.",
+   "A precise but biased estimate is confidently wrong, so both must be assessed.",
+   "A larger sample reduces variability but does not remove selection or measurement bias."
+  ],
+  [
+   "Correlation and covariance",
+   "Covariance measures joint variation on the original scales, and correlation standardises it to a unitless measure.",
+   "Correlation is useful for screening linear association but does not identify a mechanism.",
+   "Correlation does not imply causation, and a third variable can drive both."
+  ],
+  [
+   "Outliers and robust summaries",
+   "An outlier is an observation far from the bulk of the data; robust summaries are designed to resist its influence.",
+   "A median and IQR often describe skewed or contaminated data more faithfully than a mean and standard deviation.",
+   "Deleting an outlier without investigating it can remove the most informative observation in the dataset."
+  ],
+  [
+   "The normal approximation in practice",
+   "The normal approximation replaces a sampling distribution with a normal curve when conditions justify it.",
+   "It underlies many intervals and tests, especially for means and proportions in large samples.",
+   "Applying it to heavily skewed data or tiny samples produces intervals with the wrong coverage."
+  ],
+  [
+   "From description to inference",
+   "Descriptive statistics summarise the observed sample; inference adds assumptions to generalise beyond it.",
+   "Stating which claims are descriptive and which are inferential prevents overreach in a report.",
+   "A p-value computed on a non-random sample does not repair the sample's selection bias."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "populations-and-samples",
+   "options": [
+    "The mean is the arithmetic average, the median is the middle value and the mode is the most frequent value.",
+    "Variance is the average squared deviation from the mean, and standard deviation is its square root in the original units.",
+    "A population is the complete set of units of interest, and a sample is the subset actually observed."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes populations and samples?"
+  },
+  {
+   "id": "mean-median-and-mode",
+   "options": [
+    "Variance is the average squared deviation from the mean, and standard deviation is its square root in the original units.",
+    "The mean is the arithmetic average, the median is the middle value and the mode is the most frequent value.",
+    "Quartiles split ordered data into quarters, and the interquartile range is the distance between the first and third quartiles."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes mean, median and mode?"
+  },
+  {
+   "id": "variance-and-standard-deviation",
+   "options": [
+    "Quartiles split ordered data into quarters, and the interquartile range is the distance between the first and third quartiles.",
+    "Variance is the average squared deviation from the mean, and standard deviation is its square root in the original units.",
+    "Skewness measures asymmetry and kurtosis measures tail weight relative to a normal distribution."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes variance and standard deviation?"
+  },
+  {
+   "id": "range-quartiles-and-iqr",
+   "options": [
+    "Skewness measures asymmetry and kurtosis measures tail weight relative to a normal distribution.",
+    "The standard error is the standard deviation of a statistic's sampling distribution.",
+    "Quartiles split ordered data into quarters, and the interquartile range is the distance between the first and third quartiles."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes range, quartiles and IQR?"
+  },
+  {
+   "id": "shape-skewness-and-kurtosis",
+   "options": [
+    "The standard error is the standard deviation of a statistic's sampling distribution.",
+    "A sampling distribution is the distribution of a statistic over repeated samples of the same design.",
+    "Skewness measures asymmetry and kurtosis measures tail weight relative to a normal distribution."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes shape: skewness and kurtosis?"
+  },
+  {
+   "id": "standard-error",
+   "options": [
+    "Bias is systematic error away from the target, while precision describes variability across repeated estimates.",
+    "A sampling distribution is the distribution of a statistic over repeated samples of the same design.",
+    "The standard error is the standard deviation of a statistic's sampling distribution."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes standard error?"
+  },
+  {
+   "id": "sampling-distributions",
+   "options": [
+    "Covariance measures joint variation on the original scales, and correlation standardises it to a unitless measure.",
+    "A sampling distribution is the distribution of a statistic over repeated samples of the same design.",
+    "Bias is systematic error away from the target, while precision describes variability across repeated estimates."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes sampling distributions?"
+  },
+  {
+   "id": "bias-and-precision",
+   "options": [
+    "An outlier is an observation far from the bulk of the data; robust summaries are designed to resist its influence.",
+    "Bias is systematic error away from the target, while precision describes variability across repeated estimates.",
+    "Covariance measures joint variation on the original scales, and correlation standardises it to a unitless measure."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes bias and precision?"
+  },
+  {
+   "id": "correlation-and-covariance",
+   "options": [
+    "Covariance measures joint variation on the original scales, and correlation standardises it to a unitless measure.",
+    "The normal approximation replaces a sampling distribution with a normal curve when conditions justify it.",
+    "An outlier is an observation far from the bulk of the data; robust summaries are designed to resist its influence."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes correlation and covariance?"
+  },
+  {
+   "id": "outliers-and-robust-summaries",
+   "options": [
+    "Descriptive statistics summarise the observed sample; inference adds assumptions to generalise beyond it.",
+    "An outlier is an observation far from the bulk of the data; robust summaries are designed to resist its influence.",
+    "The normal approximation replaces a sampling distribution with a normal curve when conditions justify it."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes outliers and robust summaries?"
+  },
+  {
+   "id": "the-normal-approximation-in-practice",
+   "options": [
+    "A population is the complete set of units of interest, and a sample is the subset actually observed.",
+    "The normal approximation replaces a sampling distribution with a normal curve when conditions justify it.",
+    "Descriptive statistics summarise the observed sample; inference adds assumptions to generalise beyond it."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes the normal approximation in practice?"
+  },
+  {
+   "id": "from-description-to-inference",
+   "options": [
+    "Descriptive statistics summarise the observed sample; inference adds assumptions to generalise beyond it.",
+    "The mean is the arithmetic average, the median is the middle value and the mode is the most frequent value.",
+    "A population is the complete set of units of interest, and a sample is the subset actually observed."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes from description to inference?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "populations-and-samples",
+   [
+    "The mean is the arithmetic average, the median is the middle value and the mode is the most frequent value.",
+    "Variance is the average squared deviation from the mean, and standard deviation is its square root in the original units.",
+    "A population is the complete set of units of interest, and a sample is the subset actually observed."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "mean-median-and-mode",
+   [
+    "Variance is the average squared deviation from the mean, and standard deviation is its square root in the original units.",
+    "The mean is the arithmetic average, the median is the middle value and the mode is the most frequent value.",
+    "Quartiles split ordered data into quarters, and the interquartile range is the distance between the first and third quartiles."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "variance-and-standard-deviation",
+   [
+    "Quartiles split ordered data into quarters, and the interquartile range is the distance between the first and third quartiles.",
+    "Variance is the average squared deviation from the mean, and standard deviation is its square root in the original units.",
+    "Skewness measures asymmetry and kurtosis measures tail weight relative to a normal distribution."
+   ],
+   1
+  ],
+  [
+   "exam-4",
+   "shape-skewness-and-kurtosis",
+   [
+    "The standard error is the standard deviation of a statistic's sampling distribution.",
+    "A sampling distribution is the distribution of a statistic over repeated samples of the same design.",
+    "Skewness measures asymmetry and kurtosis measures tail weight relative to a normal distribution."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "standard-error",
+   [
+    "Bias is systematic error away from the target, while precision describes variability across repeated estimates.",
+    "A sampling distribution is the distribution of a statistic over repeated samples of the same design.",
+    "The standard error is the standard deviation of a statistic's sampling distribution."
+   ],
+   2
+  ],
+  [
+   "exam-6",
+   "sampling-distributions",
+   [
+    "Covariance measures joint variation on the original scales, and correlation standardises it to a unitless measure.",
+    "A sampling distribution is the distribution of a statistic over repeated samples of the same design.",
+    "Bias is systematic error away from the target, while precision describes variability across repeated estimates."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "bias-and-precision",
+   [
+    "An outlier is an observation far from the bulk of the data; robust summaries are designed to resist its influence.",
+    "Bias is systematic error away from the target, while precision describes variability across repeated estimates.",
+    "Covariance measures joint variation on the original scales, and correlation standardises it to a unitless measure."
+   ],
+   1
+  ],
+  [
+   "exam-8",
+   "outliers-and-robust-summaries",
+   [
+    "Descriptive statistics summarise the observed sample; inference adds assumptions to generalise beyond it.",
+    "An outlier is an observation far from the bulk of the data; robust summaries are designed to resist its influence.",
+    "The normal approximation replaces a sampling distribution with a normal curve when conditions justify it."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "the-normal-approximation-in-practice",
+   [
+    "A population is the complete set of units of interest, and a sample is the subset actually observed.",
+    "The normal approximation replaces a sampling distribution with a normal curve when conditions justify it.",
+    "Descriptive statistics summarise the observed sample; inference adds assumptions to generalise beyond it."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "from-description-to-inference",
+   [
+    "Descriptive statistics summarise the observed sample; inference adds assumptions to generalise beyond it.",
+    "The mean is the arithmetic average, the median is the middle value and the mode is the most frequent value.",
+    "A population is the complete set of units of interest, and a sample is the subset actually observed."
+   ],
+   0
+  ]
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "course_id": "sql-for-data-science",
+ "number": 9,
+ "topics": [
+  [
+   "The relational model",
+   "The relational model represents data as relations of rows and columns, with keys identifying rows and foreign keys linking relations.",
+   "Knowing which column is the primary key tells you what one row means before you count or join anything.",
+   "Assuming a table has one row per customer when it has one row per order makes every later aggregate wrong."
+  ],
+  [
+   "SELECT and WHERE",
+   "SELECT chooses columns and WHERE keeps the rows for which a condition evaluates to true.",
+   "Projecting only the needed columns and filtering early reduces the data the database must process.",
+   "Combining AND and OR without parentheses lets AND bind first and returns rows the question did not intend."
+  ],
+  [
+   "ORDER BY and LIMIT",
+   "ORDER BY sorts the result by one or more expressions, and LIMIT returns only the first rows of that sorted result.",
+   "ORDER BY date DESC LIMIT 10 retrieves the ten most recent records without transferring the full history.",
+   "Applying LIMIT without ORDER BY returns an arbitrary set that can change between runs, so 'top ten' has no defined meaning."
+  ],
+  [
+   "Aggregates",
+   "Aggregate functions such as COUNT, SUM, AVG, MIN and MAX collapse many rows into one summary value.",
+   "COUNT(*) counts rows while COUNT(column) skips NULLs, a difference that matters when measuring completeness.",
+   "Averaging group averages from groups of different sizes gives each group equal weight and misstates the overall mean."
+  ],
+  [
+   "GROUP BY and HAVING",
+   "GROUP BY partitions rows into groups by key and computes aggregates within each, while HAVING filters the resulting groups.",
+   "Grouping sales by region and month makes seasonal and regional differences visible in a single result.",
+   "Selecting a non-aggregated column that is absent from GROUP BY returns an arbitrary value in databases that permit it."
+  ],
+  [
+   "Joins",
+   "A join combines rows from two tables on a matching condition, with INNER, LEFT, RIGHT and FULL variants controlling the treatment of unmatched rows.",
+   "A LEFT JOIN from customers to orders keeps customers with no orders, which an INNER JOIN would silently drop.",
+   "Joining on a non-unique key duplicates rows and inflates SUM results without any error."
+  ],
+  [
+   "Subqueries",
+   "A subquery is a query nested inside another, usable as a scalar value, an IN list or a derived table in FROM.",
+   "A subquery can compute a per-customer total first, then filter customers above the overall average.",
+   "A scalar subquery that returns more than one row raises an error at run time, so its cardinality must be guaranteed."
+  ],
+  [
+   "Common table expressions",
+   "A common table expression names a subquery with WITH so that later parts of the same statement can reference it, and it can be recursive.",
+   "Breaking a long analysis into named CTEs makes each step readable and independently checkable.",
+   "Referring to a CTE from a later, separate statement fails because its scope is the single statement that defines it."
+  ],
+  [
+   "CASE expressions",
+   "CASE evaluates conditions in order and returns the value of the first matching branch, with ELSE supplying the default.",
+   "CASE turns numeric bands into labelled categories such as 'low', 'medium' and 'high' for grouped reporting.",
+   "Ordering CASE branches from broad to narrow makes later, more specific branches unreachable."
+  ],
+  [
+   "Dates and times",
+   "SQL date functions extract parts of a timestamp, truncate it to a period and add intervals, with names and behaviour varying by database.",
+   "Truncating event timestamps to the month is the standard way to build a monthly time series.",
+   "Storing dates as text makes comparisons sort '2024-10-01' before '2024-9-01' and blocks date arithmetic."
+  ],
+  [
+   "NULL semantics",
+   "NULL represents an unknown value, so comparisons with it produce UNKNOWN and IS NULL or IS NOT NULL are needed to test it.",
+   "COALESCE substitutes a default so arithmetic stays defined, but that choice must be reported because it changes the denominator.",
+   "Writing column != 'x' silently excludes NULL rows because the comparison is unknown for them."
+  ],
+  [
+   "A full analytical query",
+   "An analytical query combines filtering, joining, grouping, aggregation and ordering in a logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.",
+   "Reading a long query in that order explains why a column alias works in ORDER BY but not in WHERE.",
+   "Writing clauses in the order they appear on the page rather than the order they are evaluated leads to misplaced filters."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "the-relational-model",
+   "options": [
+    "SELECT chooses columns and WHERE keeps the rows for which a condition evaluates to true.",
+    "ORDER BY sorts the result by one or more expressions, and LIMIT returns only the first rows of that sorted result.",
+    "The relational model represents data as relations of rows and columns, with keys identifying rows and foreign keys linking relations."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes the relational model?"
+  },
+  {
+   "id": "select-and-where",
+   "options": [
+    "ORDER BY sorts the result by one or more expressions, and LIMIT returns only the first rows of that sorted result.",
+    "Aggregate functions such as COUNT, SUM, AVG, MIN and MAX collapse many rows into one summary value.",
+    "SELECT chooses columns and WHERE keeps the rows for which a condition evaluates to true."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes SELECT and WHERE?"
+  },
+  {
+   "id": "order-by-and-limit",
+   "options": [
+    "Aggregate functions such as COUNT, SUM, AVG, MIN and MAX collapse many rows into one summary value.",
+    "ORDER BY sorts the result by one or more expressions, and LIMIT returns only the first rows of that sorted result.",
+    "GROUP BY partitions rows into groups by key and computes aggregates within each, while HAVING filters the resulting groups."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes ORDER BY and LIMIT?"
+  },
+  {
+   "id": "aggregates",
+   "options": [
+    "Aggregate functions such as COUNT, SUM, AVG, MIN and MAX collapse many rows into one summary value.",
+    "GROUP BY partitions rows into groups by key and computes aggregates within each, while HAVING filters the resulting groups.",
+    "A join combines rows from two tables on a matching condition, with INNER, LEFT, RIGHT and FULL variants controlling the treatment of unmatched rows."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes aggregates?"
+  },
+  {
+   "id": "group-by-and-having",
+   "options": [
+    "GROUP BY partitions rows into groups by key and computes aggregates within each, while HAVING filters the resulting groups.",
+    "A join combines rows from two tables on a matching condition, with INNER, LEFT, RIGHT and FULL variants controlling the treatment of unmatched rows.",
+    "A subquery is a query nested inside another, usable as a scalar value, an IN list or a derived table in FROM."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes GROUP BY and HAVING?"
+  },
+  {
+   "id": "joins",
+   "options": [
+    "A join combines rows from two tables on a matching condition, with INNER, LEFT, RIGHT and FULL variants controlling the treatment of unmatched rows.",
+    "A common table expression names a subquery with WITH so that later parts of the same statement can reference it, and it can be recursive.",
+    "A subquery is a query nested inside another, usable as a scalar value, an IN list or a derived table in FROM."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes joins?"
+  },
+  {
+   "id": "subqueries",
+   "options": [
+    "A subquery is a query nested inside another, usable as a scalar value, an IN list or a derived table in FROM.",
+    "CASE evaluates conditions in order and returns the value of the first matching branch, with ELSE supplying the default.",
+    "A common table expression names a subquery with WITH so that later parts of the same statement can reference it, and it can be recursive."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes subqueries?"
+  },
+  {
+   "id": "common-table-expressions",
+   "options": [
+    "SQL date functions extract parts of a timestamp, truncate it to a period and add intervals, with names and behaviour varying by database.",
+    "A common table expression names a subquery with WITH so that later parts of the same statement can reference it, and it can be recursive.",
+    "CASE evaluates conditions in order and returns the value of the first matching branch, with ELSE supplying the default."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes common table expressions?"
+  },
+  {
+   "id": "case-expressions",
+   "options": [
+    "NULL represents an unknown value, so comparisons with it produce UNKNOWN and IS NULL or IS NOT NULL are needed to test it.",
+    "CASE evaluates conditions in order and returns the value of the first matching branch, with ELSE supplying the default.",
+    "SQL date functions extract parts of a timestamp, truncate it to a period and add intervals, with names and behaviour varying by database."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes CASE expressions?"
+  },
+  {
+   "id": "dates-and-times",
+   "options": [
+    "NULL represents an unknown value, so comparisons with it produce UNKNOWN and IS NULL or IS NOT NULL are needed to test it.",
+    "SQL date functions extract parts of a timestamp, truncate it to a period and add intervals, with names and behaviour varying by database.",
+    "An analytical query combines filtering, joining, grouping, aggregation and ordering in a logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes dates and times?"
+  },
+  {
+   "id": "null-semantics",
+   "options": [
+    "The relational model represents data as relations of rows and columns, with keys identifying rows and foreign keys linking relations.",
+    "An analytical query combines filtering, joining, grouping, aggregation and ordering in a logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.",
+    "NULL represents an unknown value, so comparisons with it produce UNKNOWN and IS NULL or IS NOT NULL are needed to test it."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes NULL semantics?"
+  },
+  {
+   "id": "a-full-analytical-query",
+   "options": [
+    "The relational model represents data as relations of rows and columns, with keys identifying rows and foreign keys linking relations.",
+    "SELECT chooses columns and WHERE keeps the rows for which a condition evaluates to true.",
+    "An analytical query combines filtering, joining, grouping, aggregation and ordering in a logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes a full analytical query?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "the-relational-model",
+   [
+    "SELECT chooses columns and WHERE keeps the rows for which a condition evaluates to true.",
+    "ORDER BY sorts the result by one or more expressions, and LIMIT returns only the first rows of that sorted result.",
+    "The relational model represents data as relations of rows and columns, with keys identifying rows and foreign keys linking relations."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "select-and-where",
+   [
+    "ORDER BY sorts the result by one or more expressions, and LIMIT returns only the first rows of that sorted result.",
+    "Aggregate functions such as COUNT, SUM, AVG, MIN and MAX collapse many rows into one summary value.",
+    "SELECT chooses columns and WHERE keeps the rows for which a condition evaluates to true."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "order-by-and-limit",
+   [
+    "Aggregate functions such as COUNT, SUM, AVG, MIN and MAX collapse many rows into one summary value.",
+    "ORDER BY sorts the result by one or more expressions, and LIMIT returns only the first rows of that sorted result.",
+    "GROUP BY partitions rows into groups by key and computes aggregates within each, while HAVING filters the resulting groups."
+   ],
+   1
+  ],
+  [
+   "exam-4",
+   "group-by-and-having",
+   [
+    "GROUP BY partitions rows into groups by key and computes aggregates within each, while HAVING filters the resulting groups.",
+    "A join combines rows from two tables on a matching condition, with INNER, LEFT, RIGHT and FULL variants controlling the treatment of unmatched rows.",
+    "A subquery is a query nested inside another, usable as a scalar value, an IN list or a derived table in FROM."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "joins",
+   [
+    "A join combines rows from two tables on a matching condition, with INNER, LEFT, RIGHT and FULL variants controlling the treatment of unmatched rows.",
+    "A common table expression names a subquery with WITH so that later parts of the same statement can reference it, and it can be recursive.",
+    "A subquery is a query nested inside another, usable as a scalar value, an IN list or a derived table in FROM."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "subqueries",
+   [
+    "A subquery is a query nested inside another, usable as a scalar value, an IN list or a derived table in FROM.",
+    "CASE evaluates conditions in order and returns the value of the first matching branch, with ELSE supplying the default.",
+    "A common table expression names a subquery with WITH so that later parts of the same statement can reference it, and it can be recursive."
+   ],
+   0
+  ],
+  [
+   "exam-7",
+   "common-table-expressions",
+   [
+    "SQL date functions extract parts of a timestamp, truncate it to a period and add intervals, with names and behaviour varying by database.",
+    "A common table expression names a subquery with WITH so that later parts of the same statement can reference it, and it can be recursive.",
+    "CASE evaluates conditions in order and returns the value of the first matching branch, with ELSE supplying the default."
+   ],
+   1
+  ],
+  [
+   "exam-8",
+   "dates-and-times",
+   [
+    "NULL represents an unknown value, so comparisons with it produce UNKNOWN and IS NULL or IS NOT NULL are needed to test it.",
+    "SQL date functions extract parts of a timestamp, truncate it to a period and add intervals, with names and behaviour varying by database.",
+    "An analytical query combines filtering, joining, grouping, aggregation and ordering in a logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "null-semantics",
+   [
+    "The relational model represents data as relations of rows and columns, with keys identifying rows and foreign keys linking relations.",
+    "An analytical query combines filtering, joining, grouping, aggregation and ordering in a logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.",
+    "NULL represents an unknown value, so comparisons with it produce UNKNOWN and IS NULL or IS NOT NULL are needed to test it."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "a-full-analytical-query",
+   [
+    "The relational model represents data as relations of rows and columns, with keys identifying rows and foreign keys linking relations.",
+    "SELECT chooses columns and WHERE keeps the rows for which a condition evaluates to true.",
+    "An analytical query combines filtering, joining, grouping, aggregation and ordering in a logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT."
+   ],
+   2
+  ]
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "course_id": "mathematics-for-data-science",
+ "number": 2,
+ "topics": [
+  [
+   "Functions and notation",
+   "A function maps each input to exactly one output, and statistics uses functions to describe how quantities depend on one another.",
+   "Reading f(x) and summation notation lets you follow a formula in a paper without guessing what each symbol means.",
+   "Confusing the function's output with its input leads to reversed interpretations of slopes and rates."
+  ],
+  [
+   "Linear functions and rates",
+   "A linear function changes by a constant amount per unit change in its input, and its slope is that rate.",
+   "Comparing a regression slope with a difference in group means requires checking that both describe the same units and population.",
+   "A large slope does not imply a strong relationship; the scatter around the line matters."
+  ],
+  [
+   "Exponential growth and logarithms",
+   "A logarithm is the inverse of exponentiation and converts multiplicative ratios into additive differences.",
+   "Log-transforming a skewed positive variable often makes its distribution easier to describe and its coefficients interpretable as proportional changes.",
+   "Taking logs of zero or negative values is undefined; adding a constant changes the model and must be reported."
+  ],
+  [
+   "Vectors and distance",
+   "A vector is an ordered list of numbers, and distance measures how far apart two vectors are.",
+   "Feature vectors let a model compare observations, and the choice of distance changes which observations count as similar.",
+   "Using Euclidean distance on unscaled variables lets the largest-unit column dominate."
+  ],
+  [
+   "Matrices and transformations",
+   "A matrix is a rectangular array that represents a linear transformation or a table of coefficients.",
+   "Matrix multiplication expresses linear regression predictions, rotations, and the composition of transformations.",
+   "Multiplying matrices in the wrong order changes the result; dimensions must be compatible."
+  ],
+  [
+   "Summation and weighted averages",
+   "Summation notation accumulates terms, and a weighted average replaces equal weights with values that reflect importance or precision.",
+   "Weighting survey responses by population size produces a different estimate than an unweighted average, and the design determines which is appropriate.",
+   "Weights that are not normalised can make an average fall outside the range of the data."
+  ],
+  [
+   "Derivatives and optimisation intuition",
+   "A derivative describes the instantaneous rate of change of a function, and setting it to zero locates many optima.",
+   "Gradient descent follows the negative derivative to reduce a loss; the learning rate controls the step size.",
+   "A zero derivative can be a maximum or a saddle point, not necessarily a minimum."
+  ],
+  [
+   "Probability notation",
+   "Probability notation assigns numbers between zero and one to events and uses conditional notation to describe information.",
+   "Writing P(outcome | group) forces you to state which population and condition a rate refers to.",
+   "Reversing P(A|B) and P(B|A) is the prosecutor's fallacy and changes conclusions about individuals."
+  ],
+  [
+   "Expectation and variance algebra",
+   "Expectation is a probability-weighted average, and variance measures squared deviation from it.",
+   "The variance of a sum is not the sum of variances unless the terms are uncorrelated, which matters for combining estimates.",
+   "Assuming independence without justification understates uncertainty."
+  ],
+  [
+   "Least squares and residuals",
+   "Least squares chooses coefficients that minimise the sum of squared residuals, the vertical distances from observations to the fitted line.",
+   "Residual plots reveal curvature and unequal variance that a single slope hides.",
+   "Minimising squared error makes the fit sensitive to extreme points; robust alternatives may be appropriate."
+  ],
+  [
+   "Geometry of correlation",
+   "Correlation is the cosine of the angle between centred, scaled variable vectors.",
+   "This geometry explains why correlation is bounded, why it ignores units, and why it measures linear rather than general association.",
+   "A correlation of zero does not mean independence; a non-linear relationship can have zero linear correlation."
+  ],
+  [
+   "Reading a formula in a paper",
+   "Reading a formula means identifying the quantities, their indices, the operation and the assumptions behind it.",
+   "Rewriting a formula in words and checking each symbol against the text prevents silent misreading.",
+   "Assuming a symbol means the same thing across papers leads to incorrect comparisons of estimates."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "functions-and-notation",
+   "options": [
+    "A linear function changes by a constant amount per unit change in its input, and its slope is that rate.",
+    "A function maps each input to exactly one output, and statistics uses functions to describe how quantities depend on one another.",
+    "A logarithm is the inverse of exponentiation and converts multiplicative ratios into additive differences."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes functions and notation?"
+  },
+  {
+   "id": "linear-functions-and-rates",
+   "options": [
+    "A logarithm is the inverse of exponentiation and converts multiplicative ratios into additive differences.",
+    "A vector is an ordered list of numbers, and distance measures how far apart two vectors are.",
+    "A linear function changes by a constant amount per unit change in its input, and its slope is that rate."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes linear functions and rates?"
+  },
+  {
+   "id": "exponential-growth-and-logarithms",
+   "options": [
+    "A matrix is a rectangular array that represents a linear transformation or a table of coefficients.",
+    "A vector is an ordered list of numbers, and distance measures how far apart two vectors are.",
+    "A logarithm is the inverse of exponentiation and converts multiplicative ratios into additive differences."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes exponential growth and logarithms?"
+  },
+  {
+   "id": "vectors-and-distance",
+   "options": [
+    "A vector is an ordered list of numbers, and distance measures how far apart two vectors are.",
+    "A matrix is a rectangular array that represents a linear transformation or a table of coefficients.",
+    "Summation notation accumulates terms, and a weighted average replaces equal weights with values that reflect importance or precision."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes vectors and distance?"
+  },
+  {
+   "id": "matrices-and-transformations",
+   "options": [
+    "A derivative describes the instantaneous rate of change of a function, and setting it to zero locates many optima.",
+    "Summation notation accumulates terms, and a weighted average replaces equal weights with values that reflect importance or precision.",
+    "A matrix is a rectangular array that represents a linear transformation or a table of coefficients."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes matrices and transformations?"
+  },
+  {
+   "id": "summation-and-weighted-averages",
+   "options": [
+    "Summation notation accumulates terms, and a weighted average replaces equal weights with values that reflect importance or precision.",
+    "Probability notation assigns numbers between zero and one to events and uses conditional notation to describe information.",
+    "A derivative describes the instantaneous rate of change of a function, and setting it to zero locates many optima."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes summation and weighted averages?"
+  },
+  {
+   "id": "derivatives-and-optimisation-intuition",
+   "options": [
+    "Probability notation assigns numbers between zero and one to events and uses conditional notation to describe information.",
+    "Expectation is a probability-weighted average, and variance measures squared deviation from it.",
+    "A derivative describes the instantaneous rate of change of a function, and setting it to zero locates many optima."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes derivatives and optimisation intuition?"
+  },
+  {
+   "id": "probability-notation",
+   "options": [
+    "Least squares chooses coefficients that minimise the sum of squared residuals, the vertical distances from observations to the fitted line.",
+    "Probability notation assigns numbers between zero and one to events and uses conditional notation to describe information.",
+    "Expectation is a probability-weighted average, and variance measures squared deviation from it."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes probability notation?"
+  },
+  {
+   "id": "expectation-and-variance-algebra",
+   "options": [
+    "Correlation is the cosine of the angle between centred, scaled variable vectors.",
+    "Expectation is a probability-weighted average, and variance measures squared deviation from it.",
+    "Least squares chooses coefficients that minimise the sum of squared residuals, the vertical distances from observations to the fitted line."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes expectation and variance algebra?"
+  },
+  {
+   "id": "least-squares-and-residuals",
+   "options": [
+    "Least squares chooses coefficients that minimise the sum of squared residuals, the vertical distances from observations to the fitted line.",
+    "Reading a formula means identifying the quantities, their indices, the operation and the assumptions behind it.",
+    "Correlation is the cosine of the angle between centred, scaled variable vectors."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes least squares and residuals?"
+  },
+  {
+   "id": "geometry-of-correlation",
+   "options": [
+    "Reading a formula means identifying the quantities, their indices, the operation and the assumptions behind it.",
+    "A function maps each input to exactly one output, and statistics uses functions to describe how quantities depend on one another.",
+    "Correlation is the cosine of the angle between centred, scaled variable vectors."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes geometry of correlation?"
+  },
+  {
+   "id": "reading-a-formula-in-a-paper",
+   "options": [
+    "A function maps each input to exactly one output, and statistics uses functions to describe how quantities depend on one another.",
+    "A linear function changes by a constant amount per unit change in its input, and its slope is that rate.",
+    "Reading a formula means identifying the quantities, their indices, the operation and the assumptions behind it."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes reading a formula in a paper?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "functions-and-notation",
+   [
+    "A linear function changes by a constant amount per unit change in its input, and its slope is that rate.",
+    "A function maps each input to exactly one output, and statistics uses functions to describe how quantities depend on one another.",
+    "A logarithm is the inverse of exponentiation and converts multiplicative ratios into additive differences."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "linear-functions-and-rates",
+   [
+    "A logarithm is the inverse of exponentiation and converts multiplicative ratios into additive differences.",
+    "A vector is an ordered list of numbers, and distance measures how far apart two vectors are.",
+    "A linear function changes by a constant amount per unit change in its input, and its slope is that rate."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "exponential-growth-and-logarithms",
+   [
+    "A matrix is a rectangular array that represents a linear transformation or a table of coefficients.",
+    "A vector is an ordered list of numbers, and distance measures how far apart two vectors are.",
+    "A logarithm is the inverse of exponentiation and converts multiplicative ratios into additive differences."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "matrices-and-transformations",
+   [
+    "A derivative describes the instantaneous rate of change of a function, and setting it to zero locates many optima.",
+    "Summation notation accumulates terms, and a weighted average replaces equal weights with values that reflect importance or precision.",
+    "A matrix is a rectangular array that represents a linear transformation or a table of coefficients."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "summation-and-weighted-averages",
+   [
+    "Summation notation accumulates terms, and a weighted average replaces equal weights with values that reflect importance or precision.",
+    "Probability notation assigns numbers between zero and one to events and uses conditional notation to describe information.",
+    "A derivative describes the instantaneous rate of change of a function, and setting it to zero locates many optima."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "derivatives-and-optimisation-intuition",
+   [
+    "Probability notation assigns numbers between zero and one to events and uses conditional notation to describe information.",
+    "Expectation is a probability-weighted average, and variance measures squared deviation from it.",
+    "A derivative describes the instantaneous rate of change of a function, and setting it to zero locates many optima."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "probability-notation",
+   [
+    "Least squares chooses coefficients that minimise the sum of squared residuals, the vertical distances from observations to the fitted line.",
+    "Probability notation assigns numbers between zero and one to events and uses conditional notation to describe information.",
+    "Expectation is a probability-weighted average, and variance measures squared deviation from it."
+   ],
+   1
+  ],
+  [
+   "exam-8",
+   "least-squares-and-residuals",
+   [
+    "Least squares chooses coefficients that minimise the sum of squared residuals, the vertical distances from observations to the fitted line.",
+    "Reading a formula means identifying the quantities, their indices, the operation and the assumptions behind it.",
+    "Correlation is the cosine of the angle between centred, scaled variable vectors."
+   ],
+   0
+  ],
+  [
+   "exam-9",
+   "geometry-of-correlation",
+   [
+    "Reading a formula means identifying the quantities, their indices, the operation and the assumptions behind it.",
+    "A function maps each input to exactly one output, and statistics uses functions to describe how quantities depend on one another.",
+    "Correlation is the cosine of the angle between centred, scaled variable vectors."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "reading-a-formula-in-a-paper",
+   [
+    "A function maps each input to exactly one output, and statistics uses functions to describe how quantities depend on one another.",
+    "A linear function changes by a constant amount per unit change in its input, and its slope is that rate.",
+    "Reading a formula means identifying the quantities, their indices, the operation and the assumptions behind it."
+   ],
+   2
+  ]
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "course_id": "advanced-bayesian-computation",
+ "number": 38,
+ "topics": [
+  [
+   "MCMC foundations",
+   "Markov chain Monte Carlo constructs an ergodic Markov chain whose stationary distribution is the target posterior π(θ|y), then uses correlated draws to approximate expectations E_π[g(θ)].",
+   "It is used when the posterior is known only up to a normalising constant, as in hierarchical models where the marginal likelihood is an intractable integral.",
+   "Draws from a chain started far from stationarity are not posterior draws, and discarding a fixed number of initial iterations does not guarantee that burn-in has ended."
+  ],
+  [
+   "Metropolis-Hastings",
+   "Metropolis-Hastings proposes θ' ~ q(·|θ), accepts with probability min{1, π(θ')q(θ|θ') / [π(θ)q(θ'|θ)]}, and otherwise repeats θ, so the ratio corrects for an asymmetric proposal.",
+   "It applies whenever the target density can be evaluated pointwise, including constrained or discrete parameters, and random-walk proposals are the fallback when gradients are unavailable.",
+   "A high acceptance rate from a tiny random-walk step produces a slowly moving chain, so acceptance alone is not evidence of good mixing."
+  ],
+  [
+   "Gibbs sampling",
+   "Gibbs sampling cycles through full conditional distributions π(θ_j|θ_{-j}, y), accepting every draw, and is a special case of Metropolis-Hastings whose proposal equals the conditional.",
+   "It is efficient for conditionally conjugate models such as Gaussian mixtures with conjugate priors, where each conditional has a closed form.",
+   "Strong posterior correlation between coordinates makes Gibbs crawl along a narrow ridge, because one-at-a-time updates cannot make large diagonal moves."
+  ],
+  [
+   "Hamiltonian Monte Carlo",
+   "Hamiltonian Monte Carlo augments the parameter with an auxiliary momentum and simulates Hamiltonian dynamics by leapfrog integration, accepting the endpoint through a Metropolis correction that removes discretisation bias.",
+   "Gradients of the log posterior let HMC propose distant states with high acceptance, which is why it underpins Stan, PyMC and NumPyro for continuous models.",
+   "A poorly chosen step size or trajectory length causes either low acceptance from integration error or wasteful U-turns, and neither is visible in the acceptance rate alone."
+  ],
+  [
+   "Diagnostics",
+   "MCMC diagnostics assess whether draws approximate the target through trace plots for stationarity, R-hat for agreement across chains and divergence counts for regions where the sampler fails.",
+   "A workflow checks R-hat below about 1.01, adequate effective sample size for every reported quantity and zero divergent transitions before interpreting a posterior.",
+   "R-hat near one can hold for multiple chains trapped in the same wrong mode, so convergence diagnostics cannot detect a missing mode that no chain visited."
+  ],
+  [
+   "Effective sample size",
+   "Effective sample size estimates the number of independent draws carrying the same information as the autocorrelated chain, computed from the integrated autocorrelation time as ESS = N/τ.",
+   "ESS determines the Monte Carlo standard error of a posterior mean, and that standard error should drive decisions about how long to run a sampler.",
+   "Using the nominal draw count N rather than ESS understates Monte Carlo error, sometimes by an order of magnitude in a strongly autocorrelated chain."
+  ],
+  [
+   "Convergence",
+   "Convergence of an MCMC algorithm means the chain's law approaches the target in a metric such as total variation, at a rate governed by the spectral gap or by drift and minorisation conditions.",
+   "Theory justifies the algorithm, while practical convergence is monitored with multiple chains and is never established by a single stable trace.",
+   "A chain can converge in distribution while an individual chain remains atypical for a long time, so visual stability is not proof of convergence."
+  ],
+  [
+   "Reparameterisation",
+   "Reparameterisation rewrites a model in new coordinates, such as the non-centred hierarchy θ_i = μ + σ z_i with z_i ~ N(0,1), changing the sampler's geometry without changing the target distribution.",
+   "Non-centred parameterisation removes funnel-shaped posterior geometry in hierarchical models and markedly improves HMC and Gibbs mixing when group-level variance is small.",
+   "Reparameterisation helps only for the chosen algorithm and posterior shape, and a non-centred form can worsen mixing when the data are highly informative about group effects."
+  ],
+  [
+   "Variational inference",
+   "Variational inference approximates the posterior by maximising the evidence lower bound ELBO(q) = E_q[log p(θ,y)] − E_q[log q(θ)] over a tractable family q, equivalent to minimising KL(q||p(θ|y)) up to a constant.",
+   "It turns inference into optimisation and scales to large datasets through stochastic gradients, but it returns an approximation rather than calibrated posterior samples.",
+   "A high ELBO does not certify that the family captured posterior uncertainty, because a mean-field q can match the mean while severely underestimating variance and dependence."
+  ],
+  [
+   "Nested sampling",
+   "Nested sampling computes the evidence Z = ∫ p(y|θ)p(θ)dθ by evolving live points through likelihood-constrained shells and accumulating the prior volume associated with increasing likelihood.",
+   "It yields both the marginal likelihood and posterior samples, making it useful for model comparison in astronomy and physics where evidence ratios are the primary target.",
+   "The evidence estimate depends on the live-point count and termination criterion, and stopping while too much prior volume remains biases Z and understates its uncertainty."
+  ],
+  [
+   "Model comparison",
+   "Bayesian model comparison ranks models by marginal likelihood p(y|M) or by predictive performance such as leave-one-out cross-validation, with Bayes factors being ratios of marginal likelihoods.",
+   "Marginal likelihoods penalise unnecessary complexity automatically, but they are sensitive to priors, so they should be reported with posterior predictive checks rather than alone.",
+   "A Bayes factor computed under an arbitrarily wide prior favours the simpler model by construction, so the prior must be justified independently of the comparison."
+  ],
+  [
+   "Reproducible Bayesian workflows",
+   "A reproducible Bayesian workflow records the model, priors, sampler settings, seeds, software versions and every transformation so another analyst can regenerate the posterior draws.",
+   "Saving draws in a standard format with a manifest and the exact environment lets reviewers recompute summaries without rerunning an undocumented notebook.",
+   "Setting a seed without controlling chain count, threads and compiler can still change draws, so reproducibility requires the full environment rather than a seed alone."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "mcmc-foundations",
+   "options": [
+    "Gibbs sampling cycles through full conditional distributions π(θ_j|θ_{-j}, y), accepting every draw, and is a special case of Metropolis-Hastings whose proposal equals the conditional.",
+    "Markov chain Monte Carlo constructs an ergodic Markov chain whose stationary distribution is the target posterior π(θ|y), then uses correlated draws to approximate expectations E_π[g(θ)].",
+    "Metropolis-Hastings proposes θ' ~ q(·|θ), accepts with probability min{1, π(θ')q(θ|θ') / [π(θ)q(θ'|θ)]}, and otherwise repeats θ, so the ratio corrects for an asymmetric proposal."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes MCMC foundations?"
+  },
+  {
+   "id": "metropolis-hastings",
+   "options": [
+    "Gibbs sampling cycles through full conditional distributions π(θ_j|θ_{-j}, y), accepting every draw, and is a special case of Metropolis-Hastings whose proposal equals the conditional.",
+    "Metropolis-Hastings proposes θ' ~ q(·|θ), accepts with probability min{1, π(θ')q(θ|θ') / [π(θ)q(θ'|θ)]}, and otherwise repeats θ, so the ratio corrects for an asymmetric proposal.",
+    "Hamiltonian Monte Carlo augments the parameter with an auxiliary momentum and simulates Hamiltonian dynamics by leapfrog integration, accepting the endpoint through a Metropolis correction that removes discretisation bi…"
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes Metropolis-Hastings?"
+  },
+  {
+   "id": "gibbs-sampling",
+   "options": [
+    "Hamiltonian Monte Carlo augments the parameter with an auxiliary momentum and simulates Hamiltonian dynamics by leapfrog integration, accepting the endpoint through a Metropolis correction that removes discretisation bi…",
+    "MCMC diagnostics assess whether draws approximate the target through trace plots for stationarity, R-hat for agreement across chains and divergence counts for regions where the sampler fails.",
+    "Gibbs sampling cycles through full conditional distributions π(θ_j|θ_{-j}, y), accepting every draw, and is a special case of Metropolis-Hastings whose proposal equals the conditional."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes Gibbs sampling?"
+  },
+  {
+   "id": "hamiltonian-monte-carlo",
+   "options": [
+    "MCMC diagnostics assess whether draws approximate the target through trace plots for stationarity, R-hat for agreement across chains and divergence counts for regions where the sampler fails.",
+    "Effective sample size estimates the number of independent draws carrying the same information as the autocorrelated chain, computed from the integrated autocorrelation time as ESS = N/τ.",
+    "Hamiltonian Monte Carlo augments the parameter with an auxiliary momentum and simulates Hamiltonian dynamics by leapfrog integration, accepting the endpoint through a Metropolis correction that removes discretisation bi…"
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes Hamiltonian Monte Carlo?"
+  },
+  {
+   "id": "diagnostics",
+   "options": [
+    "Convergence of an MCMC algorithm means the chain's law approaches the target in a metric such as total variation, at a rate governed by the spectral gap or by drift and minorisation conditions.",
+    "Effective sample size estimates the number of independent draws carrying the same information as the autocorrelated chain, computed from the integrated autocorrelation time as ESS = N/τ.",
+    "MCMC diagnostics assess whether draws approximate the target through trace plots for stationarity, R-hat for agreement across chains and divergence counts for regions where the sampler fails."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes diagnostics?"
+  },
+  {
+   "id": "effective-sample-size",
+   "options": [
+    "Reparameterisation rewrites a model in new coordinates, such as the non-centred hierarchy θ_i = μ + σ z_i with z_i ~ N(0,1), changing the sampler's geometry without changing the target distribution.",
+    "Effective sample size estimates the number of independent draws carrying the same information as the autocorrelated chain, computed from the integrated autocorrelation time as ESS = N/τ.",
+    "Convergence of an MCMC algorithm means the chain's law approaches the target in a metric such as total variation, at a rate governed by the spectral gap or by drift and minorisation conditions."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes effective sample size?"
+  },
+  {
+   "id": "convergence",
+   "options": [
+    "Variational inference approximates the posterior by maximising the evidence lower bound ELBO(q) = E_q[log p(θ,y)] − E_q[log q(θ)] over a tractable family q, equivalent to minimising KL(q||p(θ|y)) up to a constant.",
+    "Reparameterisation rewrites a model in new coordinates, such as the non-centred hierarchy θ_i = μ + σ z_i with z_i ~ N(0,1), changing the sampler's geometry without changing the target distribution.",
+    "Convergence of an MCMC algorithm means the chain's law approaches the target in a metric such as total variation, at a rate governed by the spectral gap or by drift and minorisation conditions."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes convergence?"
+  },
+  {
+   "id": "reparameterisation",
+   "options": [
+    "Variational inference approximates the posterior by maximising the evidence lower bound ELBO(q) = E_q[log p(θ,y)] − E_q[log q(θ)] over a tractable family q, equivalent to minimising KL(q||p(θ|y)) up to a constant.",
+    "Nested sampling computes the evidence Z = ∫ p(y|θ)p(θ)dθ by evolving live points through likelihood-constrained shells and accumulating the prior volume associated with increasing likelihood.",
+    "Reparameterisation rewrites a model in new coordinates, such as the non-centred hierarchy θ_i = μ + σ z_i with z_i ~ N(0,1), changing the sampler's geometry without changing the target distribution."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes reparameterisation?"
+  },
+  {
+   "id": "variational-inference",
+   "options": [
+    "Nested sampling computes the evidence Z = ∫ p(y|θ)p(θ)dθ by evolving live points through likelihood-constrained shells and accumulating the prior volume associated with increasing likelihood.",
+    "Variational inference approximates the posterior by maximising the evidence lower bound ELBO(q) = E_q[log p(θ,y)] − E_q[log q(θ)] over a tractable family q, equivalent to minimising KL(q||p(θ|y)) up to a constant.",
+    "Bayesian model comparison ranks models by marginal likelihood p(y|M) or by predictive performance such as leave-one-out cross-validation, with Bayes factors being ratios of marginal likelihoods."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes variational inference?"
+  },
+  {
+   "id": "nested-sampling",
+   "options": [
+    "Bayesian model comparison ranks models by marginal likelihood p(y|M) or by predictive performance such as leave-one-out cross-validation, with Bayes factors being ratios of marginal likelihoods.",
+    "Nested sampling computes the evidence Z = ∫ p(y|θ)p(θ)dθ by evolving live points through likelihood-constrained shells and accumulating the prior volume associated with increasing likelihood.",
+    "A reproducible Bayesian workflow records the model, priors, sampler settings, seeds, software versions and every transformation so another analyst can regenerate the posterior draws."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes nested sampling?"
+  },
+  {
+   "id": "model-comparison",
+   "options": [
+    "Markov chain Monte Carlo constructs an ergodic Markov chain whose stationary distribution is the target posterior π(θ|y), then uses correlated draws to approximate expectations E_π[g(θ)].",
+    "A reproducible Bayesian workflow records the model, priors, sampler settings, seeds, software versions and every transformation so another analyst can regenerate the posterior draws.",
+    "Bayesian model comparison ranks models by marginal likelihood p(y|M) or by predictive performance such as leave-one-out cross-validation, with Bayes factors being ratios of marginal likelihoods."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes model comparison?"
+  },
+  {
+   "id": "reproducible-bayesian-workflows",
+   "options": [
+    "Metropolis-Hastings proposes θ' ~ q(·|θ), accepts with probability min{1, π(θ')q(θ|θ') / [π(θ)q(θ'|θ)]}, and otherwise repeats θ, so the ratio corrects for an asymmetric proposal.",
+    "A reproducible Bayesian workflow records the model, priors, sampler settings, seeds, software versions and every transformation so another analyst can regenerate the posterior draws.",
+    "Markov chain Monte Carlo constructs an ergodic Markov chain whose stationary distribution is the target posterior π(θ|y), then uses correlated draws to approximate expectations E_π[g(θ)]."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes reproducible Bayesian workflows?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "mcmc-foundations",
+   [
+    "Gibbs sampling cycles through full conditional distributions π(θ_j|θ_{-j}, y), accepting every draw, and is a special case of Metropolis-Hastings whose proposal equals the conditional.",
+    "Markov chain Monte Carlo constructs an ergodic Markov chain whose stationary distribution is the target posterior π(θ|y), then uses correlated draws to approximate expectations E_π[g(θ)].",
+    "Metropolis-Hastings proposes θ' ~ q(·|θ), accepts with probability min{1, π(θ')q(θ|θ') / [π(θ)q(θ'|θ)]}, and otherwise repeats θ, so the ratio corrects for an asymmetric proposal."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "metropolis-hastings",
+   [
+    "Gibbs sampling cycles through full conditional distributions π(θ_j|θ_{-j}, y), accepting every draw, and is a special case of Metropolis-Hastings whose proposal equals the conditional.",
+    "Metropolis-Hastings proposes θ' ~ q(·|θ), accepts with probability min{1, π(θ')q(θ|θ') / [π(θ)q(θ'|θ)]}, and otherwise repeats θ, so the ratio corrects for an asymmetric proposal.",
+    "Hamiltonian Monte Carlo augments the parameter with an auxiliary momentum and simulates Hamiltonian dynamics by leapfrog integration, accepting the endpoint through a Metropolis correction that removes discretisation bi…"
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "gibbs-sampling",
+   [
+    "Hamiltonian Monte Carlo augments the parameter with an auxiliary momentum and simulates Hamiltonian dynamics by leapfrog integration, accepting the endpoint through a Metropolis correction that removes discretisation bi…",
+    "MCMC diagnostics assess whether draws approximate the target through trace plots for stationarity, R-hat for agreement across chains and divergence counts for regions where the sampler fails.",
+    "Gibbs sampling cycles through full conditional distributions π(θ_j|θ_{-j}, y), accepting every draw, and is a special case of Metropolis-Hastings whose proposal equals the conditional."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "diagnostics",
+   [
+    "Convergence of an MCMC algorithm means the chain's law approaches the target in a metric such as total variation, at a rate governed by the spectral gap or by drift and minorisation conditions.",
+    "Effective sample size estimates the number of independent draws carrying the same information as the autocorrelated chain, computed from the integrated autocorrelation time as ESS = N/τ.",
+    "MCMC diagnostics assess whether draws approximate the target through trace plots for stationarity, R-hat for agreement across chains and divergence counts for regions where the sampler fails."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "effective-sample-size",
+   [
+    "Reparameterisation rewrites a model in new coordinates, such as the non-centred hierarchy θ_i = μ + σ z_i with z_i ~ N(0,1), changing the sampler's geometry without changing the target distribution.",
+    "Effective sample size estimates the number of independent draws carrying the same information as the autocorrelated chain, computed from the integrated autocorrelation time as ESS = N/τ.",
+    "Convergence of an MCMC algorithm means the chain's law approaches the target in a metric such as total variation, at a rate governed by the spectral gap or by drift and minorisation conditions."
+   ],
+   1
+  ],
+  [
+   "exam-6",
+   "convergence",
+   [
+    "Variational inference approximates the posterior by maximising the evidence lower bound ELBO(q) = E_q[log p(θ,y)] − E_q[log q(θ)] over a tractable family q, equivalent to minimising KL(q||p(θ|y)) up to a constant.",
+    "Reparameterisation rewrites a model in new coordinates, such as the non-centred hierarchy θ_i = μ + σ z_i with z_i ~ N(0,1), changing the sampler's geometry without changing the target distribution.",
+    "Convergence of an MCMC algorithm means the chain's law approaches the target in a metric such as total variation, at a rate governed by the spectral gap or by drift and minorisation conditions."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "reparameterisation",
+   [
+    "Variational inference approximates the posterior by maximising the evidence lower bound ELBO(q) = E_q[log p(θ,y)] − E_q[log q(θ)] over a tractable family q, equivalent to minimising KL(q||p(θ|y)) up to a constant.",
+    "Nested sampling computes the evidence Z = ∫ p(y|θ)p(θ)dθ by evolving live points through likelihood-constrained shells and accumulating the prior volume associated with increasing likelihood.",
+    "Reparameterisation rewrites a model in new coordinates, such as the non-centred hierarchy θ_i = μ + σ z_i with z_i ~ N(0,1), changing the sampler's geometry without changing the target distribution."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "nested-sampling",
+   [
+    "Bayesian model comparison ranks models by marginal likelihood p(y|M) or by predictive performance such as leave-one-out cross-validation, with Bayes factors being ratios of marginal likelihoods.",
+    "Nested sampling computes the evidence Z = ∫ p(y|θ)p(θ)dθ by evolving live points through likelihood-constrained shells and accumulating the prior volume associated with increasing likelihood.",
+    "A reproducible Bayesian workflow records the model, priors, sampler settings, seeds, software versions and every transformation so another analyst can regenerate the posterior draws."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "model-comparison",
+   [
+    "Markov chain Monte Carlo constructs an ergodic Markov chain whose stationary distribution is the target posterior π(θ|y), then uses correlated draws to approximate expectations E_π[g(θ)].",
+    "A reproducible Bayesian workflow records the model, priors, sampler settings, seeds, software versions and every transformation so another analyst can regenerate the posterior draws.",
+    "Bayesian model comparison ranks models by marginal likelihood p(y|M) or by predictive performance such as leave-one-out cross-validation, with Bayes factors being ratios of marginal likelihoods."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "reproducible-bayesian-workflows",
+   [
+    "Metropolis-Hastings proposes θ' ~ q(·|θ), accepts with probability min{1, π(θ')q(θ|θ') / [π(θ)q(θ'|θ)]}, and otherwise repeats θ, so the ratio corrects for an asymmetric proposal.",
+    "A reproducible Bayesian workflow records the model, priors, sampler settings, seeds, software versions and every transformation so another analyst can regenerate the posterior draws.",
+    "Markov chain Monte Carlo constructs an ergodic Markov chain whose stationary distribution is the target posterior π(θ|y), then uses correlated draws to approximate expectations E_π[g(θ)]."
+   ],
+   1
+  ]
+ ]
+}

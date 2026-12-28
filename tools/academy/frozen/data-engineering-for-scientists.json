@@ -1,0 +1,302 @@
+{
+ "course_id": "data-engineering-for-scientists",
+ "number": 47,
+ "topics": [
+  [
+   "Data lakes",
+   "A data lake stores raw and processed files in cheap object storage with schema applied on read, so it accepts diverse data without an upfront warehouse model.",
+   "It gives a team one repository for logs, images, exports and experimental data that can be queried by multiple engines.",
+   "Without cataloguing, ownership and retention rules, a lake becomes a swamp of duplicated and undocumented files."
+  ],
+  [
+   "Lakehouse architecture",
+   "A lakehouse adds ACID transactions, cataloguing and warehouse-style metadata on top of object storage, combining cheap storage with reliable table semantics.",
+   "It lets scientific teams run SQL and DataFrame workloads over the same governed tables without copying data into a separate warehouse.",
+   "Calling a collection of Parquet files a lakehouse without a transactional table layer leaves readers exposed to partial writes and inconsistent snapshots."
+  ],
+  [
+   "Table formats",
+   "Table formats such as Delta Lake and Apache Iceberg maintain a transaction log and snapshot metadata over data files, enabling atomic commits, time travel and concurrent readers.",
+   "They support reproducible analysis against a snapshot identifier and safe backfills that replace partitions atomically.",
+   "The log and the data files must be maintained together, and deleting old files without respecting snapshot retention breaks time travel and concurrent queries."
+  ],
+  [
+   "Orchestration",
+   "An orchestrator schedules tasks as a dependency graph, handles retries and backfills and records run status and parameters.",
+   "Airflow, Dagster and Prefect coordinate ingestion, transformation and validation steps that must run in a defined order.",
+   "Retrying a task that is not idempotent duplicates data, and a backfill that ignores downstream dependencies produces inconsistent tables."
+  ],
+  [
+   "Lineage",
+   "Lineage records which inputs, code and jobs produced an output, ideally at column granularity, so impact and provenance can be traced.",
+   "It answers what breaks if a source column changes and which dataset version a published figure used.",
+   "A lineage graph built only from table names misses column-level changes, and stale lineage is worse than none because it invites false confidence."
+  ],
+  [
+   "Schema evolution",
+   "Schema evolution adds, renames, widens or drops columns under compatibility rules, and the table format and consumers must agree on whether old readers can still read new data.",
+   "It lets a producer add a measurement without rewriting history or breaking dashboards.",
+   "Dropping or retyping a column in place can silently turn values into nulls, and renaming without updating downstream contracts breaks consumers at read time."
+  ],
+  [
+   "Data quality contracts",
+   "A data quality contract is an explicit, tested agreement between producer and consumer covering schema, nullability, ranges, uniqueness, freshness and acceptable failure behaviour.",
+   "Contracts turn tacit expectations into automated checks that stop a pipeline before bad data reaches a model or report.",
+   "A contract that checks only row counts misses distribution shift, and checks run after publication cannot prevent downstream contamination."
+  ],
+  [
+   "Governance",
+   "Governance assigns ownership, classification, retention and permitted use to datasets, with audit trails for access and change.",
+   "It makes sensitive data discoverable with its restrictions attached, rather than relying on informal knowledge.",
+   "Governance that exists only as a policy document without enforcement degrades into a catalogue of intentions."
+  ],
+  [
+   "Access control",
+   "Access control grants or denies access by role, attribute or row and column policy, following least privilege and separating production from exploratory permissions.",
+   "Row-level and column-level policies let a team share a table while protecting identifiers or restricting regions.",
+   "Granting broad table access and relying on analysts to filter sensitive columns is not access control, and stale permissions accumulate silently."
+  ],
+  [
+   "Reproducibility",
+   "Reproducibility in a data platform means a result can be regenerated from a recorded snapshot, code revision, parameters and environment, not merely from the latest table.",
+   "Pinning snapshot IDs and container images lets a reviewer rerun an analysis after upstream data have changed.",
+   "Querying 'latest' in a published analysis makes the result unreproducible as soon as the next load arrives."
+  ],
+  [
+   "Cost",
+   "Platform cost comes from storage, compute, egress and metadata operations, and it is driven by file sizes, partitioning, scan volume and idle clusters.",
+   "Compacting small files, pruning partitions and choosing the right compute size reduce cost without changing results.",
+   "Optimising only storage price ignores repeated full scans, which usually dominate the bill for analytical workloads."
+  ],
+  [
+   "Incident response",
+   "Incident response for data pipelines detects a failure, triages its scope, stops or isolates bad outputs, communicates impact and records a blameless postmortem with corrective actions.",
+   "A freshness alert and a documented rollback to the last good snapshot limit harm when a source or transformation breaks.",
+   "Deleting or overwriting the evidence during recovery prevents a root-cause analysis, and a postmortem that names individuals rather than system causes repeats the failure."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "data-lakes",
+   "options": [
+    "A lakehouse adds ACID transactions, cataloguing and warehouse-style metadata on top of object storage, combining cheap storage with reliable table semantics.",
+    "A data lake stores raw and processed files in cheap object storage with schema applied on read, so it accepts diverse data without an upfront warehouse model.",
+    "Table formats such as Delta Lake and Apache Iceberg maintain a transaction log and snapshot metadata over data files, enabling atomic commits, time travel and concurrent readers."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes data lakes?"
+  },
+  {
+   "id": "lakehouse-architecture",
+   "options": [
+    "An orchestrator schedules tasks as a dependency graph, handles retries and backfills and records run status and parameters.",
+    "Table formats such as Delta Lake and Apache Iceberg maintain a transaction log and snapshot metadata over data files, enabling atomic commits, time travel and concurrent readers.",
+    "A lakehouse adds ACID transactions, cataloguing and warehouse-style metadata on top of object storage, combining cheap storage with reliable table semantics."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes lakehouse architecture?"
+  },
+  {
+   "id": "table-formats",
+   "options": [
+    "Table formats such as Delta Lake and Apache Iceberg maintain a transaction log and snapshot metadata over data files, enabling atomic commits, time travel and concurrent readers.",
+    "An orchestrator schedules tasks as a dependency graph, handles retries and backfills and records run status and parameters.",
+    "Lineage records which inputs, code and jobs produced an output, ideally at column granularity, so impact and provenance can be traced."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes table formats?"
+  },
+  {
+   "id": "orchestration",
+   "options": [
+    "Lineage records which inputs, code and jobs produced an output, ideally at column granularity, so impact and provenance can be traced.",
+    "Schema evolution adds, renames, widens or drops columns under compatibility rules, and the table format and consumers must agree on whether old readers can still read new data.",
+    "An orchestrator schedules tasks as a dependency graph, handles retries and backfills and records run status and parameters."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes orchestration?"
+  },
+  {
+   "id": "lineage",
+   "options": [
+    "Lineage records which inputs, code and jobs produced an output, ideally at column granularity, so impact and provenance can be traced.",
+    "A data quality contract is an explicit, tested agreement between producer and consumer covering schema, nullability, ranges, uniqueness, freshness and acceptable failure behaviour.",
+    "Schema evolution adds, renames, widens or drops columns under compatibility rules, and the table format and consumers must agree on whether old readers can still read new data."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes lineage?"
+  },
+  {
+   "id": "schema-evolution",
+   "options": [
+    "Schema evolution adds, renames, widens or drops columns under compatibility rules, and the table format and consumers must agree on whether old readers can still read new data.",
+    "Governance assigns ownership, classification, retention and permitted use to datasets, with audit trails for access and change.",
+    "A data quality contract is an explicit, tested agreement between producer and consumer covering schema, nullability, ranges, uniqueness, freshness and acceptable failure behaviour."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes schema evolution?"
+  },
+  {
+   "id": "data-quality-contracts",
+   "options": [
+    "Governance assigns ownership, classification, retention and permitted use to datasets, with audit trails for access and change.",
+    "A data quality contract is an explicit, tested agreement between producer and consumer covering schema, nullability, ranges, uniqueness, freshness and acceptable failure behaviour.",
+    "Access control grants or denies access by role, attribute or row and column policy, following least privilege and separating production from exploratory permissions."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes data quality contracts?"
+  },
+  {
+   "id": "governance",
+   "options": [
+    "Governance assigns ownership, classification, retention and permitted use to datasets, with audit trails for access and change.",
+    "Access control grants or denies access by role, attribute or row and column policy, following least privilege and separating production from exploratory permissions.",
+    "Reproducibility in a data platform means a result can be regenerated from a recorded snapshot, code revision, parameters and environment, not merely from the latest table."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes governance?"
+  },
+  {
+   "id": "access-control",
+   "options": [
+    "Platform cost comes from storage, compute, egress and metadata operations, and it is driven by file sizes, partitioning, scan volume and idle clusters.",
+    "Access control grants or denies access by role, attribute or row and column policy, following least privilege and separating production from exploratory permissions.",
+    "Reproducibility in a data platform means a result can be regenerated from a recorded snapshot, code revision, parameters and environment, not merely from the latest table."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes access control?"
+  },
+  {
+   "id": "reproducibility",
+   "options": [
+    "Reproducibility in a data platform means a result can be regenerated from a recorded snapshot, code revision, parameters and environment, not merely from the latest table.",
+    "Incident response for data pipelines detects a failure, triages its scope, stops or isolates bad outputs, communicates impact and records a blameless postmortem with corrective actions.",
+    "Platform cost comes from storage, compute, egress and metadata operations, and it is driven by file sizes, partitioning, scan volume and idle clusters."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes reproducibility?"
+  },
+  {
+   "id": "cost",
+   "options": [
+    "A data lake stores raw and processed files in cheap object storage with schema applied on read, so it accepts diverse data without an upfront warehouse model.",
+    "Incident response for data pipelines detects a failure, triages its scope, stops or isolates bad outputs, communicates impact and records a blameless postmortem with corrective actions.",
+    "Platform cost comes from storage, compute, egress and metadata operations, and it is driven by file sizes, partitioning, scan volume and idle clusters."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes cost?"
+  },
+  {
+   "id": "incident-response",
+   "options": [
+    "A data lake stores raw and processed files in cheap object storage with schema applied on read, so it accepts diverse data without an upfront warehouse model.",
+    "A lakehouse adds ACID transactions, cataloguing and warehouse-style metadata on top of object storage, combining cheap storage with reliable table semantics.",
+    "Incident response for data pipelines detects a failure, triages its scope, stops or isolates bad outputs, communicates impact and records a blameless postmortem with corrective actions."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes incident response?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "data-lakes",
+   [
+    "A lakehouse adds ACID transactions, cataloguing and warehouse-style metadata on top of object storage, combining cheap storage with reliable table semantics.",
+    "A data lake stores raw and processed files in cheap object storage with schema applied on read, so it accepts diverse data without an upfront warehouse model.",
+    "Table formats such as Delta Lake and Apache Iceberg maintain a transaction log and snapshot metadata over data files, enabling atomic commits, time travel and concurrent readers."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "lakehouse-architecture",
+   [
+    "An orchestrator schedules tasks as a dependency graph, handles retries and backfills and records run status and parameters.",
+    "Table formats such as Delta Lake and Apache Iceberg maintain a transaction log and snapshot metadata over data files, enabling atomic commits, time travel and concurrent readers.",
+    "A lakehouse adds ACID transactions, cataloguing and warehouse-style metadata on top of object storage, combining cheap storage with reliable table semantics."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "table-formats",
+   [
+    "Table formats such as Delta Lake and Apache Iceberg maintain a transaction log and snapshot metadata over data files, enabling atomic commits, time travel and concurrent readers.",
+    "An orchestrator schedules tasks as a dependency graph, handles retries and backfills and records run status and parameters.",
+    "Lineage records which inputs, code and jobs produced an output, ideally at column granularity, so impact and provenance can be traced."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "lineage",
+   [
+    "Lineage records which inputs, code and jobs produced an output, ideally at column granularity, so impact and provenance can be traced.",
+    "A data quality contract is an explicit, tested agreement between producer and consumer covering schema, nullability, ranges, uniqueness, freshness and acceptable failure behaviour.",
+    "Schema evolution adds, renames, widens or drops columns under compatibility rules, and the table format and consumers must agree on whether old readers can still read new data."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "schema-evolution",
+   [
+    "Schema evolution adds, renames, widens or drops columns under compatibility rules, and the table format and consumers must agree on whether old readers can still read new data.",
+    "Governance assigns ownership, classification, retention and permitted use to datasets, with audit trails for access and change.",
+    "A data quality contract is an explicit, tested agreement between producer and consumer covering schema, nullability, ranges, uniqueness, freshness and acceptable failure behaviour."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "data-quality-contracts",
+   [
+    "Governance assigns ownership, classification, retention and permitted use to datasets, with audit trails for access and change.",
+    "A data quality contract is an explicit, tested agreement between producer and consumer covering schema, nullability, ranges, uniqueness, freshness and acceptable failure behaviour.",
+    "Access control grants or denies access by role, attribute or row and column policy, following least privilege and separating production from exploratory permissions."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "governance",
+   [
+    "Governance assigns ownership, classification, retention and permitted use to datasets, with audit trails for access and change.",
+    "Access control grants or denies access by role, attribute or row and column policy, following least privilege and separating production from exploratory permissions.",
+    "Reproducibility in a data platform means a result can be regenerated from a recorded snapshot, code revision, parameters and environment, not merely from the latest table."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "reproducibility",
+   [
+    "Reproducibility in a data platform means a result can be regenerated from a recorded snapshot, code revision, parameters and environment, not merely from the latest table.",
+    "Incident response for data pipelines detects a failure, triages its scope, stops or isolates bad outputs, communicates impact and records a blameless postmortem with corrective actions.",
+    "Platform cost comes from storage, compute, egress and metadata operations, and it is driven by file sizes, partitioning, scan volume and idle clusters."
+   ],
+   0
+  ],
+  [
+   "exam-9",
+   "cost",
+   [
+    "A data lake stores raw and processed files in cheap object storage with schema applied on read, so it accepts diverse data without an upfront warehouse model.",
+    "Incident response for data pipelines detects a failure, triages its scope, stops or isolates bad outputs, communicates impact and records a blameless postmortem with corrective actions.",
+    "Platform cost comes from storage, compute, egress and metadata operations, and it is driven by file sizes, partitioning, scan volume and idle clusters."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "incident-response",
+   [
+    "A data lake stores raw and processed files in cheap object storage with schema applied on read, so it accepts diverse data without an upfront warehouse model.",
+    "A lakehouse adds ACID transactions, cataloguing and warehouse-style metadata on top of object storage, combining cheap storage with reliable table semantics.",
+    "Incident response for data pipelines detects a failure, triages its scope, stops or isolates bad outputs, communicates impact and records a blameless postmortem with corrective actions."
+   ],
+   2
+  ]
+ ]
+}

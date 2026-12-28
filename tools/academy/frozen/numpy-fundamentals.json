@@ -1,0 +1,218 @@
+{
+ "course_id": "numpy-fundamentals",
+ "number": 6,
+ "topics": [
+  [
+   "Arrays and dtypes",
+   "A NumPy array is a fixed-type, contiguous block of values with a shape and strides.",
+   "Choosing a dtype controls memory and precision, and an integer array silently truncates decimals.",
+   "Reading a numeric column as an integer array after division loses the fractional part."
+  ],
+  [
+   "Shape and reshape",
+   "Shape describes the length of each dimension, and reshape reinterprets the same data with a new shape.",
+   "Keeping a matrix as (rows, features) is what libraries expect, and a stray (features,) vector breaks many operations.",
+   "Reshaping without checking the total size raises an error or, worse, silently reorders data when using flatten."
+  ],
+  [
+   "Indexing and slicing",
+   "Basic slicing returns a view, while advanced indexing returns a copy; modifying one affects the original.",
+   "Assigning into a slice is an efficient way to update selected rows, while mutating a copy does nothing.",
+   "Assuming fancy indexing returns a view leads to assignments that silently have no effect."
+  ],
+  [
+   "Broadcasting",
+   "Broadcasting stretches arrays with compatible trailing dimensions so operations can be expressed without explicit loops.",
+   "Subtracting a column mean from every row is a broadcast and is both concise and fast.",
+   "Broadcasting a (n,) vector against a (n, m) matrix may align along the wrong axis and produce a plausible but wrong result."
+  ],
+  [
+   "Vectorisation",
+   "Vectorisation expresses an operation over a whole array so the loop runs in compiled code.",
+   "Replacing a Python loop over rows with array arithmetic can be orders of magnitude faster.",
+   "Vectorising an operation that cannot be expressed elementwise can raise memory use dramatically."
+  ],
+  [
+   "Aggregations and axes",
+   "An aggregation reduces values along an axis, and the axis argument names the dimension that disappears.",
+   "axis=0 aggregates across rows, producing one value per column, which is usually what a column summary needs.",
+   "Using the wrong axis produces a result with the right type and the wrong meaning."
+  ],
+  [
+   "Boolean masks",
+   "A boolean mask selects elements where a condition is true and can be combined with logical operators.",
+   "Filtering rows with df[df.revenue > 0] is a mask operation that preserves the row index.",
+   "Using and/or instead of &/| on arrays evaluates truth values elementwise incorrectly."
+  ],
+  [
+   "Random numbers, missing values and floating point",
+   "A random number generator produces reproducible streams from a seed, NaN propagates through most arithmetic, and floating-point equality is rarely exact.",
+   "Passing an explicit generator makes a simulation repeatable, while np.isnan and a tolerance such as np.allclose keep comparisons honest.",
+   "Calling the global random state makes results depend on the order of unrelated code, and comparing a computed value to zero with == can fail because of accumulated rounding error."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "arrays-and-dtypes",
+   "options": [
+    "A NumPy array is a fixed-type, contiguous block of values with a shape and strides.",
+    "Shape describes the length of each dimension, and reshape reinterprets the same data with a new shape.",
+    "Basic slicing returns a view, while advanced indexing returns a copy; modifying one affects the original."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes arrays and dtypes?"
+  },
+  {
+   "id": "shape-and-reshape",
+   "options": [
+    "Broadcasting stretches arrays with compatible trailing dimensions so operations can be expressed without explicit loops.",
+    "Basic slicing returns a view, while advanced indexing returns a copy; modifying one affects the original.",
+    "Shape describes the length of each dimension, and reshape reinterprets the same data with a new shape."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes shape and reshape?"
+  },
+  {
+   "id": "indexing-and-slicing",
+   "options": [
+    "Basic slicing returns a view, while advanced indexing returns a copy; modifying one affects the original.",
+    "Vectorisation expresses an operation over a whole array so the loop runs in compiled code.",
+    "Broadcasting stretches arrays with compatible trailing dimensions so operations can be expressed without explicit loops."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes indexing and slicing?"
+  },
+  {
+   "id": "broadcasting",
+   "options": [
+    "Broadcasting stretches arrays with compatible trailing dimensions so operations can be expressed without explicit loops.",
+    "An aggregation reduces values along an axis, and the axis argument names the dimension that disappears.",
+    "Vectorisation expresses an operation over a whole array so the loop runs in compiled code."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes broadcasting?"
+  },
+  {
+   "id": "vectorisation",
+   "options": [
+    "Vectorisation expresses an operation over a whole array so the loop runs in compiled code.",
+    "An aggregation reduces values along an axis, and the axis argument names the dimension that disappears.",
+    "A boolean mask selects elements where a condition is true and can be combined with logical operators."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes vectorisation?"
+  },
+  {
+   "id": "aggregations-and-axes",
+   "options": [
+    "A boolean mask selects elements where a condition is true and can be combined with logical operators.",
+    "A random number generator produces reproducible streams from a seed, NaN propagates through most arithmetic, and floating-point equality is rarely exact.",
+    "An aggregation reduces values along an axis, and the axis argument names the dimension that disappears."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes aggregations and axes?"
+  },
+  {
+   "id": "boolean-masks",
+   "options": [
+    "A random number generator produces reproducible streams from a seed, NaN propagates through most arithmetic, and floating-point equality is rarely exact.",
+    "A boolean mask selects elements where a condition is true and can be combined with logical operators.",
+    "A NumPy array is a fixed-type, contiguous block of values with a shape and strides."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes boolean masks?"
+  },
+  {
+   "id": "random-numbers-missing-values-and-floating-point",
+   "options": [
+    "A random number generator produces reproducible streams from a seed, NaN propagates through most arithmetic, and floating-point equality is rarely exact.",
+    "A NumPy array is a fixed-type, contiguous block of values with a shape and strides.",
+    "Shape describes the length of each dimension, and reshape reinterprets the same data with a new shape."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes random numbers, missing values and floating point?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "arrays-and-dtypes",
+   [
+    "A NumPy array is a fixed-type, contiguous block of values with a shape and strides.",
+    "Shape describes the length of each dimension, and reshape reinterprets the same data with a new shape.",
+    "Basic slicing returns a view, while advanced indexing returns a copy; modifying one affects the original."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "shape-and-reshape",
+   [
+    "Broadcasting stretches arrays with compatible trailing dimensions so operations can be expressed without explicit loops.",
+    "Basic slicing returns a view, while advanced indexing returns a copy; modifying one affects the original.",
+    "Shape describes the length of each dimension, and reshape reinterprets the same data with a new shape."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "indexing-and-slicing",
+   [
+    "Basic slicing returns a view, while advanced indexing returns a copy; modifying one affects the original.",
+    "Vectorisation expresses an operation over a whole array so the loop runs in compiled code.",
+    "Broadcasting stretches arrays with compatible trailing dimensions so operations can be expressed without explicit loops."
+   ],
+   0
+  ],
+  [
+   "exam-4",
+   "broadcasting",
+   [
+    "Broadcasting stretches arrays with compatible trailing dimensions so operations can be expressed without explicit loops.",
+    "An aggregation reduces values along an axis, and the axis argument names the dimension that disappears.",
+    "Vectorisation expresses an operation over a whole array so the loop runs in compiled code."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "vectorisation",
+   [
+    "Vectorisation expresses an operation over a whole array so the loop runs in compiled code.",
+    "An aggregation reduces values along an axis, and the axis argument names the dimension that disappears.",
+    "A boolean mask selects elements where a condition is true and can be combined with logical operators."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "aggregations-and-axes",
+   [
+    "A boolean mask selects elements where a condition is true and can be combined with logical operators.",
+    "A random number generator produces reproducible streams from a seed, NaN propagates through most arithmetic, and floating-point equality is rarely exact.",
+    "An aggregation reduces values along an axis, and the axis argument names the dimension that disappears."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "boolean-masks",
+   [
+    "A random number generator produces reproducible streams from a seed, NaN propagates through most arithmetic, and floating-point equality is rarely exact.",
+    "A boolean mask selects elements where a condition is true and can be combined with logical operators.",
+    "A NumPy array is a fixed-type, contiguous block of values with a shape and strides."
+   ],
+   1
+  ],
+  [
+   "exam-8",
+   "random-numbers-missing-values-and-floating-point",
+   [
+    "A random number generator produces reproducible streams from a seed, NaN propagates through most arithmetic, and floating-point equality is rarely exact.",
+    "A NumPy array is a fixed-type, contiguous block of values with a shape and strides.",
+    "Shape describes the length of each dimension, and reshape reinterprets the same data with a new shape."
+   ],
+   0
+  ]
+ ]
+}

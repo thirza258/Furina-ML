@@ -1,0 +1,302 @@
+{
+ "course_id": "advanced-pandas",
+ "number": 14,
+ "topics": [
+  [
+   "MultiIndex construction and access",
+   "A MultiIndex is a hierarchical row or column index with named levels that supports grouping and selection across several keys.",
+   "A sales table indexed by region and month allows .xs to extract one region and groupby(level=...) to aggregate across months.",
+   "Slicing a MultiIndex with .loc requires sorted levels or an explicit sort_index call, otherwise partial lookups raise or return unexpected rows."
+  ],
+  [
+   "Label and positional indexing",
+   "loc selects by index and column labels, iloc selects by integer position, and at and iat provide scalar fast paths.",
+   "loc with a boolean mask is the safe way to update rows, and iloc is appropriate when position is the only reliable identifier.",
+   "Chained assignment such as df[df.a > 0]['b'] = 0 can modify a copy and leave the original unchanged, so use a single loc call."
+  ],
+  [
+   "GroupBy apply",
+   "groupby(...).apply passes each group as a DataFrame or Series to a function and combines the returned objects into a result.",
+   "A custom regression slope or data-quality check per store is naturally expressed as a groupby-apply when no built-in aggregation exists.",
+   "A function that returns a Series with the original index can cause pandas to align and reshape results unexpectedly, creating duplicate or missing rows."
+  ],
+  [
+   "Transformations within groups",
+   "groupby(...).transform returns a result aligned to the original row index, which makes it suitable for broadcasting a group-level value back to every row.",
+   "Dividing each customer's spend by that customer's total uses transform to compute a within-customer share without a separate merge.",
+   "Using apply for a task that needs row-aligned output forces an extra join and risks dropping the index, while transform handles it directly."
+  ],
+  [
+   "Aggregation pipelines",
+   "An aggregation pipeline applies several functions to selected columns and names the outputs in one groupby call.",
+   "Named aggregation with agg(revenue_sum=('revenue', 'sum'), orders=('order_id', 'nunique')) produces a clean report table in one pass.",
+   "Reusing the same output name for two aggregations overwrites one silently, and aggregating a string column with sum concatenates text instead of counting."
+  ],
+  [
+   "Pivoting tables",
+   "pivot reshapes long data into a matrix of index and column labels, while pivot_table also aggregates duplicate combinations.",
+   "A month-by-segment revenue matrix for a report is built with pivot_table and an explicit sum aggregation.",
+   "pivot raises when an index-column pair repeats, and pivot_table silently averages duplicates unless the aggregation is stated explicitly."
+  ],
+  [
+   "Reshaping between wide and long",
+   "melt converts columns into key-value rows, and stack and unstack move data between index levels and columns.",
+   "Plotting libraries and groupby usually expect long data, so melt is used before faceting a wide monthly table.",
+   "stack drops missing values by default, which changes row counts and can make a complete table look sparse unless dropna=False is set."
+  ],
+  [
+   "Window operations",
+   "rolling, expanding and exponentially weighted windows compute statistics over a moving or cumulative subset of ordered rows.",
+   "A seven-day rolling average smooths daily demand, and an expanding maximum tracks a customer's cumulative record high.",
+   "rolling uses a window-sized default min_periods, so the first rows are missing unless min_periods is set deliberately."
+  ],
+  [
+   "Categorical data type",
+   "The categorical dtype stores repeated string values as integer codes plus a level table, optionally with an explicit order.",
+   "Low-cardinality columns such as country or plan tier save memory and preserve a defined display order in groupby and charts.",
+   "Comparing a categorical column with a plain string that is not one of its categories produces all-False results rather than an error."
+  ],
+  [
+   "Time-based operations",
+   "Datetime conversions, timezone handling, resampling and date offsets let pandas aggregate and align observations on a defined time grid.",
+   "resample('MS').sum() converts transaction timestamps into monthly revenue, and tz_localize prevents daylight-saving collisions.",
+   "Mixing timezone-aware and timezone-naive timestamps raises errors or shifts results, and dayfirst misparses ambiguous dates such as 03/04/2024."
+  ],
+  [
+   "Merging strategies",
+   "A merge combines rows from two tables on shared keys using inner, left, right, outer or cross semantics, with validation options for key relationships.",
+   "Enriching transactions with a customer dimension uses a left join plus validate='many_to_one' to prove each transaction matches at most one customer.",
+   "Duplicate keys on the right table multiply rows without warning, inflating totals unless validate or a deduplication step catches it."
+  ],
+  [
+   "Performance and memory",
+   "Pandas performance depends on dtypes, copies, row-wise Python calls and memory layout more than on the number of lines of code.",
+   "Converting object strings to category, downcasting floats and reading only needed columns can cut a large table's memory use severalfold.",
+   "Iterating with iterrows creates a Series per row and is dramatically slower than column arithmetic or itertuples."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "multiindex-construction-and-access",
+   "options": [
+    "A MultiIndex is a hierarchical row or column index with named levels that supports grouping and selection across several keys.",
+    "groupby(...).apply passes each group as a DataFrame or Series to a function and combines the returned objects into a result.",
+    "loc selects by index and column labels, iloc selects by integer position, and at and iat provide scalar fast paths."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes MultiIndex construction and access?"
+  },
+  {
+   "id": "label-and-positional-indexing",
+   "options": [
+    "groupby(...).apply passes each group as a DataFrame or Series to a function and combines the returned objects into a result.",
+    "groupby(...).transform returns a result aligned to the original row index, which makes it suitable for broadcasting a group-level value back to every row.",
+    "loc selects by index and column labels, iloc selects by integer position, and at and iat provide scalar fast paths."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes label and positional indexing?"
+  },
+  {
+   "id": "groupby-apply",
+   "options": [
+    "An aggregation pipeline applies several functions to selected columns and names the outputs in one groupby call.",
+    "groupby(...).apply passes each group as a DataFrame or Series to a function and combines the returned objects into a result.",
+    "groupby(...).transform returns a result aligned to the original row index, which makes it suitable for broadcasting a group-level value back to every row."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes GroupBy apply?"
+  },
+  {
+   "id": "transformations-within-groups",
+   "options": [
+    "groupby(...).transform returns a result aligned to the original row index, which makes it suitable for broadcasting a group-level value back to every row.",
+    "An aggregation pipeline applies several functions to selected columns and names the outputs in one groupby call.",
+    "pivot reshapes long data into a matrix of index and column labels, while pivot_table also aggregates duplicate combinations."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes transformations within groups?"
+  },
+  {
+   "id": "aggregation-pipelines",
+   "options": [
+    "pivot reshapes long data into a matrix of index and column labels, while pivot_table also aggregates duplicate combinations.",
+    "melt converts columns into key-value rows, and stack and unstack move data between index levels and columns.",
+    "An aggregation pipeline applies several functions to selected columns and names the outputs in one groupby call."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes aggregation pipelines?"
+  },
+  {
+   "id": "pivoting-tables",
+   "options": [
+    "rolling, expanding and exponentially weighted windows compute statistics over a moving or cumulative subset of ordered rows.",
+    "pivot reshapes long data into a matrix of index and column labels, while pivot_table also aggregates duplicate combinations.",
+    "melt converts columns into key-value rows, and stack and unstack move data between index levels and columns."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes pivoting tables?"
+  },
+  {
+   "id": "reshaping-between-wide-and-long",
+   "options": [
+    "rolling, expanding and exponentially weighted windows compute statistics over a moving or cumulative subset of ordered rows.",
+    "melt converts columns into key-value rows, and stack and unstack move data between index levels and columns.",
+    "The categorical dtype stores repeated string values as integer codes plus a level table, optionally with an explicit order."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes reshaping between wide and long?"
+  },
+  {
+   "id": "window-operations",
+   "options": [
+    "Datetime conversions, timezone handling, resampling and date offsets let pandas aggregate and align observations on a defined time grid.",
+    "The categorical dtype stores repeated string values as integer codes plus a level table, optionally with an explicit order.",
+    "rolling, expanding and exponentially weighted windows compute statistics over a moving or cumulative subset of ordered rows."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes window operations?"
+  },
+  {
+   "id": "categorical-data-type",
+   "options": [
+    "A merge combines rows from two tables on shared keys using inner, left, right, outer or cross semantics, with validation options for key relationships.",
+    "Datetime conversions, timezone handling, resampling and date offsets let pandas aggregate and align observations on a defined time grid.",
+    "The categorical dtype stores repeated string values as integer codes plus a level table, optionally with an explicit order."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes categorical data type?"
+  },
+  {
+   "id": "time-based-operations",
+   "options": [
+    "Pandas performance depends on dtypes, copies, row-wise Python calls and memory layout more than on the number of lines of code.",
+    "Datetime conversions, timezone handling, resampling and date offsets let pandas aggregate and align observations on a defined time grid.",
+    "A merge combines rows from two tables on shared keys using inner, left, right, outer or cross semantics, with validation options for key relationships."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes time-based operations?"
+  },
+  {
+   "id": "merging-strategies",
+   "options": [
+    "Pandas performance depends on dtypes, copies, row-wise Python calls and memory layout more than on the number of lines of code.",
+    "A merge combines rows from two tables on shared keys using inner, left, right, outer or cross semantics, with validation options for key relationships.",
+    "A MultiIndex is a hierarchical row or column index with named levels that supports grouping and selection across several keys."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes merging strategies?"
+  },
+  {
+   "id": "performance-and-memory",
+   "options": [
+    "A MultiIndex is a hierarchical row or column index with named levels that supports grouping and selection across several keys.",
+    "loc selects by index and column labels, iloc selects by integer position, and at and iat provide scalar fast paths.",
+    "Pandas performance depends on dtypes, copies, row-wise Python calls and memory layout more than on the number of lines of code."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes performance and memory?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "multiindex-construction-and-access",
+   [
+    "A MultiIndex is a hierarchical row or column index with named levels that supports grouping and selection across several keys.",
+    "groupby(...).apply passes each group as a DataFrame or Series to a function and combines the returned objects into a result.",
+    "loc selects by index and column labels, iloc selects by integer position, and at and iat provide scalar fast paths."
+   ],
+   0
+  ],
+  [
+   "exam-2",
+   "label-and-positional-indexing",
+   [
+    "groupby(...).apply passes each group as a DataFrame or Series to a function and combines the returned objects into a result.",
+    "groupby(...).transform returns a result aligned to the original row index, which makes it suitable for broadcasting a group-level value back to every row.",
+    "loc selects by index and column labels, iloc selects by integer position, and at and iat provide scalar fast paths."
+   ],
+   2
+  ],
+  [
+   "exam-3",
+   "groupby-apply",
+   [
+    "An aggregation pipeline applies several functions to selected columns and names the outputs in one groupby call.",
+    "groupby(...).apply passes each group as a DataFrame or Series to a function and combines the returned objects into a result.",
+    "groupby(...).transform returns a result aligned to the original row index, which makes it suitable for broadcasting a group-level value back to every row."
+   ],
+   1
+  ],
+  [
+   "exam-4",
+   "aggregation-pipelines",
+   [
+    "pivot reshapes long data into a matrix of index and column labels, while pivot_table also aggregates duplicate combinations.",
+    "melt converts columns into key-value rows, and stack and unstack move data between index levels and columns.",
+    "An aggregation pipeline applies several functions to selected columns and names the outputs in one groupby call."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "pivoting-tables",
+   [
+    "rolling, expanding and exponentially weighted windows compute statistics over a moving or cumulative subset of ordered rows.",
+    "pivot reshapes long data into a matrix of index and column labels, while pivot_table also aggregates duplicate combinations.",
+    "melt converts columns into key-value rows, and stack and unstack move data between index levels and columns."
+   ],
+   1
+  ],
+  [
+   "exam-6",
+   "reshaping-between-wide-and-long",
+   [
+    "rolling, expanding and exponentially weighted windows compute statistics over a moving or cumulative subset of ordered rows.",
+    "melt converts columns into key-value rows, and stack and unstack move data between index levels and columns.",
+    "The categorical dtype stores repeated string values as integer codes plus a level table, optionally with an explicit order."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "window-operations",
+   [
+    "Datetime conversions, timezone handling, resampling and date offsets let pandas aggregate and align observations on a defined time grid.",
+    "The categorical dtype stores repeated string values as integer codes plus a level table, optionally with an explicit order.",
+    "rolling, expanding and exponentially weighted windows compute statistics over a moving or cumulative subset of ordered rows."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "time-based-operations",
+   [
+    "Pandas performance depends on dtypes, copies, row-wise Python calls and memory layout more than on the number of lines of code.",
+    "Datetime conversions, timezone handling, resampling and date offsets let pandas aggregate and align observations on a defined time grid.",
+    "A merge combines rows from two tables on shared keys using inner, left, right, outer or cross semantics, with validation options for key relationships."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "merging-strategies",
+   [
+    "Pandas performance depends on dtypes, copies, row-wise Python calls and memory layout more than on the number of lines of code.",
+    "A merge combines rows from two tables on shared keys using inner, left, right, outer or cross semantics, with validation options for key relationships.",
+    "A MultiIndex is a hierarchical row or column index with named levels that supports grouping and selection across several keys."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "performance-and-memory",
+   [
+    "A MultiIndex is a hierarchical row or column index with named levels that supports grouping and selection across several keys.",
+    "loc selects by index and column labels, iloc selects by integer position, and at and iat provide scalar fast paths.",
+    "Pandas performance depends on dtypes, copies, row-wise Python calls and memory layout more than on the number of lines of code."
+   ],
+   2
+  ]
+ ]
+}
