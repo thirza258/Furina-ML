@@ -101,6 +101,9 @@ DATA_SCIENCE_COURSES = (
     ("reinforcement-learning", "DS53 · Reinforcement Learning & Decision Intelligence"),
     ("graph-machine-learning", "DS54 · Graph Machine Learning & GNNs"),
     ("production-ml-engineering", "DS55 · Production ML Engineering & MLOps"),
+    ("vector-search-retrieval", "DS56 · Vector Search & Information Retrieval"),
+    ("language-models-from-scratch", "DS57 · Language Models from Scratch"),
+    ("diffusion-generative-models", "DS58 · Diffusion & Generative Models"),
 )
 
 START_TIMEOUT_SECONDS = 180

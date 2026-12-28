@@ -1,0 +1,302 @@
+{
+ "course_id": "language-models-from-scratch",
+ "number": 57,
+ "topics": [
+  [
+   "Language modelling and perplexity",
+   "Assigning a probability to every token sequence as a product of next-token conditionals, and scoring a model by the exponential of its average negative log-likelihood on held-out text.",
+   "Perplexity compares models that share a tokeniser on the same test text: the lower it is, the less the model is surprised by real text.",
+   "Comparing perplexities across different tokenisers: they measure surprise per token, and tokens differ in length, so convert to bits per character or per byte first."
+  ],
+  [
+   "Tokenisation and byte-pair encoding",
+   "Splitting text into units from a vocabulary learned by repeatedly merging the most frequent adjacent pair of symbols, starting from characters or bytes.",
+   "Subword vocabularies of tens of thousands of units balance sequence length against vocabulary size, and represent unseen words by composing known pieces.",
+   "Assuming a tokeniser treats all languages alike: vocabularies learned mostly from English split other scripts into many more tokens, which raises cost and uses up the context."
+  ],
+  [
+   "N-gram models and smoothing",
+   "Estimating the next token's probability from counts of the preceding n − 1 tokens, with smoothing or back-off moving probability towards continuations never seen in training.",
+   "They are fast, interpretable baselines; add-k, interpolation and Kneser-Ney smoothing decide how much probability unseen continuations receive.",
+   "Leaving unseen n-grams with zero probability, which makes perplexity infinite on any test text that contains one."
+  ],
+  [
+   "Neural language models",
+   "Learned token embeddings passed through a network that outputs a softmax over the vocabulary, trained on cross-entropy so that similar contexts share statistical strength.",
+   "Even a fixed-window neural model beats n-grams by generalising across similar words; recurrent and attention-based models remove the fixed window.",
+   "Evaluating on text that overlaps the training data, which rewards memorisation and overstates how well the model generalises."
+  ],
+  [
+   "Attention",
+   "Computing each position's output as a weighted average of value vectors, with weights from a softmax over scaled dot products between that position's query and every key.",
+   "A causal mask hides future positions for next-token prediction, and multi-head attention lets different heads track different relations in parallel.",
+   "Forgetting the 1/√d scaling or the causal mask: unscaled logits saturate the softmax, and an unmasked model learns to copy the token it should predict."
+  ],
+  [
+   "The transformer block",
+   "A residual unit applying layer-normalised self-attention and then a position-wise feed-forward network, each added back to its input so signals and gradients pass through deep stacks.",
+   "Decoder-only language models stack such blocks; normalising before each sub-layer (pre-norm) trains more stably as depth grows.",
+   "Leaving out the residual connections or the normalisation in a small model, after which deeper stacks fail to train or diverge."
+  ],
+  [
+   "Positional information",
+   "Signals that tell an order-blind attention layer where each token sits: added sinusoidal or learned vectors, or rotations of queries and keys that depend on position.",
+   "Relative schemes such as rotary embeddings make attention depend on distance and extend more gracefully to longer contexts than learned absolute positions.",
+   "Expecting a model to work beyond the context length it was trained on: positions it never saw give unreliable behaviour."
+  ],
+  [
+   "Training at scale",
+   "Optimising billions of parameters on trillions of tokens with adaptive optimisers, learning-rate warm-up and decay, mixed precision, and data, tensor or pipeline parallelism.",
+   "Scaling studies relate loss to parameters, data and compute, and guide how a fixed budget is divided between model size and training tokens.",
+   "Extrapolating a scaling curve far beyond the measured range, or neglecting data quality and deduplication, which matter as much as size."
+  ],
+  [
+   "Decoding and sampling",
+   "Turning next-token distributions into text by greedy choice, beam search or sampling, optionally reshaped by a temperature or truncated with top-k or nucleus (top-p) filtering.",
+   "Greedy and beam search suit tasks with one correct answer; sampling at a moderate temperature with nucleus truncation gives more varied open-ended text.",
+   "Using greedy or beam search for open-ended generation, which tends to produce repetitive, degenerate text."
+  ],
+  [
+   "Evaluating language models",
+   "Measuring held-out likelihood, performance on benchmark tasks, and human or model judgements of quality, safety and factuality, each of which answers a different question.",
+   "Report perplexity for modelling quality, task accuracy for capabilities and targeted tests for behaviour, and check benchmarks for overlap with the training data.",
+   "Treating one benchmark score as general capability, when leaked test items and prompt wording can move the score without any real improvement."
+  ],
+  [
+   "Fine-tuning and adaptation",
+   "Further training a pretrained model on task or instruction data, either updating every weight or only small added parameters such as low-rank adapters.",
+   "Low-rank adaptation trains a small fraction of the parameters while the base model stays frozen, so many adapters can share one base model.",
+   "Fine-tuning on a narrow dataset with a high learning rate, which erodes abilities the base model had (catastrophic forgetting)."
+  ],
+  [
+   "Risks, bias and limits",
+   "Fluent but false statements, reproduction of biases and of private or copyrighted training text, misuse, and the energy and compute costs of training and serving these models.",
+   "Document training data and intended use, evaluate harmful outputs and disparities across groups, and keep people responsible for consequential uses.",
+   "Taking fluent output as evidence of correctness or understanding: check claims against sources before relying on them."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "language-modelling-and-perplexity",
+   "options": [
+    "Splitting text into units from a vocabulary learned by repeatedly merging the most frequent adjacent pair of symbols, starting from characters or bytes.",
+    "Estimating the next token's probability from counts of the preceding n − 1 tokens, with smoothing or back-off moving probability towards continuations never seen in training.",
+    "Assigning a probability to every token sequence as a product of next-token conditionals, and scoring a model by the exponential of its average negative log-likelihood on held-out text."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes language modelling and perplexity?"
+  },
+  {
+   "id": "tokenisation-and-byte-pair-encoding",
+   "options": [
+    "Learned token embeddings passed through a network that outputs a softmax over the vocabulary, trained on cross-entropy so that similar contexts share statistical strength.",
+    "Splitting text into units from a vocabulary learned by repeatedly merging the most frequent adjacent pair of symbols, starting from characters or bytes.",
+    "Estimating the next token's probability from counts of the preceding n − 1 tokens, with smoothing or back-off moving probability towards continuations never seen in training."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes tokenisation and byte-pair encoding?"
+  },
+  {
+   "id": "n-gram-models-and-smoothing",
+   "options": [
+    "Computing each position's output as a weighted average of value vectors, with weights from a softmax over scaled dot products between that position's query and every key.",
+    "Estimating the next token's probability from counts of the preceding n − 1 tokens, with smoothing or back-off moving probability towards continuations never seen in training.",
+    "Learned token embeddings passed through a network that outputs a softmax over the vocabulary, trained on cross-entropy so that similar contexts share statistical strength."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes N-gram models and smoothing?"
+  },
+  {
+   "id": "neural-language-models",
+   "options": [
+    "A residual unit applying layer-normalised self-attention and then a position-wise feed-forward network, each added back to its input so signals and gradients pass through deep stacks.",
+    "Computing each position's output as a weighted average of value vectors, with weights from a softmax over scaled dot products between that position's query and every key.",
+    "Learned token embeddings passed through a network that outputs a softmax over the vocabulary, trained on cross-entropy so that similar contexts share statistical strength."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes neural language models?"
+  },
+  {
+   "id": "attention",
+   "options": [
+    "A residual unit applying layer-normalised self-attention and then a position-wise feed-forward network, each added back to its input so signals and gradients pass through deep stacks.",
+    "Signals that tell an order-blind attention layer where each token sits: added sinusoidal or learned vectors, or rotations of queries and keys that depend on position.",
+    "Computing each position's output as a weighted average of value vectors, with weights from a softmax over scaled dot products between that position's query and every key."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes attention?"
+  },
+  {
+   "id": "the-transformer-block",
+   "options": [
+    "A residual unit applying layer-normalised self-attention and then a position-wise feed-forward network, each added back to its input so signals and gradients pass through deep stacks.",
+    "Signals that tell an order-blind attention layer where each token sits: added sinusoidal or learned vectors, or rotations of queries and keys that depend on position.",
+    "Optimising billions of parameters on trillions of tokens with adaptive optimisers, learning-rate warm-up and decay, mixed precision, and data, tensor or pipeline parallelism."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes the transformer block?"
+  },
+  {
+   "id": "positional-information",
+   "options": [
+    "Optimising billions of parameters on trillions of tokens with adaptive optimisers, learning-rate warm-up and decay, mixed precision, and data, tensor or pipeline parallelism.",
+    "Turning next-token distributions into text by greedy choice, beam search or sampling, optionally reshaped by a temperature or truncated with top-k or nucleus (top-p) filtering.",
+    "Signals that tell an order-blind attention layer where each token sits: added sinusoidal or learned vectors, or rotations of queries and keys that depend on position."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes positional information?"
+  },
+  {
+   "id": "training-at-scale",
+   "options": [
+    "Measuring held-out likelihood, performance on benchmark tasks, and human or model judgements of quality, safety and factuality, each of which answers a different question.",
+    "Turning next-token distributions into text by greedy choice, beam search or sampling, optionally reshaped by a temperature or truncated with top-k or nucleus (top-p) filtering.",
+    "Optimising billions of parameters on trillions of tokens with adaptive optimisers, learning-rate warm-up and decay, mixed precision, and data, tensor or pipeline parallelism."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes training at scale?"
+  },
+  {
+   "id": "decoding-and-sampling",
+   "options": [
+    "Measuring held-out likelihood, performance on benchmark tasks, and human or model judgements of quality, safety and factuality, each of which answers a different question.",
+    "Turning next-token distributions into text by greedy choice, beam search or sampling, optionally reshaped by a temperature or truncated with top-k or nucleus (top-p) filtering.",
+    "Further training a pretrained model on task or instruction data, either updating every weight or only small added parameters such as low-rank adapters."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes decoding and sampling?"
+  },
+  {
+   "id": "evaluating-language-models",
+   "options": [
+    "Measuring held-out likelihood, performance on benchmark tasks, and human or model judgements of quality, safety and factuality, each of which answers a different question.",
+    "Further training a pretrained model on task or instruction data, either updating every weight or only small added parameters such as low-rank adapters.",
+    "Fluent but false statements, reproduction of biases and of private or copyrighted training text, misuse, and the energy and compute costs of training and serving these models."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes evaluating language models?"
+  },
+  {
+   "id": "fine-tuning-and-adaptation",
+   "options": [
+    "Further training a pretrained model on task or instruction data, either updating every weight or only small added parameters such as low-rank adapters.",
+    "Fluent but false statements, reproduction of biases and of private or copyrighted training text, misuse, and the energy and compute costs of training and serving these models.",
+    "Assigning a probability to every token sequence as a product of next-token conditionals, and scoring a model by the exponential of its average negative log-likelihood on held-out text."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes fine-tuning and adaptation?"
+  },
+  {
+   "id": "risks-bias-and-limits",
+   "options": [
+    "Fluent but false statements, reproduction of biases and of private or copyrighted training text, misuse, and the energy and compute costs of training and serving these models.",
+    "Assigning a probability to every token sequence as a product of next-token conditionals, and scoring a model by the exponential of its average negative log-likelihood on held-out text.",
+    "Splitting text into units from a vocabulary learned by repeatedly merging the most frequent adjacent pair of symbols, starting from characters or bytes."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes risks, bias and limits?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "language-modelling-and-perplexity",
+   [
+    "Splitting text into units from a vocabulary learned by repeatedly merging the most frequent adjacent pair of symbols, starting from characters or bytes.",
+    "Estimating the next token's probability from counts of the preceding n − 1 tokens, with smoothing or back-off moving probability towards continuations never seen in training.",
+    "Assigning a probability to every token sequence as a product of next-token conditionals, and scoring a model by the exponential of its average negative log-likelihood on held-out text."
+   ],
+   2
+  ],
+  [
+   "exam-2",
+   "tokenisation-and-byte-pair-encoding",
+   [
+    "Learned token embeddings passed through a network that outputs a softmax over the vocabulary, trained on cross-entropy so that similar contexts share statistical strength.",
+    "Splitting text into units from a vocabulary learned by repeatedly merging the most frequent adjacent pair of symbols, starting from characters or bytes.",
+    "Estimating the next token's probability from counts of the preceding n − 1 tokens, with smoothing or back-off moving probability towards continuations never seen in training."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "n-gram-models-and-smoothing",
+   [
+    "Computing each position's output as a weighted average of value vectors, with weights from a softmax over scaled dot products between that position's query and every key.",
+    "Estimating the next token's probability from counts of the preceding n − 1 tokens, with smoothing or back-off moving probability towards continuations never seen in training.",
+    "Learned token embeddings passed through a network that outputs a softmax over the vocabulary, trained on cross-entropy so that similar contexts share statistical strength."
+   ],
+   1
+  ],
+  [
+   "exam-4",
+   "attention",
+   [
+    "A residual unit applying layer-normalised self-attention and then a position-wise feed-forward network, each added back to its input so signals and gradients pass through deep stacks.",
+    "Signals that tell an order-blind attention layer where each token sits: added sinusoidal or learned vectors, or rotations of queries and keys that depend on position.",
+    "Computing each position's output as a weighted average of value vectors, with weights from a softmax over scaled dot products between that position's query and every key."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "the-transformer-block",
+   [
+    "A residual unit applying layer-normalised self-attention and then a position-wise feed-forward network, each added back to its input so signals and gradients pass through deep stacks.",
+    "Signals that tell an order-blind attention layer where each token sits: added sinusoidal or learned vectors, or rotations of queries and keys that depend on position.",
+    "Optimising billions of parameters on trillions of tokens with adaptive optimisers, learning-rate warm-up and decay, mixed precision, and data, tensor or pipeline parallelism."
+   ],
+   0
+  ],
+  [
+   "exam-6",
+   "positional-information",
+   [
+    "Optimising billions of parameters on trillions of tokens with adaptive optimisers, learning-rate warm-up and decay, mixed precision, and data, tensor or pipeline parallelism.",
+    "Turning next-token distributions into text by greedy choice, beam search or sampling, optionally reshaped by a temperature or truncated with top-k or nucleus (top-p) filtering.",
+    "Signals that tell an order-blind attention layer where each token sits: added sinusoidal or learned vectors, or rotations of queries and keys that depend on position."
+   ],
+   2
+  ],
+  [
+   "exam-7",
+   "training-at-scale",
+   [
+    "Measuring held-out likelihood, performance on benchmark tasks, and human or model judgements of quality, safety and factuality, each of which answers a different question.",
+    "Turning next-token distributions into text by greedy choice, beam search or sampling, optionally reshaped by a temperature or truncated with top-k or nucleus (top-p) filtering.",
+    "Optimising billions of parameters on trillions of tokens with adaptive optimisers, learning-rate warm-up and decay, mixed precision, and data, tensor or pipeline parallelism."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "evaluating-language-models",
+   [
+    "Measuring held-out likelihood, performance on benchmark tasks, and human or model judgements of quality, safety and factuality, each of which answers a different question.",
+    "Further training a pretrained model on task or instruction data, either updating every weight or only small added parameters such as low-rank adapters.",
+    "Fluent but false statements, reproduction of biases and of private or copyrighted training text, misuse, and the energy and compute costs of training and serving these models."
+   ],
+   0
+  ],
+  [
+   "exam-9",
+   "fine-tuning-and-adaptation",
+   [
+    "Further training a pretrained model on task or instruction data, either updating every weight or only small added parameters such as low-rank adapters.",
+    "Fluent but false statements, reproduction of biases and of private or copyrighted training text, misuse, and the energy and compute costs of training and serving these models.",
+    "Assigning a probability to every token sequence as a product of next-token conditionals, and scoring a model by the exponential of its average negative log-likelihood on held-out text."
+   ],
+   0
+  ],
+  [
+   "exam-10",
+   "risks-bias-and-limits",
+   [
+    "Fluent but false statements, reproduction of biases and of private or copyrighted training text, misuse, and the energy and compute costs of training and serving these models.",
+    "Assigning a probability to every token sequence as a product of next-token conditionals, and scoring a model by the exponential of its average negative log-likelihood on held-out text.",
+    "Splitting text into units from a vocabulary learned by repeatedly merging the most frequent adjacent pair of symbols, starting from characters or bytes."
+   ],
+   0
+  ]
+ ]
+}

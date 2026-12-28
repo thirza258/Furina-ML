@@ -1,4 +1,4 @@
-"""Courses 51-55: machine learning disciplines beyond the data science core.
+"""Courses 51-58: machine learning disciplines beyond the data science core.
 
 One module per course, each exporting ``SPEC``. These courses use the detailed
 lesson format that ``builder.build_lesson`` accepts alongside the compact

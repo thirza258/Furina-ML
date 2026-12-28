@@ -205,6 +205,17 @@ SPECIALIZATIONS: list[dict] = [
         "description": "Visual recognition, recommendation, sequential decision-making, graph learning and the engineering that keeps models reliable in production.",
         "disclaimer": "A benchmark score does not certify a deployed system; evaluate on the population and conditions it will serve, and keep a person accountable for consequential automated decisions.",
     },
+    {
+        "id": "generative-ai-retrieval",
+        "name": "Generative AI & Retrieval",
+        "course_ids": [
+            "vector-search-retrieval",
+            "language-models-from-scratch",
+            "diffusion-generative-models",
+        ],
+        "description": "How search systems find relevant items among millions, and how language and diffusion models generate text and images, each built from scratch and measured honestly.",
+        "disclaimer": "Generated text and images can be fluent and wrong, biased or copied from training data; check claims against sources, label synthetic media and keep a person accountable for consequential uses.",
+    },
 ]
 
 

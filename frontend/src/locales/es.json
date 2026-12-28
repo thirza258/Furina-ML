@@ -7480,7 +7480,7 @@
       "heading": "Aprenda a entrenar, adaptar y evaluar modelos",
       "intro": "Comience con una primera ejecución de entrenamiento, prepare datos y compare familias de modelos, o comience desde las matemáticas y construya sus propias redes neuronales, celda por celda, en cuadernos que se ejecutan en su navegador. Luego explore la previsión, el lenguaje, la visión, el habla y los sistemas que ponen los modelos en producción.",
       "academyPrompt": "¿Busca análisis estadístico, manipulación de datos y métodos de investigación?",
-      "academyLink": "Explore la Academia de ciencia de datos de 55 cursos",
+      "academyLink": "Explore la Academia de ciencia de datos de 58 cursos",
       "stats": {
         "courses": "Cursos {{count}}",
         "lessons": "{{count}} lecciones",

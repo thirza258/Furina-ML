@@ -1,7 +1,8 @@
-"""Course specs 51-55: machine learning disciplines beyond the data science core.
+"""Course specs 51-58: machine learning disciplines beyond the data science core.
 
-Computer vision, recommendation, reinforcement learning, graph learning and
-production ML engineering. Each course lives in its own module under
+Computer vision, recommendation, reinforcement learning, graph learning,
+production ML engineering, vector search and retrieval, language models and
+diffusion models. Each course lives in its own module under
 ``ml_courses``, which also documents the detailed lesson format they use.
 
 Prerequisite courses are Academy ids. Neural-network training is taught in
@@ -17,10 +18,13 @@ from __future__ import annotations
 
 from datascience.academy.ml_courses import (
     computer_vision,
+    diffusion_models,
     graph_machine_learning,
+    language_models,
     production_ml_engineering,
     recommendation_systems,
     reinforcement_learning,
+    vector_search,
 )
 
 SPECS = [
@@ -29,4 +33,7 @@ SPECS = [
     reinforcement_learning.SPEC,
     graph_machine_learning.SPEC,
     production_ml_engineering.SPEC,
+    vector_search.SPEC,
+    language_models.SPEC,
+    diffusion_models.SPEC,
 ]

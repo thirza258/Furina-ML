@@ -199,7 +199,7 @@
       "heading": "Learn to train, adapt & evaluate models",
       "intro": "Start with a first training run, prepare data and compare model families, or start from the mathematics and build your own neural networks, cell by cell, in notebooks that run in your browser. Then explore forecasting, language, vision, speech and the systems that bring models into production.",
       "academyPrompt": "Looking for statistical analysis, data wrangling and research methods?",
-      "academyLink": "Browse the 55-course Data Science Academy",
+      "academyLink": "Browse the 58-course Data Science Academy",
       "stats": {
         "courses": "{{count}} courses",
         "lessons": "{{count}} lessons",

@@ -81,6 +81,9 @@ def _close(got, want, atol):
         )
     if isinstance(want, (str, bool)) or want is None:
         return got == want
+    # Text is never a number: "3" must not pass for 3, nor an array of digit strings for numbers.
+    if isinstance(got, (str, bytes)) or np.asarray(got).dtype.kind in "US" and np.asarray(want).dtype.kind not in "US":
+        return False
     try:
         got_array, want_array = np.asarray(got, dtype=float), np.asarray(want, dtype=float)
     except (TypeError, ValueError):

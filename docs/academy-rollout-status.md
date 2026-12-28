@@ -20,8 +20,9 @@ The user knows this costs a lot: courses 51-55 took about 2.8M tokens and hit th
 - Commits so far in this rollout (see `git log`):
   - `b2c4a96` prepares the rollout: courses 1-50 split into one module each under `ds_courses/`, the tools in `tools/academy/`, frozen snapshots, this document, and the release workflow pinned to commit SHAs.
   - `41cbfbc` gives workbench datasets and runs an owner (section 10).
-  - The batch 1 commit details the 12 Fundamental courses (1-12), each with a build notebook, makes the academy tests batch-proof (section 7), corrects factually wrong frozen sentences (section 6, "Frozen-text corrections"), makes `practice()` treat NaN as equal to NaN, and makes the validator require a ✅ for every ✍️ stub.
-- In progress in the working tree, not committed: batch 2 courses (13-24) and new courses 56-58, each written by its own agent. A course is committed only after the coordinator re-runs its validator.
+  - `5b61c0e` (batch 1) details the 12 Fundamental courses (1-12), each with a build notebook, makes the academy tests batch-proof (section 7), corrects factually wrong frozen sentences (section 6, "Frozen-text corrections"), makes `practice()` treat NaN as equal to NaN, and makes the validator require a ✅ for every ✍️ stub.
+  - The 56-58 commit adds courses 56-58 (vector search, language models, diffusion models) with detailed lessons, hand-written lab and build notebooks, and wires them into the catalogue, desktop list, docs and frontend counts. It also makes `practice()` reject text where a number is expected, and the stub count in `test_hand_written_notebooks_have_exercises` uses the validator's definition.
+- In progress in the working tree, not committed: batch 2 (13-24) and batch 3 (25 onwards), each course written by its own agent. Section 5 marks a course `[x]` once the coordinator has re-run its validator; the batch is committed when all its courses are `[x]`. Frozen-text corrections listed below for batch 2 courses ship with the batch 2 commit.
 
 ## 3. What is finished
 
@@ -101,10 +102,10 @@ Legend: `[ ]` to do, `[~]` in progress, `[x]` done (validator PASS re-run by the
 
 | Status | # | Module | Lessons | Build target and suggested steps |
 |---|---|---|---|---|
-| [~] | 13 | `advanced_python_for_data_analysis` | 10 | **A tested analysis library:** generators for streaming CSV, an iterator class, timing and memoising decorators, a context manager, validated dataclass records, runtime type checks, a composable pipeline, profiling with `time` and `tracemalloc`, a package layout and unit tests. |
-| [~] | 14 | `advanced_pandas` | 12 | **A split-apply-combine and window engine:** tuple MultiIndex keys, aggregate vs transform, rolling and expanding windows, time-bin resampling, `merge_asof`, categorical encoding, compared with pandas. |
-| [~] | 15 | `advanced_sql` | 12 | **Window functions and recursion on SQLite:** ROW_NUMBER, RANK and running totals in Python vs SQLite, recursive CTEs for hierarchies, gaps-and-islands, semi and anti joins, reading EXPLAIN QUERY PLAN, index timing, a query test harness. |
-| [~] | 16 | `statistical_inference` | 12 | **An inference toolkit:** sampling distributions by simulation, standard errors, confidence-interval coverage, maximum likelihood for Bernoulli, normal and Poisson models, likelihood-ratio tests, the delta method, percentile and basic bootstrap. |
+| [x] | 13 | `advanced_python_for_data_analysis` | 10 | **A tested analysis library:** generators for streaming CSV, an iterator class, timing and memoising decorators, a context manager, validated dataclass records, runtime type checks, a composable pipeline, profiling with `time` and `tracemalloc`, a package layout and unit tests. |
+| [x] | 14 | `advanced_pandas` | 12 | **A split-apply-combine and window engine:** tuple MultiIndex keys, aggregate vs transform, rolling and expanding windows, time-bin resampling, `merge_asof`, categorical encoding, compared with pandas. |
+| [x] | 15 | `advanced_sql` | 12 | **Window functions and recursion on SQLite:** ROW_NUMBER, RANK and running totals in Python vs SQLite, recursive CTEs for hierarchies, gaps-and-islands, semi and anti joins, reading EXPLAIN QUERY PLAN, index timing, a query test harness. |
+| [x] | 16 | `statistical_inference` | 12 | **An inference toolkit:** sampling distributions by simulation, standard errors, confidence-interval coverage, maximum likelihood for Bernoulli, normal and Poisson models, likelihood-ratio tests, the delta method, percentile and basic bootstrap. |
 | [~] | 17 | `hypothesis_testing` | 12 | **A hypothesis-testing library:** one- and two-sample (Welch) t-tests vs SciPy, permutation tests, chi-square independence, Mann-Whitney U, Bonferroni, Holm and Benjamini-Hochberg, effect sizes, power by simulation, p-value calibration under the null. |
 | [~] | 18 | `advanced_eda` | 10 | **A multivariate EDA engine:** PCA by SVD with explained variance, k-means from scratch, Mahalanobis outliers, stratified summaries, a Simpson's-paradox detector, a report. |
 | [~] | 19 | `data_visualization_storytelling` | 12 | **A narrative chart builder:** data-to-channel encodings, aspect-ratio banking, annotation placement without overlap, sequential and diverging palettes with contrast checks, small multiples, a slide sequence of Matplotlib figures. |
@@ -118,13 +119,13 @@ Legend: `[ ]` to do, `[~]` in progress, `[x]` done (validator PASS re-run by the
 
 | Status | # | Module | Lessons | Build target and suggested steps |
 |---|---|---|---|---|
-| [ ] | 25 | `advanced_statistical_modeling` | 12 | **A GLM fitter:** linear regression via QR with standard errors, logistic regression via IRLS, Poisson regression, deviance and AIC, residual diagnostics, ridge in closed form, cross-validation. |
-| [ ] | 26 | `bayesian_statistics` | 12 | **A Bayesian inference engine:** conjugate updates (Beta-Binomial, Normal-Normal), grid approximation, a Metropolis sampler, R-hat and effective sample size, posterior predictive checks, prior sensitivity. |
-| [ ] | 27 | `multivariate_statistics` | 12 | **A multivariate analysis library:** covariance matrices, PCA by eigendecomposition, Hotelling's T², LDA, canonical correlation, classical MDS, compared with scikit-learn. |
-| [ ] | 28 | `causal_inference` | 12 | **A causal estimation toolkit:** data from a confounded DAG, naive vs adjusted regression, propensity scores, IPW, matching, AIPW, difference-in-differences, sensitivity analysis, bootstrap intervals. |
-| [ ] | 29 | `advanced_time_series` | 12 | **ARIMA and state space from scratch:** Yule-Walker AR estimation, a local-level Kalman filter, ARMA likelihood, GARCH(1,1) by maximum likelihood, forecast intervals, backtests against baselines. |
-| [ ] | 30 | `survival_analysis` | 10 | **A survival-analysis library:** censored-data simulation, Kaplan-Meier with Greenwood intervals, Nelson-Aalen, the log-rank test, Cox partial likelihood by Newton's method, a proportional-hazards check, the concordance index. |
-| [ ] | 31 | `geospatial_data_science` | 12 | **A geospatial toolkit:** haversine distances, equirectangular and Web Mercator projections, point-in-polygon, a grid spatial index, spatial joins, Moran's I, kernel density, IDW interpolation. |
+| [~] | 25 | `advanced_statistical_modeling` | 12 | **A GLM fitter:** linear regression via QR with standard errors, logistic regression via IRLS, Poisson regression, deviance and AIC, residual diagnostics, ridge in closed form, cross-validation. |
+| [~] | 26 | `bayesian_statistics` | 12 | **A Bayesian inference engine:** conjugate updates (Beta-Binomial, Normal-Normal), grid approximation, a Metropolis sampler, R-hat and effective sample size, posterior predictive checks, prior sensitivity. |
+| [~] | 27 | `multivariate_statistics` | 12 | **A multivariate analysis library:** covariance matrices, PCA by eigendecomposition, Hotelling's T², LDA, canonical correlation, classical MDS, compared with scikit-learn. |
+| [~] | 28 | `causal_inference` | 12 | **A causal estimation toolkit:** data from a confounded DAG, naive vs adjusted regression, propensity scores, IPW, matching, AIPW, difference-in-differences, sensitivity analysis, bootstrap intervals. |
+| [~] | 29 | `advanced_time_series` | 12 | **ARIMA and state space from scratch:** Yule-Walker AR estimation, a local-level Kalman filter, ARMA likelihood, GARCH(1,1) by maximum likelihood, forecast intervals, backtests against baselines. |
+| [~] | 30 | `survival_analysis` | 10 | **A survival-analysis library:** censored-data simulation, Kaplan-Meier with Greenwood intervals, Nelson-Aalen, the log-rank test, Cox partial likelihood by Newton's method, a proportional-hazards check, the concordance index. |
+| [~] | 31 | `geospatial_data_science` | 12 | **A geospatial toolkit:** haversine distances, equirectangular and Web Mercator projections, point-in-polygon, a grid spatial index, spatial joins, Moran's I, kernel density, IDW interpolation. |
 | [ ] | 32 | `text_analytics` | 12 | **A text-analysis pipeline:** a tokeniser, normalisation, bag-of-words, TF-IDF, cosine search, naive Bayes, NMF topics by multiplicative updates, evaluation, a group bias audit. |
 | [ ] | 33 | `network_analytics` | 10 | **A network-analysis library:** adjacency structures, BFS shortest paths, degree and Brandes betweenness centrality, PageRank, label-propagation communities, assortativity, a configuration-model null. |
 | [ ] | 34 | `advanced_visualization` | 10 | **A grammar-of-graphics compiler:** a chart spec to marks, scales, faceting, linked selections as data, alt-text generation and contrast checks, SVG or Vega-Lite JSON output with validation. |
@@ -160,9 +161,9 @@ Original plan: create each course as `ml_courses/<module>.py` with the same shap
 
 | Status | # | Module and id | Level | Prerequisite courses | Build |
 |---|---|---|---|---|---|
-| [~] | 56 | `vector_search` / `vector-search-retrieval` | Advanced | `text-analytics`, `mathematics-for-data-science`, `recommendation-systems` | **Build a vector database:** a store with ids and metadata, brute-force k-NN, random-hyperplane LSH, an IVF index with k-means, product quantisation, a small HNSW-style graph, metadata filtering, persistence in a temporary folder, a recall@k vs latency benchmark against brute force. |
-| [~] | 57 | `language_models` / `language-models-from-scratch` | Expert | `text-analytics`, `computer-vision`, `mathematics-for-data-science` | **Build an autoregressive language model:** a BPE tokeniser, an n-gram baseline with perplexity, an embedding-plus-softmax model with backprop, causal self-attention forward and backward with a gradient check, a transformer block (layer norm, MLP, residuals), Adam training on a small public-domain or synthetic corpus, temperature, top-k and nucleus sampling, perplexity vs the n-gram. |
-| [~] | 58 | `diffusion_models` / `diffusion-generative-models` | Expert | `computer-vision`, `probability-fundamentals`, `advanced-bayesian-computation` | **Build a diffusion model:** 2-D toy data and 8×8 digits, a noise schedule, closed-form forward sampling, an MLP noise predictor with manual backprop and a time embedding, the training loop, ancestral (DDPM) sampling, DDIM sampling, sample-quality metrics (e.g. MMD or nearest-neighbour distances), classifier-free guidance on the digits. |
+| [x] | 56 | `vector_search` / `vector-search-retrieval` | Advanced | `text-analytics`, `mathematics-for-data-science`, `recommendation-systems` | **Build a vector database:** a store with ids and metadata, brute-force k-NN, random-hyperplane LSH, an IVF index with k-means, product quantisation, a small HNSW-style graph, metadata filtering, persistence in a temporary folder, a recall@k vs latency benchmark against brute force. |
+| [x] | 57 | `language_models` / `language-models-from-scratch` | Expert | `text-analytics`, `computer-vision`, `mathematics-for-data-science` | **Build an autoregressive language model:** a BPE tokeniser, an n-gram baseline with perplexity, an embedding-plus-softmax model with backprop, causal self-attention forward and backward with a gradient check, a transformer block (layer norm, MLP, residuals), Adam training on a small public-domain or synthetic corpus, temperature, top-k and nucleus sampling, perplexity vs the n-gram. |
+| [x] | 58 | `diffusion_models` / `diffusion-generative-models` | Expert | `computer-vision`, `probability-fundamentals`, `advanced-bayesian-computation` | **Build a diffusion model:** 2-D toy data and 8×8 digits, a noise schedule, closed-form forward sampling, an MLP noise predictor with manual backprop and a time embedding, the training loop, ancestral (DDPM) sampling, DDIM sampling, sample-quality metrics (e.g. MMD or nearest-neighbour distances), classifier-free guidance on the digits. |
 
 Suggested lesson titles (adjust as needed):
 
@@ -174,13 +175,13 @@ Candidate references to verify: BM25 (Robertson and Zaragoza 2009, DOI 10.1561/1
 
 Note the overlap: the Course Library (`frontend/src/data/courses/`) already has Transformer Models and Large Language Model Training courses. Course 57 should build a small model end to end in NumPy and cross-reference them in its free-text prerequisites rather than repeat them.
 
-**Wiring needed when 56-58 land** (the coordinator does this, not the content agents):
+**Wiring (done 2026-12-28).** The three courses form a new specialization, `generative-ai-retrieval` ("Generative AI & Retrieval"); certificates are unchanged. Totals are now 58 courses, 654 lessons (12 / 12 / 17 / 17 by level) and 8 specializations:
 
-- [ ] `ml_courses/__init__.py` docstring and `specs_ai_systems.py`: import the three modules and append their `SPEC`s (numbers must stay contiguous).
-- [ ] `paths.py`: add them to the `machine-learning-engineering` specialization or create a "Generative AI and Retrieval" specialization; certificates stay unchanged.
-- [ ] `desktop/app/ui/pages/academy.py`: add `DS56`-`DS58` to `DATA_SCIENCE_COURSES`.
-- [ ] Counts: `test_academy.py` totals (courses, lessons, per-level counts, the expansion list), `README.md`, `docs/datascience.md`, `CLAUDE.md` ("55-course Academy"), `AcademyHome.tsx` (SEO title, description and the `?? 55` fallback), `DataScienceDashboard.tsx` ("Browse 55 courses"), and `coursePages.library.academyLink` in all six `frontend/src/locales/*.json` (change only the digits).
-- [ ] Run `generate_datascience_notebooks` (it must report the new hand-written notebooks as left unchanged).
+- [x] `ml_courses/__init__.py` docstring and `specs_ai_systems.py`: import the three modules and append their `SPEC`s (numbers must stay contiguous).
+- [x] `paths.py`: add them to the `machine-learning-engineering` specialization or create a "Generative AI and Retrieval" specialization; certificates stay unchanged.
+- [x] `desktop/app/ui/pages/academy.py`: add `DS56`-`DS58` to `DATA_SCIENCE_COURSES`.
+- [x] Counts: `test_academy.py` totals (courses, lessons, per-level counts, the expansion list), `README.md`, `docs/datascience.md`, `CLAUDE.md` ("55-course Academy"), `AcademyHome.tsx` (SEO title, description and the `?? 55` fallback), `DataScienceDashboard.tsx` ("Browse 55 courses"), and `coursePages.library.academyLink` in all six `frontend/src/locales/*.json` (change only the digits).
+- [x] Run `generate_datascience_notebooks` (it must report the new hand-written notebooks as left unchanged).
 
 ### Frozen-text corrections
 
@@ -190,6 +191,8 @@ Frozen sentences are changed only to fix a factual error, then re-frozen with `f
 - 2026-12-28, `numpy_fundamentals`, lesson "Boolean masks", pitfall: `and`/`or` on a multi-element array raises ValueError; it does not evaluate elementwise. Was: "Using and/or instead of &/| on arrays evaluates truth values elementwise incorrectly." Now: "Using and/or instead of &/| on arrays raises an error, because Python asks for one truth value for the whole array."
 - 2026-12-28, `pandas_fundamentals`, three sentences contradicted pandas 3.0.5 behaviour the course agent probed: "Loading data" definition (types are inferred from all values, not "the first rows"); "Sorting" definition (single-key `sort_values` defaults to quicksort, which is not stable; now names `kind='stable'`); "Datetime basics" pitfall (ordering aware against naive raises TypeError, but `==` returns False).
 - 2026-12-28, `data_cleaning`: "Missingness mechanisms" definition paired MCAR/MAR/MNAR with the conditions in the wrong order; "Duplicate records" pitfall blamed bare `drop_duplicates()` (which only drops exact copies) instead of `subset=` with `keep='first'`; "Text normalisation" application claimed case-folding merges 'United States' with 'usa' (it needs an alias table).
+- 2026-12-28, `advanced_pandas` pitfalls for pandas 3: "Aggregation pipelines" (only a dictionary spec overwrites a repeated output name silently; repeated keywords are a SyntaxError), "Reshaping between wide and long" (`stack` keeps missing values since pandas 3), "Window operations" (only integer windows default `min_periods` to the window size).
+- 2026-12-28, `statistical_inference`, lesson "Standard error", pitfall: same direction error as Statistics Fundamentals; "overstates" is now "understates".
 
 ## 7. Tests that change as batches land
 

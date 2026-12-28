@@ -24,10 +24,10 @@ backend/datascience/
 ├── academy_views.py          Academy API (/api/datascience/academy/)
 ├── academy/
 │   ├── builder.py            expands compact course specs into lessons, checks and exams
-│   ├── specs_*.py            55 course definitions (fundamental, intermediate, advanced,
-│   │                         expert; specs_ai_systems holds courses 51-55)
+│   ├── specs_*.py            58 course definitions (fundamental, intermediate, advanced,
+│   │                         expert; specs_ai_systems holds courses 51-58)
 │   ├── labs.py               10 practical laboratories
-│   └── paths.py              4 learning paths, 7 specializations, 4 certificates
+│   └── paths.py              4 learning paths, 8 specializations, 4 certificates
 ├── services/
 │   ├── ingest.py             CSV/TSV/Excel/JSON/JSONL/Parquet/Feather/SQLite/ZIP import
 │   ├── profiling.py          column profiles, quality warnings, recommendations
@@ -186,22 +186,26 @@ returned for inspection; it is never run automatically.
 
 ## Academy
 
-- 55 courses across four levels: 12 Fundamental, 12 Intermediate, 16 Advanced,
-  15 Expert; 618 lessons. Courses 51-55 extend the Academy into machine
+- 58 courses across four levels: 12 Fundamental, 12 Intermediate, 17 Advanced,
+  17 Expert; 654 lessons. Courses 51-58 extend the Academy into machine
   learning disciplines: computer vision, recommendation systems, reinforcement
-  learning, graph machine learning and production ML engineering.
+  learning, graph machine learning, production ML engineering, vector search
+  and retrieval, language models and diffusion models.
 - Each lesson has objectives, sections, a worked example, practice, a notebook,
   references and a meaningful multiple-choice knowledge check with an
   explanation. Each course has an examination (sampled from the lesson checks,
   answers hidden by the API) and, where appropriate, a capstone.
-- Courses 51-55 use **detailed lessons** (`academy/ml_courses/`): several
+- Courses 51-58 (`academy/ml_courses/`) and, as the rollout in
+  `docs/academy-rollout-status.md` proceeds, courses 1-50 (`academy/ds_courses/`)
+  use **detailed lessons**: several
   teaching sections with the mathematics, a worked example whose numbers are
   computed, a short runnable code snippet (the tests execute every one) and
   lesson-specific practice. Each also has a **Build it from scratch** project:
   a guided, hand-written notebook (`notebooks/<course>/build_from_scratch.ipynb`)
   in which learners implement the course's core system step by step (a
   convolutional network, a recommendation engine, a cart-pole environment and
-  its agents, a graph neural network, an ML serving engine), each step checked
+  its agents, a graph neural network, an ML serving engine, a vector database,
+  a transformer language model, a diffusion model), each step checked
   against hidden reference solutions. The course page lists the steps and the
   lessons that prepare each one.
 - Four learning paths, seven optional specializations, ten labs and four
@@ -215,7 +219,7 @@ returned for inspection; it is never run automatically.
   paths work unchanged. A course whose spec sets `notebook_authored` has a
   hand-written notebook instead, with ✍️ exercises that learners implement and
   checks that compare them with hidden reference solutions; the command checks
-  that it exists and never overwrites it. Courses 51-55 work this way.
+  that it exists and never overwrites it. Courses 51-58 work this way.
 
 Assessment endpoints require an account. Examinations are graded on the
 server against the catalogue. Written assignments, capstones and labs are

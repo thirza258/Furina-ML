@@ -44,8 +44,8 @@ export default function AcademyHome() {
   const [loading, setLoading] = useState(true);
 
   usePageSeo({
-    title: "Data Science Academy — 55 courses, four levels | Furina ML",
-    description: "A complete data science and machine learning curriculum from first definitions to research-grade methods: 55 courses, 618 lessons, learning paths, labs, examinations and capstones.",
+    title: "Data Science Academy — 58 courses, four levels | Furina ML",
+    description: "A complete data science and machine learning curriculum from first definitions to research-grade methods: 58 courses, 654 lessons, learning paths, labs, examinations and capstones.",
     path: "/app/datascience/academy",
   });
 
@@ -117,7 +117,7 @@ export default function AcademyHome() {
             <label className="block"><span className="field-label mb-1 block">Level</span><select value={level} onChange={(event) => setLevel(event.target.value)} className="w-full min-h-11 border border-rule-strong bg-paper-raised px-2 text-small"><option value="">All levels</option>{Object.keys(LEVEL_LABEL).map((entry) => <option key={entry} value={entry}>{LEVEL_LABEL[entry]}</option>)}</select></label>
             <label className="block"><span className="field-label mb-1 block">Track</span><select value={track} onChange={(event) => setTrack(event.target.value)} className="w-full min-h-11 border border-rule-strong bg-paper-raised px-2 text-small"><option value="">All tracks</option>{(catalogue?.tracks ?? []).map((entry) => <option key={entry}>{entry}</option>)}</select></label>
           </section>
-          <p className="text-small text-ink-muted mb-4" role="status">{courses.length} of {catalogue?.course_count ?? 55} courses shown.</p>
+          <p className="text-small text-ink-muted mb-4" role="status">{courses.length} of {catalogue?.course_count ?? 58} courses shown.</p>
           {loading && <p className="text-small text-ink-muted" role="status">Loading the Academy…</p>}
           <div className="grid lg:grid-cols-2 gap-x-8 gap-y-8">
             {courses.map((course) => (

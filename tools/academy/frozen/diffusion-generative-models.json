@@ -1,0 +1,302 @@
+{
+ "course_id": "diffusion-generative-models",
+ "number": 58,
+ "topics": [
+  [
+   "Generative modelling and likelihood",
+   "Learning a distribution from which new samples resembling the training data can be drawn, judged by the likelihood it gives held-out data or by the quality and diversity of its samples.",
+   "Models with an explicit likelihood, such as autoregressive models and flows, can be evaluated exactly; implicit and diffusion models are usually compared with sample-based metrics.",
+   "Assuming that a high likelihood implies good samples, or the reverse: the two can disagree sharply."
+  ],
+  [
+   "Autoregressive generation",
+   "Factorising a joint distribution into a product of conditionals over an ordering of the variables, so that each element is generated from those before it.",
+   "Pixel-by-pixel image models and language models give exact likelihoods but sample slowly, one element at a time.",
+   "Ignoring exposure bias: training on true prefixes but sampling from the model's own outputs lets early errors compound."
+  ],
+  [
+   "Variational autoencoders",
+   "An encoder mapping data to a distribution over latent codes and a decoder reconstructing data from sampled codes, trained by maximising a lower bound on the log-likelihood (the ELBO).",
+   "The reparameterisation trick makes the sampling step differentiable, and the latent space supports interpolation and compression.",
+   "Reading blurry samples as a training bug: the Gaussian likelihood and the KL term trade sharpness for coverage, and an overweighted KL term causes posterior collapse."
+  ],
+  [
+   "Generative adversarial networks",
+   "A generator mapping noise to samples and a discriminator trying to tell them from real data, trained against each other in a minimax game.",
+   "They produce sharp samples in a single network pass, but training needs careful architectures, losses and regularisation.",
+   "Mode collapse: the generator covers only a few modes of the data while still fooling the discriminator, which a single quality score can miss."
+  ],
+  [
+   "Normalising flows",
+   "Composing invertible transformations with tractable Jacobian determinants, so that a simple base density is reshaped into a complex one with an exact likelihood by the change-of-variables formula.",
+   "Coupling layers keep inversion and determinants cheap, giving exact likelihoods and invertible encodings.",
+   "Expecting flows to be cheap at high resolution: invertibility forces the latent to keep the data's dimension, which limits their efficiency."
+  ],
+  [
+   "Score functions and Langevin dynamics",
+   "The gradient of the log-density with respect to the data, which can be learned without the normalising constant and used to draw samples by noisy gradient ascent.",
+   "Denoising score matching learns scores at several noise levels, and annealed Langevin dynamics samples by moving from high noise to low.",
+   "Learning the score at one small noise level only: estimates are poor in low-density regions, so sampling from random starting points fails."
+  ],
+  [
+   "The forward diffusion process",
+   "A fixed Markov chain adding Gaussian noise over T steps according to a variance schedule, with a closed form q(x_t | x_0) that jumps to any step directly.",
+   "Training samples a random step t and its noisy x_t in one shot, which makes each training example cheap.",
+   "Choosing a schedule that destroys the signal too early or too late: the last step must be close to pure noise for sampling to start correctly."
+  ],
+  [
+   "Learning the reverse process",
+   "Training a network to predict the noise that was added to x_t, which fixes the mean of each reverse step and is equivalent, up to weighting, to learning the score.",
+   "A mean-squared noise-prediction loss with a time embedding is the standard objective; sampling then runs the reverse chain from pure noise.",
+   "Leaving the time step out of the network's input: one network must denoise every noise level, so it has to know which one it faces."
+  ],
+  [
+   "Fast sampling with DDIM",
+   "A non-Markovian reverse process that shares the DDPM training objective and allows deterministic sampling with far fewer steps than the forward chain used.",
+   "Sampling with tens rather than a thousand steps trades a little quality for a large speed-up, and the deterministic path enables inversion and interpolation.",
+   "Assuming fewer steps cost nothing: quality degrades as the step count falls, so compare samples at the step counts you will deploy."
+  ],
+  [
+   "Guidance",
+   "Steering samples towards a condition by mixing conditional and unconditional predictions (classifier-free) or by adding a classifier's gradient, scaled by a guidance weight.",
+   "Classifier-free guidance trains one network with the condition randomly dropped; larger weights increase adherence to the condition and reduce diversity.",
+   "Turning guidance up too far: samples become saturated and stereotyped, trading diversity and realism for adherence."
+  ],
+  [
+   "Latent diffusion",
+   "Running the denoising chain in the compressed code space of a pretrained autoencoder instead of pixel space, then decoding the generated code into an image.",
+   "Compression cuts compute by orders of magnitude and, with cross-attention conditioning, enables high-resolution text-to-image models.",
+   "Blaming the diffusion model for artefacts that the autoencoder introduces: evaluate the autoencoder's reconstructions on their own."
+  ],
+  [
+   "Evaluating generative models and their risks",
+   "Measuring fidelity and diversity with sample-based metrics such as FID and precision-recall, likelihood where available, and human review of harms such as memorisation and misuse.",
+   "Report several metrics with the reference set and sample count stated, check for near-copies of training data, and document intended and prohibited uses.",
+   "Comparing FID scores computed with different sample sizes, feature extractors or preprocessing, which are not comparable."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "generative-modelling-and-likelihood",
+   "options": [
+    "Factorising a joint distribution into a product of conditionals over an ordering of the variables, so that each element is generated from those before it.",
+    "Learning a distribution from which new samples resembling the training data can be drawn, judged by the likelihood it gives held-out data or by the quality and diversity of its samples.",
+    "An encoder mapping data to a distribution over latent codes and a decoder reconstructing data from sampled codes, trained by maximising a lower bound on the log-likelihood (the ELBO)."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes generative modelling and likelihood?"
+  },
+  {
+   "id": "autoregressive-generation",
+   "options": [
+    "A generator mapping noise to samples and a discriminator trying to tell them from real data, trained against each other in a minimax game.",
+    "Factorising a joint distribution into a product of conditionals over an ordering of the variables, so that each element is generated from those before it.",
+    "An encoder mapping data to a distribution over latent codes and a decoder reconstructing data from sampled codes, trained by maximising a lower bound on the log-likelihood (the ELBO)."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes autoregressive generation?"
+  },
+  {
+   "id": "variational-autoencoders",
+   "options": [
+    "Composing invertible transformations with tractable Jacobian determinants, so that a simple base density is reshaped into a complex one with an exact likelihood by the change-of-variables formula.",
+    "A generator mapping noise to samples and a discriminator trying to tell them from real data, trained against each other in a minimax game.",
+    "An encoder mapping data to a distribution over latent codes and a decoder reconstructing data from sampled codes, trained by maximising a lower bound on the log-likelihood (the ELBO)."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes variational autoencoders?"
+  },
+  {
+   "id": "generative-adversarial-networks",
+   "options": [
+    "A generator mapping noise to samples and a discriminator trying to tell them from real data, trained against each other in a minimax game.",
+    "Composing invertible transformations with tractable Jacobian determinants, so that a simple base density is reshaped into a complex one with an exact likelihood by the change-of-variables formula.",
+    "The gradient of the log-density with respect to the data, which can be learned without the normalising constant and used to draw samples by noisy gradient ascent."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes generative adversarial networks?"
+  },
+  {
+   "id": "normalising-flows",
+   "options": [
+    "Composing invertible transformations with tractable Jacobian determinants, so that a simple base density is reshaped into a complex one with an exact likelihood by the change-of-variables formula.",
+    "The gradient of the log-density with respect to the data, which can be learned without the normalising constant and used to draw samples by noisy gradient ascent.",
+    "A fixed Markov chain adding Gaussian noise over T steps according to a variance schedule, with a closed form q(x_t | x_0) that jumps to any step directly."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes normalising flows?"
+  },
+  {
+   "id": "score-functions-and-langevin-dynamics",
+   "options": [
+    "A fixed Markov chain adding Gaussian noise over T steps according to a variance schedule, with a closed form q(x_t | x_0) that jumps to any step directly.",
+    "The gradient of the log-density with respect to the data, which can be learned without the normalising constant and used to draw samples by noisy gradient ascent.",
+    "Training a network to predict the noise that was added to x_t, which fixes the mean of each reverse step and is equivalent, up to weighting, to learning the score."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes score functions and Langevin dynamics?"
+  },
+  {
+   "id": "the-forward-diffusion-process",
+   "options": [
+    "A non-Markovian reverse process that shares the DDPM training objective and allows deterministic sampling with far fewer steps than the forward chain used.",
+    "A fixed Markov chain adding Gaussian noise over T steps according to a variance schedule, with a closed form q(x_t | x_0) that jumps to any step directly.",
+    "Training a network to predict the noise that was added to x_t, which fixes the mean of each reverse step and is equivalent, up to weighting, to learning the score."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes the forward diffusion process?"
+  },
+  {
+   "id": "learning-the-reverse-process",
+   "options": [
+    "Training a network to predict the noise that was added to x_t, which fixes the mean of each reverse step and is equivalent, up to weighting, to learning the score.",
+    "A non-Markovian reverse process that shares the DDPM training objective and allows deterministic sampling with far fewer steps than the forward chain used.",
+    "Steering samples towards a condition by mixing conditional and unconditional predictions (classifier-free) or by adding a classifier's gradient, scaled by a guidance weight."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes learning the reverse process?"
+  },
+  {
+   "id": "fast-sampling-with-ddim",
+   "options": [
+    "A non-Markovian reverse process that shares the DDPM training objective and allows deterministic sampling with far fewer steps than the forward chain used.",
+    "Steering samples towards a condition by mixing conditional and unconditional predictions (classifier-free) or by adding a classifier's gradient, scaled by a guidance weight.",
+    "Running the denoising chain in the compressed code space of a pretrained autoencoder instead of pixel space, then decoding the generated code into an image."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes fast sampling with DDIM?"
+  },
+  {
+   "id": "guidance",
+   "options": [
+    "Measuring fidelity and diversity with sample-based metrics such as FID and precision-recall, likelihood where available, and human review of harms such as memorisation and misuse.",
+    "Steering samples towards a condition by mixing conditional and unconditional predictions (classifier-free) or by adding a classifier's gradient, scaled by a guidance weight.",
+    "Running the denoising chain in the compressed code space of a pretrained autoencoder instead of pixel space, then decoding the generated code into an image."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes guidance?"
+  },
+  {
+   "id": "latent-diffusion",
+   "options": [
+    "Learning a distribution from which new samples resembling the training data can be drawn, judged by the likelihood it gives held-out data or by the quality and diversity of its samples.",
+    "Measuring fidelity and diversity with sample-based metrics such as FID and precision-recall, likelihood where available, and human review of harms such as memorisation and misuse.",
+    "Running the denoising chain in the compressed code space of a pretrained autoencoder instead of pixel space, then decoding the generated code into an image."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes latent diffusion?"
+  },
+  {
+   "id": "evaluating-generative-models-and-their-risks",
+   "options": [
+    "Learning a distribution from which new samples resembling the training data can be drawn, judged by the likelihood it gives held-out data or by the quality and diversity of its samples.",
+    "Measuring fidelity and diversity with sample-based metrics such as FID and precision-recall, likelihood where available, and human review of harms such as memorisation and misuse.",
+    "Factorising a joint distribution into a product of conditionals over an ordering of the variables, so that each element is generated from those before it."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes evaluating generative models and their risks?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "generative-modelling-and-likelihood",
+   [
+    "Factorising a joint distribution into a product of conditionals over an ordering of the variables, so that each element is generated from those before it.",
+    "Learning a distribution from which new samples resembling the training data can be drawn, judged by the likelihood it gives held-out data or by the quality and diversity of its samples.",
+    "An encoder mapping data to a distribution over latent codes and a decoder reconstructing data from sampled codes, trained by maximising a lower bound on the log-likelihood (the ELBO)."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "autoregressive-generation",
+   [
+    "A generator mapping noise to samples and a discriminator trying to tell them from real data, trained against each other in a minimax game.",
+    "Factorising a joint distribution into a product of conditionals over an ordering of the variables, so that each element is generated from those before it.",
+    "An encoder mapping data to a distribution over latent codes and a decoder reconstructing data from sampled codes, trained by maximising a lower bound on the log-likelihood (the ELBO)."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "variational-autoencoders",
+   [
+    "Composing invertible transformations with tractable Jacobian determinants, so that a simple base density is reshaped into a complex one with an exact likelihood by the change-of-variables formula.",
+    "A generator mapping noise to samples and a discriminator trying to tell them from real data, trained against each other in a minimax game.",
+    "An encoder mapping data to a distribution over latent codes and a decoder reconstructing data from sampled codes, trained by maximising a lower bound on the log-likelihood (the ELBO)."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "normalising-flows",
+   [
+    "Composing invertible transformations with tractable Jacobian determinants, so that a simple base density is reshaped into a complex one with an exact likelihood by the change-of-variables formula.",
+    "The gradient of the log-density with respect to the data, which can be learned without the normalising constant and used to draw samples by noisy gradient ascent.",
+    "A fixed Markov chain adding Gaussian noise over T steps according to a variance schedule, with a closed form q(x_t | x_0) that jumps to any step directly."
+   ],
+   0
+  ],
+  [
+   "exam-5",
+   "score-functions-and-langevin-dynamics",
+   [
+    "A fixed Markov chain adding Gaussian noise over T steps according to a variance schedule, with a closed form q(x_t | x_0) that jumps to any step directly.",
+    "The gradient of the log-density with respect to the data, which can be learned without the normalising constant and used to draw samples by noisy gradient ascent.",
+    "Training a network to predict the noise that was added to x_t, which fixes the mean of each reverse step and is equivalent, up to weighting, to learning the score."
+   ],
+   1
+  ],
+  [
+   "exam-6",
+   "the-forward-diffusion-process",
+   [
+    "A non-Markovian reverse process that shares the DDPM training objective and allows deterministic sampling with far fewer steps than the forward chain used.",
+    "A fixed Markov chain adding Gaussian noise over T steps according to a variance schedule, with a closed form q(x_t | x_0) that jumps to any step directly.",
+    "Training a network to predict the noise that was added to x_t, which fixes the mean of each reverse step and is equivalent, up to weighting, to learning the score."
+   ],
+   1
+  ],
+  [
+   "exam-7",
+   "learning-the-reverse-process",
+   [
+    "Training a network to predict the noise that was added to x_t, which fixes the mean of each reverse step and is equivalent, up to weighting, to learning the score.",
+    "A non-Markovian reverse process that shares the DDPM training objective and allows deterministic sampling with far fewer steps than the forward chain used.",
+    "Steering samples towards a condition by mixing conditional and unconditional predictions (classifier-free) or by adding a classifier's gradient, scaled by a guidance weight."
+   ],
+   0
+  ],
+  [
+   "exam-8",
+   "guidance",
+   [
+    "Measuring fidelity and diversity with sample-based metrics such as FID and precision-recall, likelihood where available, and human review of harms such as memorisation and misuse.",
+    "Steering samples towards a condition by mixing conditional and unconditional predictions (classifier-free) or by adding a classifier's gradient, scaled by a guidance weight.",
+    "Running the denoising chain in the compressed code space of a pretrained autoencoder instead of pixel space, then decoding the generated code into an image."
+   ],
+   1
+  ],
+  [
+   "exam-9",
+   "latent-diffusion",
+   [
+    "Learning a distribution from which new samples resembling the training data can be drawn, judged by the likelihood it gives held-out data or by the quality and diversity of its samples.",
+    "Measuring fidelity and diversity with sample-based metrics such as FID and precision-recall, likelihood where available, and human review of harms such as memorisation and misuse.",
+    "Running the denoising chain in the compressed code space of a pretrained autoencoder instead of pixel space, then decoding the generated code into an image."
+   ],
+   2
+  ],
+  [
+   "exam-10",
+   "evaluating-generative-models-and-their-risks",
+   [
+    "Learning a distribution from which new samples resembling the training data can be drawn, judged by the likelihood it gives held-out data or by the quality and diversity of its samples.",
+    "Measuring fidelity and diversity with sample-based metrics such as FID and precision-recall, likelihood where available, and human review of harms such as memorisation and misuse.",
+    "Factorising a joint distribution into a product of conditionals over an ordering of the variables, so that each element is generated from those before it."
+   ],
+   1
+  ]
+ ]
+}

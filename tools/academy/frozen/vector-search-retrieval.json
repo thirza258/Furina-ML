@@ -1,0 +1,302 @@
+{
+ "course_id": "vector-search-retrieval",
+ "number": 56,
+ "topics": [
+  [
+   "The retrieval problem and its evaluation",
+   "Ranking a collection of documents by relevance to a query, judged against human relevance labels with metrics such as recall@k, MRR and NDCG computed over a set of test queries.",
+   "Build a test collection of queries with judged documents before choosing an index, and report the recall of the first stage separately from the quality of the final ranking.",
+   "Judging a system on a handful of hand-picked queries: quality varies widely from query to query, so use enough of them and report the spread, not only the mean."
+  ],
+  [
+   "Inverted indexes and BM25",
+   "A map from each term to the documents containing it, scored by a formula that rewards rare query terms, saturates repeated occurrences and normalises for document length.",
+   "BM25 with k1 around 1.2 and b around 0.75 is a strong lexical baseline: fast to build, cheap to update, and exact on names, codes and rare words that embeddings blur.",
+   "Dropping lexical search once embeddings arrive: dense retrieval misses exact identifiers and rare terms, so hybrid systems usually beat either kind alone."
+  ],
+  [
+   "Embeddings for retrieval",
+   "Dense vectors produced by a trained encoder so that texts with similar meaning lie close together, letting relevance be computed as a similarity between query and document vectors.",
+   "Bi-encoders embed documents once offline and each query at search time; fine-tuning on in-domain query-document pairs often helps more than switching to a larger generic model.",
+   "Using an encoder trained on another domain or language without evaluating it on your own queries: off-domain dense retrieval can fall below BM25."
+  ],
+  [
+   "Similarity measures and normalisation",
+   "Dot product, cosine of the angle and Euclidean distance between vectors, which rank neighbours identically once vectors have unit length but disagree when their norms vary.",
+   "Normalise vectors when the encoder was trained with cosine similarity, and make the index use the same measure the model was trained with.",
+   "Indexing unnormalised vectors with the inner product when the model expects cosine similarity, which favours long vectors regardless of meaning."
+  ],
+  [
+   "Exact nearest-neighbour search",
+   "Comparing the query with every stored vector and keeping the k best, which costs O(n·d) per query but returns the true neighbours and is the ground truth for approximate methods.",
+   "A brute-force matrix product is fast enough for hundreds of thousands of vectors and is the reference against which an approximate index's recall is measured.",
+   "Expecting space-partitioning trees such as k-d trees to fix high-dimensional search: beyond a few dozen dimensions they degrade towards a full scan."
+  ],
+  [
+   "Locality-sensitive hashing",
+   "Random projections that hash similar vectors into the same bucket with higher probability than dissimilar ones, so a query is compared only with the candidates sharing its buckets.",
+   "Random-hyperplane hashing approximates cosine similarity; several tables of short codes trade memory for recall, with guarantees that hold in probability.",
+   "Using one table with long codes: buckets become so small that true neighbours are missed, so recall has to be measured against brute force, not assumed."
+  ],
+  [
+   "Product quantisation",
+   "Splitting each vector into sub-vectors, replacing each with the nearest of a small learned set of centroids and storing only the centroid codes, compressing a vector to a few bytes.",
+   "Distances come from per-sub-space lookup tables (asymmetric distance computation), so billions of vectors fit in memory; a short list is then re-ranked with full vectors.",
+   "Reporting recall from compressed distances alone: quantisation error reorders close candidates, so re-rank with exact vectors or report the loss."
+  ],
+  [
+   "Graph-based approximate search",
+   "Linking each vector to some of its near neighbours and answering a query by greedy best-first traversal, with a hierarchy of sparser layers to start the walk close to the target.",
+   "Hierarchical navigable small-world graphs give high recall at low latency; the number of links and the search breadth trade memory and time for recall.",
+   "Ignoring build cost and updates: graph indexes are expensive to construct, and deletions degrade them unless the graph is repaired or rebuilt."
+  ],
+  [
+   "Inverted-file indexes",
+   "Partitioning vectors into clusters with k-means and, at query time, searching only the few clusters whose centroids lie closest to the query.",
+   "The number of clusters probed is the recall-latency knob; combined with product quantisation (IVF-PQ) it scales to very large collections.",
+   "Training the partition on a sample unlike the data being indexed, which yields unbalanced clusters and slow, low-recall probes."
+  ],
+  [
+   "Hybrid search and re-ranking",
+   "Combining lexical and dense candidate lists, for example by reciprocal-rank fusion, then reordering the top candidates with a slower, more accurate model such as a cross-encoder.",
+   "Retrieve a few hundred candidates cheaply, re-rank the top few dozen with a cross-encoder or a late-interaction model, and measure what each stage adds.",
+   "Fusing raw scores from different systems: BM25 and cosine scores live on different scales, so fuse ranks or calibrate the scores first."
+  ],
+  [
+   "Retrieval-augmented generation",
+   "Supplying a language model with passages retrieved for each question, so that its answer can draw on and cite an external collection rather than only its training data.",
+   "Chunking, retrieval depth and prompt format decide answer quality; evaluate retrieval recall and the answer's faithfulness to the passages separately.",
+   "Blaming the generator for wrong answers that come from missing or irrelevant passages: first check whether the evidence was retrieved at all."
+  ],
+  [
+   "Operating a vector database",
+   "The engineering around an index: ingestion and updates, metadata filtering, persistence, sharding and replication, monitoring recall and latency, and re-embedding when the encoder changes.",
+   "Version embeddings with the model that produced them, filter on metadata before or during search, and track recall against brute force on sampled production queries.",
+   "Upgrading the encoder without re-embedding the collection: vectors from different models are not comparable, and search quality silently collapses."
+  ]
+ ],
+ "lessons": [
+  {
+   "id": "the-retrieval-problem-and-its-evaluation",
+   "options": [
+    "A map from each term to the documents containing it, scored by a formula that rewards rare query terms, saturates repeated occurrences and normalises for document length.",
+    "Ranking a collection of documents by relevance to a query, judged against human relevance labels with metrics such as recall@k, MRR and NDCG computed over a set of test queries.",
+    "Dense vectors produced by a trained encoder so that texts with similar meaning lie close together, letting relevance be computed as a similarity between query and document vectors."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes the retrieval problem and its evaluation?"
+  },
+  {
+   "id": "inverted-indexes-and-bm25",
+   "options": [
+    "Dot product, cosine of the angle and Euclidean distance between vectors, which rank neighbours identically once vectors have unit length but disagree when their norms vary.",
+    "A map from each term to the documents containing it, scored by a formula that rewards rare query terms, saturates repeated occurrences and normalises for document length.",
+    "Dense vectors produced by a trained encoder so that texts with similar meaning lie close together, letting relevance be computed as a similarity between query and document vectors."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes inverted indexes and BM25?"
+  },
+  {
+   "id": "embeddings-for-retrieval",
+   "options": [
+    "Comparing the query with every stored vector and keeping the k best, which costs O(n·d) per query but returns the true neighbours and is the ground truth for approximate methods.",
+    "Dot product, cosine of the angle and Euclidean distance between vectors, which rank neighbours identically once vectors have unit length but disagree when their norms vary.",
+    "Dense vectors produced by a trained encoder so that texts with similar meaning lie close together, letting relevance be computed as a similarity between query and document vectors."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes embeddings for retrieval?"
+  },
+  {
+   "id": "similarity-measures-and-normalisation",
+   "options": [
+    "Random projections that hash similar vectors into the same bucket with higher probability than dissimilar ones, so a query is compared only with the candidates sharing its buckets.",
+    "Comparing the query with every stored vector and keeping the k best, which costs O(n·d) per query but returns the true neighbours and is the ground truth for approximate methods.",
+    "Dot product, cosine of the angle and Euclidean distance between vectors, which rank neighbours identically once vectors have unit length but disagree when their norms vary."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes similarity measures and normalisation?"
+  },
+  {
+   "id": "exact-nearest-neighbour-search",
+   "options": [
+    "Splitting each vector into sub-vectors, replacing each with the nearest of a small learned set of centroids and storing only the centroid codes, compressing a vector to a few bytes.",
+    "Random projections that hash similar vectors into the same bucket with higher probability than dissimilar ones, so a query is compared only with the candidates sharing its buckets.",
+    "Comparing the query with every stored vector and keeping the k best, which costs O(n·d) per query but returns the true neighbours and is the ground truth for approximate methods."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes exact nearest-neighbour search?"
+  },
+  {
+   "id": "locality-sensitive-hashing",
+   "options": [
+    "Linking each vector to some of its near neighbours and answering a query by greedy best-first traversal, with a hierarchy of sparser layers to start the walk close to the target.",
+    "Random projections that hash similar vectors into the same bucket with higher probability than dissimilar ones, so a query is compared only with the candidates sharing its buckets.",
+    "Splitting each vector into sub-vectors, replacing each with the nearest of a small learned set of centroids and storing only the centroid codes, compressing a vector to a few bytes."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes locality-sensitive hashing?"
+  },
+  {
+   "id": "product-quantisation",
+   "options": [
+    "Splitting each vector into sub-vectors, replacing each with the nearest of a small learned set of centroids and storing only the centroid codes, compressing a vector to a few bytes.",
+    "Linking each vector to some of its near neighbours and answering a query by greedy best-first traversal, with a hierarchy of sparser layers to start the walk close to the target.",
+    "Partitioning vectors into clusters with k-means and, at query time, searching only the few clusters whose centroids lie closest to the query."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes product quantisation?"
+  },
+  {
+   "id": "graph-based-approximate-search",
+   "options": [
+    "Combining lexical and dense candidate lists, for example by reciprocal-rank fusion, then reordering the top candidates with a slower, more accurate model such as a cross-encoder.",
+    "Partitioning vectors into clusters with k-means and, at query time, searching only the few clusters whose centroids lie closest to the query.",
+    "Linking each vector to some of its near neighbours and answering a query by greedy best-first traversal, with a hierarchy of sparser layers to start the walk close to the target."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes graph-based approximate search?"
+  },
+  {
+   "id": "inverted-file-indexes",
+   "options": [
+    "Combining lexical and dense candidate lists, for example by reciprocal-rank fusion, then reordering the top candidates with a slower, more accurate model such as a cross-encoder.",
+    "Supplying a language model with passages retrieved for each question, so that its answer can draw on and cite an external collection rather than only its training data.",
+    "Partitioning vectors into clusters with k-means and, at query time, searching only the few clusters whose centroids lie closest to the query."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes inverted-file indexes?"
+  },
+  {
+   "id": "hybrid-search-and-re-ranking",
+   "options": [
+    "Supplying a language model with passages retrieved for each question, so that its answer can draw on and cite an external collection rather than only its training data.",
+    "The engineering around an index: ingestion and updates, metadata filtering, persistence, sharding and replication, monitoring recall and latency, and re-embedding when the encoder changes.",
+    "Combining lexical and dense candidate lists, for example by reciprocal-rank fusion, then reordering the top candidates with a slower, more accurate model such as a cross-encoder."
+   ],
+   "correct_index": 2,
+   "question": "Which statement best describes hybrid search and re-ranking?"
+  },
+  {
+   "id": "retrieval-augmented-generation",
+   "options": [
+    "Ranking a collection of documents by relevance to a query, judged against human relevance labels with metrics such as recall@k, MRR and NDCG computed over a set of test queries.",
+    "Supplying a language model with passages retrieved for each question, so that its answer can draw on and cite an external collection rather than only its training data.",
+    "The engineering around an index: ingestion and updates, metadata filtering, persistence, sharding and replication, monitoring recall and latency, and re-embedding when the encoder changes."
+   ],
+   "correct_index": 1,
+   "question": "Which statement best describes retrieval-augmented generation?"
+  },
+  {
+   "id": "operating-a-vector-database",
+   "options": [
+    "The engineering around an index: ingestion and updates, metadata filtering, persistence, sharding and replication, monitoring recall and latency, and re-embedding when the encoder changes.",
+    "Ranking a collection of documents by relevance to a query, judged against human relevance labels with metrics such as recall@k, MRR and NDCG computed over a set of test queries.",
+    "A map from each term to the documents containing it, scored by a formula that rewards rare query terms, saturates repeated occurrences and normalises for document length."
+   ],
+   "correct_index": 0,
+   "question": "Which statement best describes operating a vector database?"
+  }
+ ],
+ "exam": [
+  [
+   "exam-1",
+   "the-retrieval-problem-and-its-evaluation",
+   [
+    "A map from each term to the documents containing it, scored by a formula that rewards rare query terms, saturates repeated occurrences and normalises for document length.",
+    "Ranking a collection of documents by relevance to a query, judged against human relevance labels with metrics such as recall@k, MRR and NDCG computed over a set of test queries.",
+    "Dense vectors produced by a trained encoder so that texts with similar meaning lie close together, letting relevance be computed as a similarity between query and document vectors."
+   ],
+   1
+  ],
+  [
+   "exam-2",
+   "inverted-indexes-and-bm25",
+   [
+    "Dot product, cosine of the angle and Euclidean distance between vectors, which rank neighbours identically once vectors have unit length but disagree when their norms vary.",
+    "A map from each term to the documents containing it, scored by a formula that rewards rare query terms, saturates repeated occurrences and normalises for document length.",
+    "Dense vectors produced by a trained encoder so that texts with similar meaning lie close together, letting relevance be computed as a similarity between query and document vectors."
+   ],
+   1
+  ],
+  [
+   "exam-3",
+   "embeddings-for-retrieval",
+   [
+    "Comparing the query with every stored vector and keeping the k best, which costs O(n·d) per query but returns the true neighbours and is the ground truth for approximate methods.",
+    "Dot product, cosine of the angle and Euclidean distance between vectors, which rank neighbours identically once vectors have unit length but disagree when their norms vary.",
+    "Dense vectors produced by a trained encoder so that texts with similar meaning lie close together, letting relevance be computed as a similarity between query and document vectors."
+   ],
+   2
+  ],
+  [
+   "exam-4",
+   "exact-nearest-neighbour-search",
+   [
+    "Splitting each vector into sub-vectors, replacing each with the nearest of a small learned set of centroids and storing only the centroid codes, compressing a vector to a few bytes.",
+    "Random projections that hash similar vectors into the same bucket with higher probability than dissimilar ones, so a query is compared only with the candidates sharing its buckets.",
+    "Comparing the query with every stored vector and keeping the k best, which costs O(n·d) per query but returns the true neighbours and is the ground truth for approximate methods."
+   ],
+   2
+  ],
+  [
+   "exam-5",
+   "locality-sensitive-hashing",
+   [
+    "Linking each vector to some of its near neighbours and answering a query by greedy best-first traversal, with a hierarchy of sparser layers to start the walk close to the target.",
+    "Random projections that hash similar vectors into the same bucket with higher probability than dissimilar ones, so a query is compared only with the candidates sharing its buckets.",
+    "Splitting each vector into sub-vectors, replacing each with the nearest of a small learned set of centroids and storing only the centroid codes, compressing a vector to a few bytes."
+   ],
+   1
+  ],
+  [
+   "exam-6",
+   "product-quantisation",
+   [
+    "Splitting each vector into sub-vectors, replacing each with the nearest of a small learned set of centroids and storing only the centroid codes, compressing a vector to a few bytes.",
+    "Linking each vector to some of its near neighbours and answering a query by greedy best-first traversal, with a hierarchy of sparser layers to start the walk close to the target.",
+    "Partitioning vectors into clusters with k-means and, at query time, searching only the few clusters whose centroids lie closest to the query."
+   ],
+   0
+  ],
+  [
+   "exam-7",
+   "graph-based-approximate-search",
+   [
+    "Combining lexical and dense candidate lists, for example by reciprocal-rank fusion, then reordering the top candidates with a slower, more accurate model such as a cross-encoder.",
+    "Partitioning vectors into clusters with k-means and, at query time, searching only the few clusters whose centroids lie closest to the query.",
+    "Linking each vector to some of its near neighbours and answering a query by greedy best-first traversal, with a hierarchy of sparser layers to start the walk close to the target."
+   ],
+   2
+  ],
+  [
+   "exam-8",
+   "hybrid-search-and-re-ranking",
+   [
+    "Supplying a language model with passages retrieved for each question, so that its answer can draw on and cite an external collection rather than only its training data.",
+    "The engineering around an index: ingestion and updates, metadata filtering, persistence, sharding and replication, monitoring recall and latency, and re-embedding when the encoder changes.",
+    "Combining lexical and dense candidate lists, for example by reciprocal-rank fusion, then reordering the top candidates with a slower, more accurate model such as a cross-encoder."
+   ],
+   2
+  ],
+  [
+   "exam-9",
+   "retrieval-augmented-generation",
+   [
+    "Ranking a collection of documents by relevance to a query, judged against human relevance labels with metrics such as recall@k, MRR and NDCG computed over a set of test queries.",
+    "Supplying a language model with passages retrieved for each question, so that its answer can draw on and cite an external collection rather than only its training data.",
+    "The engineering around an index: ingestion and updates, metadata filtering, persistence, sharding and replication, monitoring recall and latency, and re-embedding when the encoder changes."
+   ],
+   1
+  ],
+  [
+   "exam-10",
+   "operating-a-vector-database",
+   [
+    "The engineering around an index: ingestion and updates, metadata filtering, persistence, sharding and replication, monitoring recall and latency, and re-embedding when the encoder changes.",
+    "Ranking a collection of documents by relevance to a query, judged against human relevance labels with metrics such as recall@k, MRR and NDCG computed over a set of test queries.",
+    "A map from each term to the documents containing it, scored by a formula that rewards rare query terms, saturates repeated occurrences and normalises for document length."
+   ],
+   0
+  ]
+ ]
+}

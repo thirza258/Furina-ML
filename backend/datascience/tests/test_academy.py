@@ -20,13 +20,13 @@ from datascience import academy
 
 
 class AcademyCatalogueTests(SimpleTestCase):
-    def test_fifty_five_courses_and_expected_levels(self):
-        self.assertEqual(len(academy.COURSES), 55)
-        self.assertEqual(sum(course["lesson_count"] for course in academy.COURSES), 618)
+    def test_fifty_eight_courses_and_expected_levels(self):
+        self.assertEqual(len(academy.COURSES), 58)
+        self.assertEqual(sum(course["lesson_count"] for course in academy.COURSES), 654)
         counts = {level: 0 for level in academy.LEVELS}
         for course in academy.COURSES:
             counts[course["level"]] += 1
-        self.assertEqual(counts, {"Fundamental": 12, "Intermediate": 12, "Advanced": 16, "Expert": 15})
+        self.assertEqual(counts, {"Fundamental": 12, "Intermediate": 12, "Advanced": 17, "Expert": 17})
         self.assertEqual(academy.find_course("numpy-fundamentals")["lesson_count"], 8)
 
     def test_machine_learning_expansion_courses(self):
@@ -36,6 +36,9 @@ class AcademyCatalogueTests(SimpleTestCase):
             "reinforcement-learning",
             "graph-machine-learning",
             "production-ml-engineering",
+            "vector-search-retrieval",
+            "language-models-from-scratch",
+            "diffusion-generative-models",
         ]
         self.assertEqual([course["id"] for course in academy.COURSES[50:]], expansion)
         for course_id in expansion:
@@ -49,10 +52,9 @@ class AcademyCatalogueTests(SimpleTestCase):
             for lesson in course["lessons"]:
                 # Quiz options show definitions in full, so none may be cut short.
                 self.assertFalse(any(option.endswith("…") for option in lesson["quiz"]["options"]), lesson["id"])
-        specialization = next(
-            entry for entry in academy.SPECIALIZATIONS if entry["id"] == "machine-learning-engineering"
-        )
-        self.assertEqual(specialization["course_ids"], expansion)
+        specializations = {entry["id"]: entry["course_ids"] for entry in academy.SPECIALIZATIONS}
+        self.assertEqual(specializations["machine-learning-engineering"], expansion[:5])
+        self.assertEqual(specializations["generative-ai-retrieval"], expansion[5:])
 
     def test_quiz_text_keeps_acronyms_and_names(self):
         questions = {
@@ -145,7 +147,8 @@ class AcademyCatalogueTests(SimpleTestCase):
             self.assertEqual(notebook["metadata"]["furina"]["course"], course_id)
             self.assertLessEqual(notebook["metadata"]["furina"]["tier"], 2, path)
             sources = ["".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code"]
-            stubs = [source for source in sources if "raise NotImplementedError" in source]
+            # A stub is an exercise cell for the learner: it raises NotImplementedError under the ✍️ marker.
+            stubs = [source for source in sources if "raise NotImplementedError" in source and "✍️ Your code here" in source]
             references = [
                 cell for cell in notebook["cells"]
                 if "reference" in cell.get("metadata", {}).get("tags", [])
@@ -239,8 +242,8 @@ class AcademyApiTests(TestCase):
         response = self.client.get("/api/datascience/academy/")
         self.assertEqual(response.status_code, 200, response.content)
         payload = response.json()
-        self.assertEqual(payload["course_count"], 55)
-        self.assertEqual(payload["lesson_count"], 618)
+        self.assertEqual(payload["course_count"], 58)
+        self.assertEqual(payload["lesson_count"], 654)
         self.assertIn("Expert", payload["levels"])
 
     def test_course_list_filters(self):
@@ -355,6 +358,6 @@ class AcademyApiTests(TestCase):
         self.assertEqual(len(paths), 4)
         self.assertTrue(all(path["courses"] for path in paths))
         specializations = self.client.get("/api/datascience/academy/specializations/").json()["results"]
-        self.assertEqual(len(specializations), 7)
+        self.assertEqual(len(specializations), 8)
         for specialization in specializations:
             self.assertTrue(specialization["disclaimer"])
